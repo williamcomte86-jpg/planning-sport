@@ -405,6 +405,78 @@ th{font-size:12px;color:var(--soft)}
   <a href="#plus" data-v="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Réglages</a>
 </div></nav>
 
+<style>
+/* ---- interface mobile épurée ---- */
+html,body{font-size:17px}
+.top{padding-bottom:14px}
+.top h1{font-size:clamp(32px,8.5vw,44px);text-transform:capitalize}
+.top small{font-size:15px;text-transform:none}
+.top::after{opacity:.12}
+main{padding-top:14px}
+.view>.wrap>*+*,#sess>*+*{margin-top:12px}
+.card{border-radius:22px;padding:18px}
+.card.tight{padding:14px 16px}
+.wk>button.arr{width:30px;height:64px}
+.days{gap:5px}
+.d{padding:10px 0 9px;border-radius:16px;gap:4px}
+.d b{font-size:23px}.d span{font-size:12px}
+.hero{padding:20px 20px 18px;border-radius:24px}
+.hero::before{display:none}
+.hero h2{font-size:clamp(32px,9vw,42px);max-width:76%;margin-top:4px}
+.hero .when{font-size:15px;font-weight:600;opacity:.95}
+.sub2{font-size:19px;font-weight:600;margin-top:2px;max-width:76%}.sub2::first-letter{text-transform:uppercase}
+.hero .tags span{font-size:14px;padding:4px 12px}
+.ring{width:72px;height:72px;right:16px;top:16px}
+.ring text{font-size:15px}
+.holyl{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff33;font-size:15px}
+.holyl svg{width:18px;height:18px;flex:none;color:var(--yel)}
+.alert{font-size:16px;padding:14px 16px;border-radius:18px}
+.runs{display:grid;gap:10px}
+.runs .btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;font-size:18px;border-radius:18px}
+.runs .btn svg{width:20px;height:20px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;border:0;border-radius:20px;background:var(--panel);box-shadow:var(--sh);color:var(--ink);font-weight:700;font-size:16px;text-decoration:none;transition:transform .15s}
+.tool:active{transform:scale(.96)}
+.tool svg{width:28px;height:28px}
+.tool.mus{background:#1a1f3a;color:#fff}
+.tool.off{color:var(--soft)}
+.lbl{font:700 20px/1.1 "Barlow Condensed",sans-serif;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lbl span{font:600 14px Inter;color:var(--soft)}
+.tm{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:10px}
+.tm::-webkit-scrollbar{display:none}
+.tm button{flex:1 0 auto;min-height:54px;font-size:18px;border-radius:14px;padding:0 16px}
+.grades{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.grades button{min-height:58px;font-size:21px;border-radius:14px}
+.undo{border:0;background:transparent;color:var(--soft);min-height:44px;font-weight:600;font-size:15px;margin-top:6px;width:100%}
+.water{margin-top:10px}
+.water button{width:52px;height:52px;border-radius:14px;font-size:26px}
+.glasses i{width:20px;height:30px}
+.blk h3{font-size:24px}
+.ex li{padding:14px 0;gap:14px}
+.ex label{font-size:17px;font-weight:600}
+.ex small{font-size:14px;font-weight:400;margin-top:2px}
+.ex .sets{font-size:16px}
+.cb{width:30px;height:30px;border-radius:10px}
+.ldr{padding-left:44px}
+.notes summary{cursor:pointer;font:700 20px/1.2 "Barlow Condensed",sans-serif;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:28px}
+.notes summary::-webkit-details-marker{display:none}
+.notes summary::after{content:"+";font:700 24px/1 Inter;color:var(--org);transition:transform .25s}
+.notes[open] summary::after{transform:rotate(45deg)}
+.notes p{margin:10px 0 0;font-size:15px}
+.endbar .btn{min-height:60px;font-size:18px;border-radius:18px}
+.btn.sq{flex:0 0 60px;font-size:22px;padding:0}
+.nav{padding-top:8px}
+.nav a{font-size:12.5px;gap:3px}
+.nav svg{width:27px;height:27px}
+.kpi{border-radius:20px;padding:14px 16px}
+.kpi span{font-size:14px}
+.fig{height:210px}
+.bdg{display:flex;overflow-x:auto;gap:12px;scrollbar-width:none;padding-bottom:4px}
+.bdg::-webkit-scrollbar{display:none}
+.bdg div{flex:0 0 78px}
+.plus details.card summary h2{font-size:26px}
+@media(min-width:700px){.tools{grid-template-columns:repeat(4,1fr)}.runs{grid-template-columns:1fr 1fr}}
+</style>
 <div class="sheet-bg" id="sbg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="wrap">
   <div class="grab"></div>
@@ -583,15 +655,16 @@ function go(){
   const h=location.hash.slice(1);view=VIEWS[h]?h:"seance";
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==VIEWS[view]));
   document.querySelectorAll(".nav a").forEach(a=>{if(a.getAttribute("href")=="#"+view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  $("#topTitle").textContent=TITLES[view];
   rerender();window.scrollTo({top:0});
 }
 const rerender=()=>{if(view=="seance")renderSeance();else if(view=="calendrier")renderCal();else if(view=="suivi")renderSuivi();else header()};
 window.addEventListener("hashchange",go);
 function header(){
   const c=cyc(sel);
-  $("#topSub").textContent=view=="seance"?longDate(sel):"Planning sport 2026–2027";
-  $("#cycleBadge").innerHTML=view=="seance"&&c?(c==4?`<span class="badge light">Semaine 4 · allégée : −40 % de volume</span>`:`<span class="badge">Cycle · semaine ${c} sur 4</span>`):"";
+  const d=parse(sel);
+  $("#topTitle").textContent=view=="seance"?(sel==TODAY?"Aujourd'hui":d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"})):TITLES[view];
+  $("#topSub").textContent=view=="seance"?d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+(c?" · semaine "+c+"/4":""):"Planning sport 2026–2027";
+  $("#cycleBadge").innerHTML=view=="seance"&&c==4?`<span class="badge light">Semaine allégée : −40 % de volume</span>`:"";
 }
 
 /* ---------- douleurs ---------- */
@@ -639,32 +712,36 @@ function renderSeance(){
   const ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>';
   const pa=x.k=="esc"?painAlert(sel):null;
   const w=DB.eau[sel]?DB.eau[sel].n:0;
+  const I={salle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    mus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+    play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+    bolt:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>'};
+  const mu=muUrl(x.k);
+  const notes=[x.holyW&&["Holy Energy",x.holyW],c==4&&x.k!="rest"&&["Semaine allégée","Faire environ 60 % du prévu"+(x.k=="esc"?" : 2 h 30 au lieu de 4 h, moins de projets.":" : une série de moins par exercice.")],x.tip&&["Avant de charger la barre",x.tip],x.k=="esc"&&["Grosse séance","500 ml d'eau par heure et un en-cas à chaque pause."],x.why&&["Pourquoi cette séance",x.why]].filter(Boolean);
   $("#sess").innerHTML=`
   ${dow(parse(sel))==6?bilan(m0,"Bilan de la semaine"):""}
   <div class="card hero" style="--hc:${HC[x.k]}">
     <div class="when">${x.k=="rest"?"Récupération":(mode=="matin"?"Matin":"Soir")+" · "+esc(x.h[mk])}</div>
-    <h2>${esc(x.t)}</h2>
-    <div class="tags"><span>${esc(x.lieu)}</span><span>${esc(x.dur)}</span><span>${esc(x.int)}</span></div>
+    <h2>${esc(x.t.split(" – ")[0])}</h2>${x.t.includes(" – ")?`<div class="sub2">${esc(x.t.split(" – ")[1])}</div>`:""}
+    <div class="tags"><span>${esc(x.lieu)}</span><span>${esc(x.dur)}</span></div>
+    <div class="holyl">${I.bolt}<span>Holy : <b>${esc(x.holy[mk])}</b></span></div>
     ${x.k!="rest"?`<svg class="ring" viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" id="rg" cx="32" cy="32" r="27" stroke-dasharray="169.6" stroke-dashoffset="169.6"/><text x="32" y="32" id="rgT">0/${tot}</text></svg>`:""}
   </div>
-  ${pa?`<div class="alert"><b>Attention aux doigts et aux coudes.</b> ${esc(pa)}</div>`:""}
-  <div class="info">${ico}<div><b>Holy Energy : ${esc(x.holy[mk])}</b><br>${esc(x.holyW)}</div></div>
-  ${c==4&&x.k!="rest"?`<div class="info plain"><div><b>Semaine allégée.</b> Faire environ 60 % de ce qui est prévu${x.k=="esc"?" : 2 h 30 au lieu de 4 h, moins de projets":" : une série de moins par exercice"}.</div></div>`:""}
-  ${x.tip?`<div class="info plain"><div><b>Avant de charger la barre.</b> ${esc(x.tip)}</div></div>`:""}
-  ${x.k!="rest"?`<div class="actions"><button class="btn ghost" id="salle" style="flex:1">Mode salle plein écran</button>${muBtn(x.k)}</div>`:""}
-  ${x.runs?`<div class="actions">${x.runs.map(r=>`<button class="btn" data-run="${r[1]}">${esc(r[0])}</button>`).join("")}</div>`:""}
-  ${x.rests?`<div class="card"><h3 style="font-size:21px">Minuteur de repos</h3><div class="tm">${x.rests.map(s=>`<button data-rest="${s}">${mmss(s)}</button>`).join("")}</div></div>`:""}
-  ${x.k=="esc"?`<div class="card" id="bcard"><h3 style="font-size:21px">Carnet de blocs</h3><p class="muted" style="margin:2px 0 0;font-size:14px">Un appui = un bloc réussi à cette cotation.</p><div class="grades" id="grades"></div><div class="btot"><span id="btot"></span><button id="bUndo">Annuler le dernier</button></div></div>`:""}
-  ${x.eau?`<div class="card"><h3 style="font-size:21px">Eau</h3><div class="water"><button id="wM" aria-label="Retirer un verre">−</button><div class="glasses" id="glasses"></div><button id="wP" aria-label="Ajouter un verre">+</button></div><p class="muted" style="margin:6px 0 0;font-size:14px" id="wTxt"></p></div>`:""}
+  ${pa?`<div class="alert"><b>Doigts / coudes :</b> ${esc(pa)}</div>`:""}
+  ${x.runs?`<div class="runs">${x.runs.map((r,i)=>`<button class="btn${i?" ghost":""}" data-run="${r[1]}">${I.play}${esc(r[0])}</button>`).join("")}</div>`:""}
+  ${x.k!="rest"?`<div class="tools"><button class="tool" id="salle">${I.salle}<span>Mode salle</span></button>${mu?`<a class="tool mus" href="${esc(mu)}" target="_blank" rel="noopener">${I.mus}<span>Ma playlist</span></a>`:`<a class="tool off" href="#plus">${I.mus}<span>Ajouter playlist</span></a>`}</div>`:""}
+  ${x.rests?`<div class="card tight"><div class="lbl">Repos</div><div class="tm">${x.rests.map(s=>`<button data-rest="${s}">${mmss(s)}</button>`).join("")}</div></div>`:""}
+  ${x.k=="esc"?`<div class="card" id="bcard"><div class="lbl">Carnet de blocs <span id="btot"></span></div><div class="grades" id="grades"></div><button class="undo" id="bUndo">Annuler le dernier bloc</button></div>`:""}
+  ${x.eau?`<div class="card tight"><div class="lbl">Eau <span id="wTxt"></span></div><div class="water"><button id="wM" aria-label="Retirer un verre">−</button><div class="glasses" id="glasses"></div><button id="wP" aria-label="Ajouter un verre">+</button></div></div>`:""}
   ${x.blocks.map((b,bi)=>`<div class="card blk${b.p?" pause":""}" style="animation:up .4s ${.04*bi}s both"><h3>${esc(b.h)}<small>${esc(b.t)}</small></h3><ul class="ex">${b.x.map(e=>{const id="e"+(n++);let s=val(e[2]);
     let ldr="";if(e[3]){const h=(DB.ch[e[3]]||{})[sel],last=lastCh(e[3],sel);
-      if(last){const nx=last.ok?last.kg+e[4]:last.kg;s=s.replace(/<em>.*<\/em>/,"")+`<em>${fr(nx)}\u00a0kg${e[3]=="bul"||e[3]=="mil"?" / main":""}</em><small style="color:var(--soft);font-weight:500">dernière : ${fr(last.kg)} ${last.ok?"✓":"✗"}</small>`}
-      ldr=`<div class="ldr"><input type="number" inputmode="decimal" step="0.5" placeholder="kg faits" data-ex="${e[3]}" value="${h&&h.kg?h.kg:""}" aria-label="Charge réalisée ${esc(e[0])}"><button type="button" data-ok="${e[3]}" aria-pressed="${!!(h&&h.ok)}">Séries réussies ✓</button></div>`}
+      if(last){const nx=last.ok?last.kg+e[4]:last.kg;s=s.replace(/<em>.*<\/em>/,"")+`<em>${fr(nx)} kg${e[3]=="bul"||e[3]=="mil"?" / main":""}</em><small style="color:var(--soft);font-weight:500">dernière : ${fr(last.kg)} ${last.ok?"✓":"✗"}</small>`}
+      ldr=`<div class="ldr"><input type="number" inputmode="decimal" step="0.5" placeholder="kg faits" data-ex="${e[3]}" value="${h&&h.kg?h.kg:""}" aria-label="Charge réalisée ${esc(e[0])}"><button type="button" data-ok="${e[3]}" aria-pressed="${!!(h&&h.ok)}">Réussi ✓</button></div>`}
     return `<li class="${st[id]?"done":""}"><input class="cb" type="checkbox" id="${id}" ${st[id]?"checked":""}><label for="${id}">${esc(e[0])}${e[1]?`<small>${esc(e[1])}</small>`:""}</label>${s?`<span class="sets">${s}</span>`:""}${ldr}</li>`}).join("")}</ul></div>`).join("")}
-  ${x.why?`<div class="card why">${esc(x.why)}</div>`:""}
-  <div class="actions">
-    ${x.k=="rest"?`<a class="btn ghost" href="#plus" style="flex:1;text-align:center;text-decoration:none;display:grid;place-items:center">Tests de forme</a><button class="btn ghost" id="vPds" style="flex:1">${l&&l.pdc?"Pesée notée : "+fr(l.pdc)+" kg":"Noter mon poids"}</button>`
-      :`<button class="btn${l?" ok":""}" id="vOk">${l?"Séance validée ✓ · modifier":"Valider la séance"}</button><button class="btn ghost" id="vRst">Décocher</button>`}
+  ${notes.length?`<details class="card notes"><summary>Conseils de la séance</summary>${notes.map(t=>`<p><b>${esc(t[0])}.</b> ${esc(t[1])}</p>`).join("")}</details>`:""}
+  <div class="actions endbar">
+    ${x.k=="rest"?`<a class="btn ghost" href="#plus" style="flex:1;text-align:center;text-decoration:none;display:grid;place-items:center">Tests de forme</a><button class="btn ghost" id="vPds" style="flex:1">${l&&l.pdc?"Pesée : "+fr(l.pdc)+" kg":"Noter mon poids"}</button>`
+      :`<button class="btn${l?" ok":""}" id="vOk">${l?"Validée ✓ · modifier":"Valider la séance"}</button><button class="btn ghost sq" id="vRst" aria-label="Tout décocher">↺</button>`}
   </div>`;
   ring();
   if(x.k=="esc")drawGrades();
@@ -676,12 +753,12 @@ function setChk(id,on){const s=DB.chk[sel]||{};s[id]=on;s.u=now();DB.chk[sel]=s;
 function drawGrades(anim){
   const b=DB.blocs[sel]||{c:{},h:[]};const q=bl(sel);
   $("#grades").innerHTML=GR.map(g=>{const n=b.c[g]||0;return `<button data-g="${g}" class="${n?"has":""}${anim==g?" bump":""}">${g}${n?`<span>${n}</span>`:""}</button>`}).join("");
-  $("#btot").innerHTML=q.tot?`<b>${q.tot}</b> bloc${q.tot>1?"s":""} · max <b>${GR[q.max]}</b>`:"Aucun bloc noté";
+  $("#btot").innerHTML=q.tot?`${q.tot} bloc${q.tot>1?"s":""} · max ${GR[q.max]}`:"un appui = un bloc";
   $("#bUndo").hidden=!(b.h&&b.h.length);
 }
 function drawWater(){const x=plan(sel),n=DB.eau[sel]?DB.eau[sel].n:0;
   $("#glasses").innerHTML=Array.from({length:Math.max(x.eau,n)},(_,i)=>`<i class="${i<n?"f":""}"></i>`).join("");
-  $("#wTxt").textContent=`${n} / ${x.eau} verres de 25 cl · ${fr(n*.25,2)} L sur ${fr(x.eau*.25,2)} L`}
+  $("#wTxt").textContent=`${fr(n*.25,2)} / ${fr(x.eau*.25,2)} L`}
 $("#sess").addEventListener("change",e=>{
   const t=e.target;
   if(t.classList.contains("cb")){setChk(t.id,t.checked);t.closest("li").classList.toggle("done",t.checked);ring();
@@ -911,7 +988,7 @@ function renderSuivi(){
    <div class="kpi"><b>${S.mx>=0?GR[S.mx]:"—"}</b><span>meilleur bloc · ${S.bt} blocs au total</span></div>
    <div class="kpi"><b>${lastP!=null?fr(lastP)+" kg":"—"}</b><span>${diff!=null?`<em style="color:${diff<=0?"#1fae6b":"var(--org)"}">${diff>0?"+":""}${fr(diff)} kg</em> depuis le début`:"dernière pesée"}</span></div>`;
   $("#bdgN").textContent=DB.badges.length+" badge"+(DB.badges.length>1?"s":"")+" sur "+BADGES.length;
-  $("#bdg").innerHTML=BADGES.map((b,i)=>{const on=DB.badges.includes(b.id);return `<div class="${on?"on":""}" style="--c:${b.c}"><b style="animation-delay:${i*30}ms">${esc(b.l)}</b>${esc(b.n)}</div>`}).join("");
+  $("#bdg").innerHTML=[...BADGES].sort((a,b)=>DB.badges.includes(b.id)-DB.badges.includes(a.id)).map((b,i)=>{const on=DB.badges.includes(b.id);return `<div class="${on?"on":""}" style="--c:${b.c}"><b style="animation-delay:${i*30}ms">${esc(b.l)}</b>${esc(b.n)}</div>`}).join("");
   const es=Object.keys(DB.blocs).filter(s=>bl(s).tot>0).sort().slice(-12);
   chart($("#chG"),{v:es.map(s=>bl(s).max),lab:es.map(shortDate),int:1,pad:1,c:"var(--org)",fmt:v=>GR[Math.max(0,Math.min(GR.length-1,Math.round(v)))],empty:"Notez vos blocs dans le carnet pendant 2 séances d'escalade.",aria:"Niveau max en bloc"});
   chart($("#chB"),{v:es.map(s=>bl(s).tot),lab:es.map(shortDate),bar:1,min0:1,c:"var(--org)",empty:"Les blocs notés apparaîtront ici.",aria:"Blocs par séance"});
