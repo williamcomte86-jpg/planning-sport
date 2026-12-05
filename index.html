@@ -232,11 +232,6 @@ input[type=url]{font-size:16px;padding:11px 12px;border-radius:12px;border:1px s
     <div class="swb"><button class="btn ghost" id="swR">Effacer</button><button class="btn ghost" id="swL" disabled>Tour</button><button class="btn" id="swS">Démarrer</button></div>
     <ol class="laps" id="laps"></ol>
   </div>
-  <div class="card" id="vpCard">
-    <div class="lbl">Programme VMA <span id="vpN"></span></div>
-    <p class="muted" style="font-size:15px;margin:6px 0 0">8 séances guidées sur le tapis pour faire monter votre VMA, une par semaine le mardi à la place du fractionné. Les vitesses suivent votre VMA actuelle. À la fin : on refait le test.</p>
-    <ol class="vpl" id="vpL"></ol>
-  </div>
   <div class="card">
     <div class="lbl">Minuteur</div>
     <div class="tset"><button id="tM" aria-label="Moins 15 secondes">−15 s</button><b id="tV">2:00</b><button id="tP" aria-label="Plus 15 secondes">+15 s</button></div>
@@ -302,6 +297,11 @@ th{font-size:12px;color:var(--soft)}
     <div class="tres" id="tRes"></div>
     <div class="actions" style="margin-top:12px"><button class="btn ghost" id="tGuide">Test VMA guidé</button><button class="btn" id="tSave">Enregistrer mes résultats</button></div>
     <div id="tHist"></div>
+  </div></details>
+
+  <details class="card" id="vpCard"><summary><h2>Programme VMA <small id="vpN" style="font:600 15px Inter;color:var(--soft)"></small></h2></summary><div class="dc">
+    <p class="muted" style="font-size:15px;margin:6px 0 0">8 séances guidées sur le tapis pour faire monter votre VMA, une par semaine le mardi à la place du fractionné. Les vitesses suivent votre VMA actuelle. À la fin : on refait le test.</p>
+    <ol class="vpl" id="vpL"></ol>
   </div></details>
 
   <details class="card"><summary><h2>Mes repères</h2></summary><div class="dc">
@@ -789,7 +789,7 @@ function go(){
   document.querySelectorAll(".nav a").forEach(a=>{if(a.getAttribute("href")=="#"+view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   rerender();window.scrollTo({top:0});
 }
-const rerender=()=>{if(view=="chrono"){header();drawSw(true);drawTset();drawVP()}else if(view=="seance")renderSeance();else if(view=="calendrier")renderCal();else if(view=="suivi")renderSuivi();else header()};
+const rerender=()=>{if(view=="plus"){header();drawVP()}else if(view=="chrono"){header();drawSw(true);drawTset()}else if(view=="seance")renderSeance();else if(view=="calendrier")renderCal();else if(view=="suivi")renderSuivi();else header()};
 window.addEventListener("hashchange",go);
 function header(){
   const c=cyc(sel);
@@ -1080,7 +1080,7 @@ let rTm;function tickRun(){clearTimeout(rTm);if(!RUN||RUN.paused)return;const re
   const ph=RUN.ph[RUN.i];if(ph.end&&r<=15){const n=document.querySelector("#foM .nx");if(n&&!n.dataset.e){n.dataset.e=1;n.innerHTML="<b style='color:#fff;font-size:20px'>"+esc(ph.end)+"</b>"}}
   if(rem<=0){nextPh();return}rTm=setTimeout(tickRun,250)}
 function endRun(){const k=RUN.kind,vpn=RUN.vpn;RUN=null;
-  if(k=="vp"){DB.vp=DB.vp||{done:{}};DB.vp.done=DB.vp.done||{};DB.vp.done[vpn]=TODAY;DB.vp.u=now();save();if(view=="chrono")drawVP()}beep(1180,.6,.35);buzz([400,150,400]);$("#foP i").style.width="100%";
+  if(k=="vp"){DB.vp=DB.vp||{done:{}};DB.vp.done=DB.vp.done||{};DB.vp.done[vpn]=TODAY;DB.vp.u=now();save();drawVP()}beep(1180,.6,.35);buzz([400,150,400]);$("#foP i").style.width="100%";
   if(k=="vma"){$("#foM").innerHTML=`<span class="ph">Test terminé</span><div class="big" style="font-size:clamp(32px,9vw,52px)">Distance pendant les 6 min ?</div><div class="sub">km à la fin − km au début, en mètres (ex. 4,65 − 3,10 = 1 550 m)</div><input type="number" inputmode="numeric" id="vmaD" placeholder="mètres"><div class="nx" id="vmaR"></div>`;
     $("#foC").innerHTML=`<button class="main" id="vmaS">Enregistrer ma VMA</button>`;
     $("#vmaD").addEventListener("input",()=>{const m=parseFloat($("#vmaD").value);$("#vmaR").textContent=m>0?"VMA = "+fr(r1(m/100))+" km/h":""});
