@@ -1,5 +1,5 @@
 // Mode hors ligne : change VERSION à chaque mise à jour de l'appli
-const VERSION = 'sport-v1';
+const VERSION = 'sport-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
