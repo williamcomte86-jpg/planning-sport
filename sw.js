@@ -1,5 +1,5 @@
-// Mode hors ligne : change VERSION à chaque mise à jour de l'appli
-const VERSION = 'sport-v2';
+// Mode hors ligne : change VERSION à chaque grosse mise à jour de l'appli
+const VERSION = 'sport-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
@@ -15,7 +15,11 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  // Réseau d'abord (pour avoir la dernière version), cache si pas de réseau
+  const u = new URL(e.request.url);
+  // Seulement les fichiers de l'appli et les polices (jamais l'API GitHub)
+  const ok = u.origin === self.location.origin || u.host.endsWith('fonts.googleapis.com') || u.host.endsWith('fonts.gstatic.com');
+  if (!ok) return;
+  // Réseau d'abord (dernière version), cache si pas de réseau
   e.respondWith(
     fetch(e.request).then(res => {
       const copy = res.clone();
