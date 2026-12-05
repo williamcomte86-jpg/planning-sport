@@ -199,6 +199,15 @@ main{padding:16px 0 calc(96px + env(safe-area-inset-bottom))}body.resting main{p
 .log div{flex:1}.log small{display:block;color:var(--soft);font-size:13px}
 .log button{border:0;background:transparent;color:var(--soft);width:40px;height:40px;border-radius:10px;font-size:18px}
 .steps{display:grid;gap:10px;margin-top:10px}
+input[type=url]{font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px;width:100%}
+.sw{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:15px;cursor:pointer}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw span{flex:none;width:50px;height:30px;border-radius:999px;background:var(--line);position:relative;transition:background .2s}
+.sw span::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.sw input:checked+span{background:var(--org)}.sw input:checked+span::after{transform:translateX(20px)}
+.sw input:focus-visible+span{outline:3px solid var(--org);outline-offset:2px}
+.mus{background:#1a1f3a;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px}
+.mus.off{background:var(--panel);color:var(--soft);box-shadow:var(--sh)}
 .tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin-top:12px}
 .tres div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--soft);animation:up .3s both}
 .tres b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif;color:var(--org)}
@@ -288,6 +297,17 @@ th{font-size:12px;color:var(--soft)}
     <p class="muted" style="font-size:14px">VMA inconnue : après échauffement, courir 6 min le plus vite possible ; distance en mètres ÷ 100 = VMA en km/h. Max inconnu : charge soulevée 5 fois proprement × 1,15.</p>
   </div></details>
 
+
+  <details class="card"><summary><h2>Musique</h2></summary><div class="dc">
+    <p>Collez le lien de partage d'une playlist Amazon Music pour chaque type de séance. Dans Amazon Music : ouvrir la playlist → <b>⋯ → Partager → Copier le lien</b>.</p>
+    <form class="form" id="musF" onsubmit="return false">
+      <label>Playlist escalade<input type="url" id="mu-esc" placeholder="https://music.amazon.fr/…" autocomplete="off"></label>
+      <label>Playlist tapis<input type="url" id="mu-tap" placeholder="https://music.amazon.fr/…" autocomplete="off"></label>
+      <label>Playlist muscu<input type="url" id="mu-gym" placeholder="https://music.amazon.fr/…" autocomplete="off"></label>
+    </form>
+    <label class="sw"><input type="checkbox" id="mu-sil"><span></span>Minuteurs en vibration seulement (pas de bip, la musique n'est pas coupée)</label>
+    <p class="muted" style="font-size:14px">Pause, morceau suivant et volume : lecteur Amazon Music dans les notifications (Android) ou le centre de contrôle (iPhone). Sur iPhone, la vibration ne fonctionne pas depuis une appli web : en mode silencieux, regardez l'écran.</p>
+  </div></details>
 
   <details class="card"><summary><h2>Rappels</h2></summary><div class="dc">
     <p>Ajoute toutes les séances (jusqu'à fin août 2027) dans l'agenda du téléphone, avec une alerte 1 h avant : « Prépare ton Holy ». Les horaires suivent le choix Matin / Soir actuel.</p>
@@ -419,6 +439,7 @@ body.fo-on .rest{bottom:calc(92px + env(safe-area-inset-bottom))}
 .fo{position:fixed;inset:0;z-index:50;background:var(--fc,var(--ind));color:#fff;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-bottom));opacity:0;pointer-events:none;transform:scale(1.03);transition:opacity .25s,transform .25s,background .5s}
 .fo.on{opacity:1;pointer-events:auto;transform:none}
 .fo .fh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;color:#ffffffcc}
+.fo .fh #foT{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fo .fh a{white-space:nowrap;flex:none;display:grid;place-items:center;height:44px;padding:0 14px;border-radius:12px;background:#ffffff22;color:#fff;text-decoration:none;font-weight:700;font-size:15px}
 .fo .fh button{border:0;background:#ffffff22;color:#fff;width:44px;height:44px;border-radius:12px;font-size:20px}
 .fo .fm{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:10px;max-width:640px;width:100%;margin:0 auto}
 .fo .ph{display:inline-block;margin:0 auto;background:#ffffff26;border-radius:999px;padding:6px 16px;font-weight:700;font-size:15px}
@@ -439,7 +460,7 @@ body.fo-on .rest{bottom:calc(92px + env(safe-area-inset-bottom))}
 @keyframes flash{50%{filter:brightness(1.35)}}
 </style>
 <div class="rest" id="rest" aria-live="polite"><div class="wrap"><div><b id="rT">0:00</b><span id="rL">Repos</span><button id="rAdd">+30 s</button><button id="rX" aria-label="Arrêter">✕</button><i class="bar" id="rB"></i></div></div></div>
-<div class="fo" id="fo" role="dialog" aria-modal="true"><div class="fh"><span id="foT"></span><button id="foX" aria-label="Fermer">✕</button></div><div class="fm" id="foM"></div><div id="foP" class="pg"><i></i></div><div class="fc" id="foC"></div></div>
+<div class="fo" id="fo" role="dialog" aria-modal="true"><div class="fh"><span id="foT"></span><span style="display:flex;gap:8px" id="foMu"></span><button id="foX" aria-label="Fermer">✕</button></div><div class="fm" id="foM"></div><div id="foP" class="pg"><i></i></div><div class="fc" id="foC"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -459,7 +480,7 @@ if(!DB){DB={v:1,profil:Object.assign({},DEF,store.get("sport-profil",{}),{u:0}),
   const L=store.get("sport-log",{});for(const k in L)DB.log[k]=Object.assign({u:1},L[k]);
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("sport-chk-"))DB.chk[k.slice(10)]=Object.assign({u:1},store.get(k,{}))}}catch(e){}
   store.set("sport-db",DB)}
-for(const k of ["log","chk","eau","blocs","ch","tests"])DB[k]=DB[k]||{};DB.badges=DB.badges||[];
+for(const k of ["log","chk","eau","blocs","ch","tests"])DB[k]=DB[k]||{};DB.badges=DB.badges||[];DB.music=DB.music||{u:0};
 let P=DB.profil=Object.assign({},DEF,DB.profil);
 let mode=DB.mode||"soir";
 const localSave=()=>store.set("sport-db",DB);
@@ -544,10 +565,13 @@ const longDate=s=>parse(s).toLocaleDateString("fr-FR",{weekday:"long",day:"numer
 const shortDate=s=>{const d=parse(s);return d.getDate()+"/"+(d.getMonth()+1)};
 const bl=s=>{const b=DB.blocs[s];if(!b)return{tot:0,max:-1};let tot=0,max=-1;for(const g in b.c){if(b.c[g]>0){tot+=b.c[g];max=Math.max(max,GR.indexOf(g))}}return{tot,max}};
 
+/* ---------- musique ---------- */
+const muUrl=k=>{const u=(DB.music||{})[k];return u&&/^https:\/\//i.test(u)?u:null};
+const muBtn=k=>{if(!["esc","tap","gym"].includes(k))return"";const u=muUrl(k);return u?`<a class="btn mus" href="${esc(u)}" target="_blank" rel="noopener">▶ Ma playlist</a>`:`<a class="btn mus off" href="#plus">♪ Ajouter ma playlist</a>`};
 /* ---------- son / vibration ---------- */
 let AC=null;
 const unlock=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume()}catch(e){}};
-function beep(f=880,d=.15,v=.25){try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function beep(f=880,d=.15,v=.25){try{if(!AC||(DB.music&&DB.music.silent))return;const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 let WL=null;const wake=async on=>{try{if(on&&navigator.wakeLock&&!WL)WL=await navigator.wakeLock.request("screen");if(!on&&WL){await WL.release();WL=null}}catch(e){}};
 
@@ -627,7 +651,7 @@ function renderSeance(){
   <div class="info">${ico}<div><b>Holy Energy : ${esc(x.holy[mk])}</b><br>${esc(x.holyW)}</div></div>
   ${c==4&&x.k!="rest"?`<div class="info plain"><div><b>Semaine allégée.</b> Faire environ 60 % de ce qui est prévu${x.k=="esc"?" : 2 h 30 au lieu de 4 h, moins de projets":" : une série de moins par exercice"}.</div></div>`:""}
   ${x.tip?`<div class="info plain"><div><b>Avant de charger la barre.</b> ${esc(x.tip)}</div></div>`:""}
-  ${x.k!="rest"?`<div class="actions"><button class="btn ghost" id="salle" style="flex:1">Mode salle plein écran</button></div>`:""}
+  ${x.k!="rest"?`<div class="actions"><button class="btn ghost" id="salle" style="flex:1">Mode salle plein écran</button>${muBtn(x.k)}</div>`:""}
   ${x.runs?`<div class="actions">${x.runs.map(r=>`<button class="btn" data-run="${r[1]}">${esc(r[0])}</button>`).join("")}</div>`:""}
   ${x.rests?`<div class="card"><h3 style="font-size:21px">Minuteur de repos</h3><div class="tm">${x.rests.map(s=>`<button data-rest="${s}">${mmss(s)}</button>`).join("")}</div></div>`:""}
   ${x.k=="esc"?`<div class="card" id="bcard"><h3 style="font-size:21px">Carnet de blocs</h3><p class="muted" style="margin:2px 0 0;font-size:14px">Un appui = un bloc réussi à cette cotation.</p><div class="grades" id="grades"></div><div class="btot"><span id="btot"></span><button id="bUndo">Annuler le dernier</button></div></div>`:""}
@@ -696,7 +720,7 @@ $("#rX").addEventListener("click",()=>{RS=null;$("#rest").classList.remove("on")
 
 /* ---------- plein écran : guidé et mode salle ---------- */
 const fo=$("#fo");let RUN=null,SAL=null;
-function foOpen(t,col){$("#foT").textContent=t;fo.style.setProperty("--fc",col||"var(--ind)");fo.classList.add("on");document.body.classList.add("fo-on");wake(true);document.body.style.overflow="hidden"}
+function foOpen(t,col,k){$("#foT").textContent=t;const u=muUrl(k);$("#foMu").innerHTML=u?`<a href="${esc(u)}" target="_blank" rel="noopener">▶ Musique</a>`:"";fo.style.setProperty("--fc",col||"var(--ind)");fo.classList.add("on");document.body.classList.add("fo-on");wake(true);document.body.style.overflow="hidden"}
 function foClose(){fo.classList.remove("on");document.body.classList.remove("fo-on");RUN=null;SAL=null;wake(false);document.body.style.overflow="";if(view=="seance")renderSeance()}
 $("#foX").addEventListener("click",foClose);
 function phases(kind){
@@ -711,7 +735,7 @@ function phases(kind){
 const TITLE={frac:"Fractionné guidé",cote:"Variante côte",foot:"Footing guidé",marche:"Marche inclinée",vma:"Test VMA"};
 function runGuided(kind){
   const ph=phases(kind);RUN={kind,ph,i:0,end:now()+ph[0].d*1000,paused:0,last:null,tot:ph.reduce((a,p)=>a+p.d,0)};
-  foOpen(TITLE[kind],ph[0].c);
+  foOpen(TITLE[kind],ph[0].c,"tap");
   $("#foC").innerHTML=`<button id="rPause">Pause</button><button class="main" id="rSkip">Phase suivante</button>`;
   $("#rPause").onclick=()=>{if(!RUN)return;if(RUN.paused){RUN.end=now()+RUN.paused;RUN.paused=0;$("#rPause").textContent="Pause";tickRun()}else{RUN.paused=RUN.end-now();$("#rPause").textContent="Reprendre"}};
   $("#rSkip").onclick=()=>{if(RUN){RUN.paused=0;$("#rPause").textContent="Pause";nextPh()}};
@@ -737,7 +761,7 @@ function endRun(){const k=RUN.kind;RUN=null;beep(1180,.6,.35);buzz([400,150,400]
 function openSalle(){
   const x=plan(sel);let n=0;const it=[];x.blocks.forEach(b=>b.x.forEach(e=>it.push({b:b.h,t:b.t,e,id:"e"+(n++)})));
   SAL={it,i:Math.max(0,it.findIndex(o=>!(DB.chk[sel]||{})[o.id]))};
-  foOpen(x.t,HC[x.k]);drawSalle();
+  foOpen(x.t,HC[x.k],x.k);drawSalle();
 }
 function drawSalle(){const o=SAL.it[SAL.i],x=plan(sel),done=!!(DB.chk[sel]||{})[o.id];const s=val(o.e[2]);
   $("#foM").innerHTML=`<span class="ph">${esc(o.b)} · ${SAL.i+1}/${SAL.it.length}</span><div class="big">${esc(o.e[0])}</div>${o.e[1]?`<div class="sub">${esc(o.e[1])}</div>`:""}${s?`<div class="big" style="font-size:clamp(30px,9vw,52px)">${String(s).replace(/<em>/g," · ").replace(/<[^>]+>/g,"")}</div>`:""}${x.rests?`<div class="tm" style="justify-content:center">${x.rests.map(r=>`<button data-rest="${r}">Repos ${mmss(r)}</button>`).join("")}</div>`:""}`;
@@ -911,6 +935,11 @@ const fillProf=()=>{for(const k of Object.keys(DEF))document.getElementById(k).v
 for(const k of Object.keys(DEF)){const el=document.getElementById(k);el.addEventListener("change",()=>{if(k=="start"){if(el.value)P.start=el.value}else{const v=parseFloat(el.value);if(v>0)P[k]=v}P.u=now();save();toast("Repères enregistrés")})}
 $("#exp").addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:"application/json"}));a.download="sport-sauvegarde-"+TODAY+".json";document.body.appendChild(a);a.click();a.remove();toast("Sauvegarde exportée")});
 $("#imp").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);DB=d.v?merge(DB,d):merge(DB,{profil:Object.assign({u:now()},d.profil||{}),log:Object.fromEntries(Object.entries(d.log||{}).map(([k,v])=>[k,Object.assign({u:now()},v)]))});P=DB.profil;localSave();fillProf();toast("Données importées");rerender()}catch(err){toast("Fichier illisible")}})});
+/* musique : réglages */
+const fillMu=()=>{["esc","tap","gym"].forEach(k=>$("#mu-"+k).value=(DB.music||{})[k]||"");$("#mu-sil").checked=!!(DB.music||{}).silent};fillMu();
+["esc","tap","gym"].forEach(k=>$("#mu-"+k).addEventListener("change",e=>{const v=e.target.value.trim();if(v&&!/^https:\/\//i.test(v)){toast("Le lien doit commencer par https://");return}DB.music[k]=v;DB.music.u=now();save();toast(v?"Playlist enregistrée":"Playlist retirée")}));
+$("#mu-sil").addEventListener("change",e=>{DB.music.silent=e.target.checked;DB.music.u=now();save();toast(e.target.checked?"Minuteurs : vibration seulement":"Minuteurs : bip + vibration")});
+
 /* tests de forme */
 const tv=id=>{const v=parseFloat(String($("#"+id).value).replace(",","."));return v>0?v:null};
 const r25=v=>Math.round(v/2.5)*2.5;
@@ -952,7 +981,7 @@ $("#icsGo").addEventListener("click",()=>{
 /* ---------- synchronisation (gist GitHub) ---------- */
 function newer(a,b){return(b&&(b.u||0)>((a&&a.u)||0))?b:a}
 function mm(a={},b={}){const o=Object.assign({},a);for(const k in b)o[k]=newer(o[k],b[k]);return o}
-function merge(A,B){const R=Object.assign({},A);R.profil=newer(A.profil,B.profil)||A.profil;R.log=mm(A.log,B.log);R.chk=mm(A.chk,B.chk);R.eau=mm(A.eau,B.eau);R.blocs=mm(A.blocs,B.blocs);R.tests=mm(A.tests,B.tests);
+function merge(A,B){const R=Object.assign({},A);R.profil=newer(A.profil,B.profil)||A.profil;R.log=mm(A.log,B.log);R.chk=mm(A.chk,B.chk);R.eau=mm(A.eau,B.eau);R.blocs=mm(A.blocs,B.blocs);R.tests=mm(A.tests,B.tests);R.music=newer(A.music,B.music)||A.music;
   R.ch={};for(const k of new Set([...Object.keys(A.ch||{}),...Object.keys(B.ch||{})]))R.ch[k]=mm((A.ch||{})[k],(B.ch||{})[k]);
   R.badges=[...new Set([...(A.badges||[]),...(B.badges||[])])];R.v=1;R.mode=A.mode;return R}
 let TOK=store.get("sport-token","");$("#tok").value=TOK;
@@ -967,7 +996,7 @@ async function sync(quiet){
     if(id){const g=await gh("/gists/"+id);const f=g.files&&g.files["planning-sport.json"];if(f){let t=f.content;if(f.truncated)t=await(await fetch(f.raw_url)).text();DB=merge(DB,JSON.parse(t));P=DB.profil}}
     const body={description:"planning-sport-data",files:{"planning-sport.json":{content:JSON.stringify(DB)}}};
     if(id)await gh("/gists/"+id,{method:"PATCH",body:JSON.stringify(body)});else{const g=await gh("/gists",{method:"POST",body:JSON.stringify(Object.assign({public:false},body))});id=g.id}
-    store.set("sport-gist",id);localSave();store.set("sport-lastsync",now());sst("Synchronisé le "+new Date().toLocaleString("fr-FR"));fillProf();
+    store.set("sport-gist",id);localSave();store.set("sport-lastsync",now());sst("Synchronisé le "+new Date().toLocaleString("fr-FR"));fillProf();fillMu();
     if(!quiet){toast("Synchronisé");rerender()}
   }catch(e){sst("Échec de la synchro ("+e.message+")");if(!quiet)toast("Échec de la synchro")}
   syncing=false;
