@@ -198,6 +198,11 @@ main{padding:16px 0 calc(96px + env(safe-area-inset-bottom))}body.resting main{p
 .log i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}
 .log div{flex:1}.log small{display:block;color:var(--soft);font-size:13px}
 .log button{border:0;background:transparent;color:var(--soft);width:40px;height:40px;border-radius:10px;font-size:18px}
+.steps{display:grid;gap:10px;margin-top:10px}
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin-top:12px}
+.tres div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--soft);animation:up .3s both}
+.tres b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif;color:var(--org)}
+.thist{margin-top:14px;font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chips button{border:0;border-radius:999px;padding:7px 12px;min-height:36px;background:var(--bg);font-weight:600;font-size:14px}
 .chips button[aria-pressed=true]{background:var(--ind);color:#fff}
@@ -246,7 +251,30 @@ th{font-size:12px;color:var(--soft)}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--soft);font-size:12px}}
 </style>
 <section class="view plus" id="v-plus"><div class="wrap">
-  <details class="card" open><summary><h2>Mes repères</h2></summary><div class="dc">
+  <details class="card" id="tests" open><summary><h2>Tests de forme</h2></summary><div class="dc">
+    <p>Faites les tests à la salle, puis entrez <b>uniquement vos résultats bruts</b> : l'appli calcule votre VMA et vos maximums, et recalcule toutes les séances.</p>
+    <div class="steps">
+      <div class="rule"><b>Ordre de la séance (≈ 1 h 15)</b>1. Test VMA · 2. Pause 15–20 min (boire, marcher) · 3. Squat · 4. Développé couché · 5. Soulevé de terre · 6. Militaire haltères. La VMA d'abord : après des squats lourds, elle serait faussée.</div>
+      <div class="rule"><b>Test VMA – 6 min à fond</b>Tapis à 1 %. 10 min d'échauffement, puis 6 min à la vitesse la plus haute tenable jusqu'au bout. Partir un peu en dessous et accélérer dans les 2 dernières minutes. <b style="display:inline;font:inherit;font-weight:700;color:var(--org)">Notez les km affichés au début ET à la fin des 6 min</b> : le tapis compte depuis le début de l'échauffement. Le bouton « Test guidé » vous chronomètre.</div>
+      <div class="rule"><b>Tests de charges – 5 répétitions</b>Pour chaque exercice : barre à vide ×10, ~50 % ×5, ~70 % ×3. Puis séries de 5 en montant de 5 à 10 kg, 3 min de repos. On garde la dernière charge où la 5ᵉ rép est dure mais propre. 3 à 4 tentatives max. Militaire : la charge par haltère réussie <b style="display:inline;font:inherit;font-weight:700">10 fois</b>.</div>
+      <div class="rule"><b>Sécurité</b>Squat et couché dans une cage avec barres de sécurité, ou avec quelqu'un. Dos qui s'arrondit, genoux qui rentrent : la série ne compte pas, on garde la charge d'avant.</div>
+    </div>
+    <h3 style="font-size:22px;margin-top:16px">Mes résultats</h3>
+    <form class="form" id="tForm" onsubmit="return false">
+      <label>Tapis : km au début des 6 min<input type="number" step="0.01" id="tKa" inputmode="decimal" placeholder="ex. 3,10"></label>
+      <label>Tapis : km à la fin des 6 min<input type="number" step="0.01" id="tKb" inputmode="decimal" placeholder="ex. 4,65"></label>
+      <label>Squat : charge réussie 5 fois (kg)<input type="number" step="0.5" id="tSq" inputmode="decimal"></label>
+      <label>Développé couché : réussie 5 fois (kg)<input type="number" step="0.5" id="tDc" inputmode="decimal"></label>
+      <label>Soulevé de terre : réussie 5 fois (kg)<input type="number" step="0.5" id="tSdt" inputmode="decimal"></label>
+      <label>Militaire : haltère réussi 10 fois (kg/main)<input type="number" step="0.5" id="tDm" inputmode="decimal"></label>
+      <label>Poids de corps (kg, facultatif)<input type="number" step="0.1" id="tPdc" inputmode="decimal"></label>
+    </form>
+    <div class="tres" id="tRes"></div>
+    <div class="actions" style="margin-top:12px"><button class="btn ghost" id="tGuide">Test VMA guidé</button><button class="btn" id="tSave">Enregistrer mes résultats</button></div>
+    <div id="tHist"></div>
+  </div></details>
+
+  <details class="card"><summary><h2>Mes repères</h2></summary><div class="dc">
     <p class="muted">Vitesses du tapis et charges de muscu sont calculées à partir de ces chiffres. Les valeurs de départ sont des exemples : mettez les vôtres.</p>
     <form class="form" id="prof" onsubmit="return false">
       <label>VMA (km/h)<input type="number" step="0.1" id="vma" inputmode="decimal"></label>
@@ -260,10 +288,6 @@ th{font-size:12px;color:var(--soft)}
     <p class="muted" style="font-size:14px">VMA inconnue : après échauffement, courir 6 min le plus vite possible ; distance en mètres ÷ 100 = VMA en km/h. Max inconnu : charge soulevée 5 fois proprement × 1,15.</p>
   </div></details>
 
-  <details class="card"><summary><h2>Test VMA guidé</h2></summary><div class="dc">
-    <p>Sur le tapis : 10 min d'échauffement, puis 6 min le plus vite possible. À la fin, vous entrez la distance et la VMA se met à jour toute seule.</p>
-    <div class="actions"><button class="btn" id="vmaGo">Lancer le test</button></div>
-  </div></details>
 
   <details class="card"><summary><h2>Rappels</h2></summary><div class="dc">
     <p>Ajoute toutes les séances (jusqu'à fin août 2027) dans l'agenda du téléphone, avec une alerte 1 h avant : « Prépare ton Holy ». Les horaires suivent le choix Matin / Soir actuel.</p>
@@ -435,7 +459,7 @@ if(!DB){DB={v:1,profil:Object.assign({},DEF,store.get("sport-profil",{}),{u:0}),
   const L=store.get("sport-log",{});for(const k in L)DB.log[k]=Object.assign({u:1},L[k]);
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("sport-chk-"))DB.chk[k.slice(10)]=Object.assign({u:1},store.get(k,{}))}}catch(e){}
   store.set("sport-db",DB)}
-for(const k of ["log","chk","eau","blocs","ch"])DB[k]=DB[k]||{};DB.badges=DB.badges||[];
+for(const k of ["log","chk","eau","blocs","ch","tests"])DB[k]=DB[k]||{};DB.badges=DB.badges||[];
 let P=DB.profil=Object.assign({},DEF,DB.profil);
 let mode=DB.mode||"soir";
 const localSave=()=>store.set("sport-db",DB);
@@ -615,7 +639,7 @@ function renderSeance(){
     return `<li class="${st[id]?"done":""}"><input class="cb" type="checkbox" id="${id}" ${st[id]?"checked":""}><label for="${id}">${esc(e[0])}${e[1]?`<small>${esc(e[1])}</small>`:""}</label>${s?`<span class="sets">${s}</span>`:""}${ldr}</li>`}).join("")}</ul></div>`).join("")}
   ${x.why?`<div class="card why">${esc(x.why)}</div>`:""}
   <div class="actions">
-    ${x.k=="rest"?`<button class="btn ghost" id="vPds" style="flex:1">${l&&l.pdc?"Pesée notée : "+fr(l.pdc)+" kg":"Noter mon poids"}</button>`
+    ${x.k=="rest"?`<a class="btn ghost" href="#plus" style="flex:1;text-align:center;text-decoration:none;display:grid;place-items:center">Tests de forme</a><button class="btn ghost" id="vPds" style="flex:1">${l&&l.pdc?"Pesée notée : "+fr(l.pdc)+" kg":"Noter mon poids"}</button>`
       :`<button class="btn${l?" ok":""}" id="vOk">${l?"Séance validée ✓ · modifier":"Valider la séance"}</button><button class="btn ghost" id="vRst">Décocher</button>`}
   </div>`;
   ring();
@@ -681,7 +705,7 @@ function phases(kind){
   if(kind=="cote"){ph.push({n:"Échauffement",v:sp(.6),i:"1 %",d:600,c:"#1f86c4"});for(let k=1;k<=8;k++){ph.push({n:"Côte "+k+"/8",v:sp(.75),i:"8 %",d:30,c:"#e8561b"});ph.push({n:"Marche "+k+"/8",v:"5 km/h",i:"0 %",d:90,c:"#1d2a6b"})}ph.push({n:"Retour au calme",v:sp(.55),i:"1 %",d:480,c:"#1f86c4"})}
   if(kind=="foot"){ph.push({n:"Mise en route",v:sp(.6),i:"1 %",d:300,c:"#1f86c4"},{n:"Endurance",v:sp(.67),i:"1 %",d:2700,c:"#c99a00"},{n:"Retour au calme",v:sp(.55),i:"1 %",d:300,c:"#1f86c4"})}
   if(kind=="marche"){ph.push({n:"Mise en route",v:"5 km/h",i:"3 %",d:300,c:"#1f86c4"},{n:"Marche inclinée",v:"5,5–6 km/h",i:"10–12 %",d:2700,c:"#c99a00"},{n:"Retour au calme",v:"5 km/h",i:"1 %",d:300,c:"#1f86c4"})}
-  if(kind=="vma"){ph.push({n:"Échauffement",v:sp(.6),i:"1 %",d:600,c:"#1f86c4"},{n:"Préparation",v:"Monter la vitesse",i:"1 %",d:60,c:"#1d2a6b"},{n:"TEST · à fond",v:"Vitesse max tenable",i:"1 %",d:360,c:"#e8561b"},{n:"Retour au calme",v:"Marche puis trot",i:"0 %",d:300,c:"#1f86c4"})}
+  if(kind=="vma"){ph.push({n:"Échauffement",v:sp(.6),i:"1 %",d:600,c:"#1f86c4"},{n:"Préparation",v:"Notez les km du tapis",i:"1 %",d:60,c:"#1d2a6b"},{n:"TEST · à fond",v:"Vitesse max tenable",i:"1 %",d:360,c:"#e8561b",end:"Notez les km du tapis !"},{n:"Retour au calme",v:"Marche puis trot",i:"0 %",d:300,c:"#1f86c4"})}
   return ph;
 }
 const TITLE={frac:"Fractionné guidé",cote:"Variante côte",foot:"Footing guidé",marche:"Marche inclinée",vma:"Test VMA"};
@@ -700,12 +724,13 @@ let rTm;function tickRun(){clearTimeout(rTm);if(!RUN||RUN.paused)return;const re
   const el=$("#rCd");if(el)el.textContent=mmss(rem);
   const done=RUN.ph.slice(0,RUN.i).reduce((a,p)=>a+p.d,0)+(RUN.ph[RUN.i].d-Math.max(0,rem));$("#foP i").style.width=(100*done/RUN.tot)+"%";
   if(r<=3&&r>0&&r!=RUN.last){RUN.last=r;beep(660,.12)}
+  const ph=RUN.ph[RUN.i];if(ph.end&&r<=15){const n=document.querySelector("#foM .nx");if(n&&!n.dataset.e){n.dataset.e=1;n.innerHTML="<b style='color:#fff;font-size:20px'>"+esc(ph.end)+"</b>"}}
   if(rem<=0){nextPh();return}rTm=setTimeout(tickRun,250)}
 function endRun(){const k=RUN.kind;RUN=null;beep(1180,.6,.35);buzz([400,150,400]);$("#foP i").style.width="100%";
-  if(k=="vma"){$("#foM").innerHTML=`<span class="ph">Test terminé</span><div class="big">Distance parcourue en 6 min ?</div><input type="number" inputmode="numeric" id="vmaD" placeholder="ex. 1500 (mètres)"><div class="nx" id="vmaR"></div>`;
+  if(k=="vma"){$("#foM").innerHTML=`<span class="ph">Test terminé</span><div class="big" style="font-size:clamp(32px,9vw,52px)">Distance pendant les 6 min ?</div><div class="sub">km à la fin − km au début, en mètres (ex. 4,65 − 3,10 = 1 550 m)</div><input type="number" inputmode="numeric" id="vmaD" placeholder="mètres"><div class="nx" id="vmaR"></div>`;
     $("#foC").innerHTML=`<button class="main" id="vmaS">Enregistrer ma VMA</button>`;
     $("#vmaD").addEventListener("input",()=>{const m=parseFloat($("#vmaD").value);$("#vmaR").textContent=m>0?"VMA = "+fr(r1(m/100))+" km/h":""});
-    $("#vmaS").onclick=()=>{const m=parseFloat($("#vmaD").value);if(m>0){P.vma=r1(m/100);P.u=now();save();$("#vma").value=P.vma;toast("VMA mise à jour : "+fr(P.vma)+" km/h");foClose()}};return}
+    $("#vmaS").onclick=()=>{const m=parseFloat($("#vmaD").value);if(m>0){P.vma=r1(m/100);P.u=now();save();$("#vma").value=P.vma;saveTest({vmaM:parseFloat($("#vmaD").value),vma:P.vma});toast("VMA mise à jour : "+fr(P.vma)+" km/h");foClose()}};return}
   $("#foM").innerHTML=`<span class="ph">Terminé</span><div class="big">Bien joué !</div><div class="sub">Pensez à valider la séance.</div>`;
   $("#foC").innerHTML=`<button class="main" id="rVal">Valider la séance</button>`;$("#rVal").onclick=()=>{foClose();openSheet(sel)};
 }
@@ -884,9 +909,35 @@ $("#log").addEventListener("click",e=>{const b=e.target.closest("button");if(b)o
 $("#hRows").innerHTML=D.filter(x=>x.k!="rest").map(x=>`<tr><td>${esc(x.t)}</td><td class="num">${esc(x.h.m)}</td><td class="num">${esc(x.h.s)}</td><td>${esc(x.h.best)}</td></tr>`).join("");
 const fillProf=()=>{for(const k of Object.keys(DEF))document.getElementById(k).value=P[k]};fillProf();
 for(const k of Object.keys(DEF)){const el=document.getElementById(k);el.addEventListener("change",()=>{if(k=="start"){if(el.value)P.start=el.value}else{const v=parseFloat(el.value);if(v>0)P[k]=v}P.u=now();save();toast("Repères enregistrés")})}
-$("#vmaGo").addEventListener("click",()=>{unlock();runGuided("vma")});
 $("#exp").addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:"application/json"}));a.download="sport-sauvegarde-"+TODAY+".json";document.body.appendChild(a);a.click();a.remove();toast("Sauvegarde exportée")});
 $("#imp").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);DB=d.v?merge(DB,d):merge(DB,{profil:Object.assign({u:now()},d.profil||{}),log:Object.fromEntries(Object.entries(d.log||{}).map(([k,v])=>[k,Object.assign({u:now()},v)]))});P=DB.profil;localSave();fillProf();toast("Données importées");rerender()}catch(err){toast("Fichier illisible")}})});
+/* tests de forme */
+const tv=id=>{const v=parseFloat(String($("#"+id).value).replace(",","."));return v>0?v:null};
+const r25=v=>Math.round(v/2.5)*2.5;
+function tCalc(){
+  const a=tv("tKa"),b=tv("tKb"),o={};
+  if(a!=null&&b!=null&&b>a){o.vmaM=Math.round((b-a)*1000);o.vma=r1(o.vmaM/100)}
+  const sq=tv("tSq"),dc=tv("tDc"),sdt=tv("tSdt"),dm=tv("tDm"),pdc=tv("tPdc");
+  if(sq)o.sq5=sq,o.sq=r25(sq*1.15);if(dc)o.dc5=dc,o.dc=r25(dc*1.15);if(sdt)o.sdt5=sdt,o.sdt=r25(sdt*1.15);if(dm)o.dm=dm;if(pdc)o.pdc=pdc;
+  return o}
+function tShow(){const o=tCalc(),a=tv("tKa"),b=tv("tKb"),c=[];
+  if(o.vma)c.push(`<div><b>${fr(o.vma)} km/h</b>VMA (${o.vmaM} m en 6 min)</div>`);else if(a!=null&&b!=null)c.push(`<div><b>?</b>km fin doit être plus grand que km début</div>`);
+  if(o.sq)c.push(`<div><b>${fr(o.sq)} kg</b>max squat estimé</div>`);if(o.dc)c.push(`<div><b>${fr(o.dc)} kg</b>max couché estimé</div>`);
+  if(o.sdt)c.push(`<div><b>${fr(o.sdt)} kg</b>max soulevé estimé</div>`);if(o.dm)c.push(`<div><b>${fr(o.dm)} kg</b>militaire / main</div>`);
+  $("#tRes").innerHTML=c.join("")}
+$("#tForm").addEventListener("input",tShow);
+function saveTest(o){DB.tests[TODAY]=Object.assign({},DB.tests[TODAY]||{},o,{u:now()});save();tHist()}
+function tHist(){const ks=Object.keys(DB.tests).filter(k=>!DB.tests[k].del).sort().reverse().slice(0,6);
+  $("#tHist").innerHTML=ks.length?`<div class="thist"><b>Tests précédents</b><table><thead><tr><th>Date</th><th>VMA</th><th>Squat</th><th>Couché</th><th>Soulevé</th><th>Milit.</th></tr></thead><tbody>${ks.map(k=>{const t=DB.tests[k],f=v=>v?fr(v):"—";return `<tr><td class="num">${shortDate(k)}</td><td class="num">${f(t.vma)}</td><td class="num">${f(t.sq)}</td><td class="num">${f(t.dc)}</td><td class="num">${f(t.sdt)}</td><td class="num">${f(t.dm)}</td></tr>`}).join("")}</tbody></table><p class="muted" style="font-size:13px;margin:6px 0 0">Maximums estimés en kg, VMA en km/h. Refaire les tests en semaine 4 de chaque cycle.</p></div>`:""}
+tHist();
+$("#tSave").addEventListener("click",()=>{const o=tCalc();const ks=["vma","sq","dc","sdt","dm","pdc"].filter(k=>o[k]);
+  if(!ks.length){toast("Entrez au moins un résultat");return}
+  ks.forEach(k=>P[k]=o[k]);P.u=now();
+  if(o.pdc){const l=DB.log[TODAY]&&!DB.log[TODAY].del?DB.log[TODAY]:{t:plan(TODAY).k};l.pdc=o.pdc;l.u=now();DB.log[TODAY]=l}
+  saveTest(o);fillProf();["tKa","tKb","tSq","tDc","tSdt","tDm","tPdc"].forEach(i=>$("#"+i).value="");$("#tRes").innerHTML="";
+  toast("Résultats enregistrés, séances recalculées");buzz([60,40,60])});
+$("#tGuide").addEventListener("click",()=>{unlock();runGuided("vma")});
+
 /* rappels : fichier agenda */
 $("#icsGo").addEventListener("click",()=>{
   const mk=mode=="matin"?"m":"s",st=mon(parse(P.start)),L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//planning-sport//FR","CALSCALE:GREGORIAN"];
@@ -901,7 +952,7 @@ $("#icsGo").addEventListener("click",()=>{
 /* ---------- synchronisation (gist GitHub) ---------- */
 function newer(a,b){return(b&&(b.u||0)>((a&&a.u)||0))?b:a}
 function mm(a={},b={}){const o=Object.assign({},a);for(const k in b)o[k]=newer(o[k],b[k]);return o}
-function merge(A,B){const R=Object.assign({},A);R.profil=newer(A.profil,B.profil)||A.profil;R.log=mm(A.log,B.log);R.chk=mm(A.chk,B.chk);R.eau=mm(A.eau,B.eau);R.blocs=mm(A.blocs,B.blocs);
+function merge(A,B){const R=Object.assign({},A);R.profil=newer(A.profil,B.profil)||A.profil;R.log=mm(A.log,B.log);R.chk=mm(A.chk,B.chk);R.eau=mm(A.eau,B.eau);R.blocs=mm(A.blocs,B.blocs);R.tests=mm(A.tests,B.tests);
   R.ch={};for(const k of new Set([...Object.keys(A.ch||{}),...Object.keys(B.ch||{})]))R.ch[k]=mm((A.ch||{})[k],(B.ch||{})[k]);
   R.badges=[...new Set([...(A.badges||[]),...(B.badges||[])])];R.v=1;R.mode=A.mode;return R}
 let TOK=store.get("sport-token","");$("#tok").value=TOK;
