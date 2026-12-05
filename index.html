@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2a6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sport">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Planning sport 2026-2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: carnet d'entraînement direct, motivant, sans fioritures
+   IDEA: la fiche de séance plastifiée accrochée au mur de la salle, prises colorées
+   PICTURE: la semaine en 7 grosses cases cliquables, la séance du jour dépliée dessous
+   COLOUR and TYPE: indigo profond, orange prise, jaune magnésie ; Barlow Condensed + Inter
+   LAYOUT: une colonne lisible sur téléphone, bandeau plein écran en tête */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1330);--ink:light-dark(#141a33,#eef0f8);--soft:light-dark(#5a6180,#a8aecb);--line:light-dark(#e3e5ee,#262d55);--card:light-dark(#f5f6fa,#161c42);--ind:#1d2a6b;--org:#ff6b2c;--yel:#ffd23f;--hi:light-dark(#fff1e9,#3a2418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,5vw,40px);margin-bottom:14px}
+h3{font-size:22px;margin:22px 0 8px}
+.wrap{max-width:860px;margin:0 auto}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.scroll{overflow-x:auto}html{scroll-padding-top:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--ind);color:#fff;padding-top:max(clamp(24px,4vw,56px),env(safe-area-inset-top));padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
+.top h1{font-size:clamp(36px,7vw,52px)}
+.top p{margin:8px 0 0;color:#cfd5f5;max-width:60ch}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:24px}
+.day{background:#2a3a8a;border:0;border-radius:12px;padding:12px 4px 10px;min-height:96px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;transition:transform .15s}
+.day b{font:700 22px/1 "Barlow Condensed",sans-serif}
+.day span{font-size:12px;color:#cfd5f5;text-align:center;line-height:1.2}
+.day i{width:14px;height:14px;border-radius:50%;background:var(--c,#556)}
+.day.rest{background:#232f6e}
+.day[aria-pressed=true]{background:var(--org);transform:translateY(-3px)}
+.day[aria-pressed=true] span{color:#fff}
+.day.today b::after{content:"•";color:var(--yel);margin-left:3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:#cfd5f5}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+@media(max-width:600px){.day{min-height:78px;padding:10px 2px}.day b{font-size:18px}.day span{display:none}}
+</style>
+<header class="top band">
+  <div class="wrap">
+    <h1>Planning sport 2026–2027</h1>
+    <p>Perte de poids, escalade, cardio. 5 séances par semaine entre la salle d'escalade, On Air et le tapis à la maison.</p>
+    <nav class="week" id="week" aria-label="Jours de la semaine"></nav>
+    <div class="legend">
+      <span><i style="background:var(--org)"></i>Escalade</span>
+      <span><i style="background:var(--yel)"></i>Tapis</span>
+      <span><i style="background:#7fd1ff"></i>Muscu On Air</span>
+      <span><i style="background:#556"></i>Repos</span>
+    </div>
+  </div>
+</header>
+
+<style>
+.sess-head{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.tag{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.holy{display:flex;gap:12px;align-items:flex-start;background:var(--hi);border-radius:12px;padding:12px 14px;margin:14px 0}
+.holy b{color:var(--org)}
+.block{border-top:1px solid var(--line);padding-top:4px}
+.ex{list-style:none;margin:0;padding:0}
+.ex li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.ex input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--org);flex:none}
+.ex label{flex:1;cursor:pointer}
+.ex small{display:block;color:var(--soft);font-size:14px}
+.ex .sets{font-weight:600;white-space:nowrap;margin-left:auto;padding-left:8px}
+.ex li.done label{color:var(--soft);text-decoration:line-through}
+.note{color:var(--soft);font-size:15px;margin:10px 0 0}
+.reset{margin-top:16px;background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-height:44px}
+.why{background:var(--card);border-radius:12px;padding:14px 16px;margin-top:20px;font-size:15px}
+</style>
+<main class="band">
+  <section class="wrap" id="session" aria-live="polite"></section>
+</main>
+
+<style>
+.alt{background:var(--card)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:8px}
+.rule{background:var(--bg);border-radius:12px;padding:14px 16px;border:1px solid var(--line)}
+.rule b{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+.dose{font-weight:600;white-space:nowrap}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--soft);font-size:13px}.stack td:empty{display:none}}
+</style>
+<section class="band alt" id="holy">
+  <div class="wrap">
+    <h2>Holy Energy : quand et combien</h2>
+    <p>Une dose de Holy Energy apporte environ 160 mg de caféine, sans sucre et pour moins de 20 kcal. Elle est donc compatible avec la perte de poids, à condition de la placer au bon moment.</p>
+    <div class="rules">
+      <div class="rule"><b>30 à 45 min avant</b>Le temps que la caféine fasse effet. À boire pendant le trajet ou l'échauffement.</div>
+      <div class="rule"><b>1 dose par jour max</b>Pas plus de 400 mg de caféine par jour au total, café et sodas compris.</div>
+      <div class="rule"><b>Pas après 16 h</b>La caféine reste active 5 à 6 h. Pour une séance du soir, prendre ½ dose ou s'en passer, sinon le sommeil et la récupération en pâtissent.</div>
+      <div class="rule"><b>En plus de l'eau</b>Holy ne remplace pas l'hydratation : environ 500 ml d'eau par heure d'effort.</div>
+    </div>
+    <h3>Par séance</h3>
+    <table class="stack">
+      <thead><tr><th>Jour</th><th>Séance</th><th>Holy Energy</th><th>Pourquoi</th></tr></thead>
+      <tbody id="holyRows"></tbody>
+    </table>
+    <p class="note">Une semaine sur quatre (la semaine allégée), réduire à ½ dose ou arrêter : ça évite l'accoutumance et garde l'effet intact.</p>
+  </div>
+</section>
+
+<section class="band" id="progression">
+  <div class="wrap">
+    <h2>Progression sur 4 semaines</h2>
+    <table class="stack">
+      <thead><tr><th>Semaine</th><th>Ce qui change</th></tr></thead>
+      <tbody>
+        <tr><td>Semaine 1</td><td>Planning tel quel, charges confortables, on cale les repères (vitesses tapis, charges muscu, blocs projets).</td></tr>
+        <tr><td>Semaine 2</td><td>+1 répétition ou +2,5 kg en muscu, +1 fractionné sur le tapis, +5 min d'endurance le samedi.</td></tr>
+        <tr><td>Semaine 3</td><td>Même logique : un cran de plus. En escalade, on essaie un bloc plus dur en projet.</td></tr>
+        <tr><td>Semaine 4 – allégée</td><td>Même planning, environ 40 % de volume en moins (moins de séries, moins d'essais). Holy à ½ dose ou arrêt.</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Puis on repart pour un nouveau cycle, un cran au-dessus de la semaine 1 précédente.</p>
+  </div>
+</section>
+
+<section class="band alt" id="conseils">
+  <div class="wrap">
+    <h2>Perte de poids et récupération</h2>
+    <div class="rules">
+      <div class="rule"><b>Léger déficit</b>Manger un peu moins que ce qu'on dépense. Trop restreindre fait chuter les perfs en escalade et en muscu.</div>
+      <div class="rule"><b>Protéines à chaque repas</b>Pour garder le muscle pendant la perte de poids : viande, poisson, œufs, laitages, légumineuses.</div>
+      <div class="rule"><b>7 à 9 h de sommeil</b>C'est là que le corps récupère. D'où la règle « pas de Holy après 16 h ».</div>
+      <div class="rule"><b>Bouger au quotidien</b>Marche, escaliers, vélo : ça compte autant que les séances pour la dépense totale.</div>
+      <div class="rule"><b>Doigts et coudes</b>Douleur qui persiste : remplacer l'escalade par une séance tapis et lever le pied quelques jours.</div>
+      <div class="rule"><b>Semaine chargée</b>Garder dans cet ordre : escalade lundi, muscu mercredi, fractionné mardi. Les deux autres sautent en premier.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="band" style="padding-bottom:max(24px,env(safe-area-inset-bottom))"><div class="wrap note">Les cases cochées sont gardées sur ce téléphone. L'appli fonctionne hors ligne une fois ouverte une première fois. Les quantités de caféine indiquées viennent des fiches produit Holy Energy (environ 160 mg par dose).</div></footer>
+
+<script>
+{
+const C={esc:"var(--org)",tap:"var(--yel)",gym:"#7fd1ff",rest:"#556"};
+const D=[
+ {id:"lundi",d:"Lun",n:"Lundi",k:"esc",t:"Escalade – bloc intensité",lieu:"Salle d'escalade",dur:"1h45",int:"Haute",
+  holy:"1 dose",holyW:"Séance la plus exigeante de la semaine : la caféine aide la concentration sur les projets.",
+  blocks:[
+   {h:"Échauffement – 20 min",x:[["Mobilité épaules, poignets, hanches","","5 min"],["Traversée facile","Mouvements fluides, respiration calme","5 min"],["Blocs progressifs","Du très facile à presque ton niveau","6–8 blocs"]]},
+   {h:"Projets – 60 min",x:[["Blocs à ton niveau max ou juste au-dessus","3–4 min de repos entre deux essais","60 min"],["Règle d'arrêt","On lâche un bloc après 4–5 échecs ; on arrête la séance si la préhension faiblit",""]]},
+   {h:"Gainage – 15 min (3 tours)",x:[["Relevés de jambes suspendu","Sans balancer","×8"],["Hollow body","Bas du dos plaqué au sol","30 s"],["Planche latérale","Chaque côté","30 s"]]}],
+  why:"Les deux séances d'escalade sont séparées de 4 jours pour laisser les doigts et tendons récupérer."},
+ {id:"mardi",d:"Mar",n:"Mardi",k:"tap",t:"Tapis – fractionné",lieu:"Tapis maison",dur:"40 min",int:"Haute",
+  holy:"1 dose (½ si après 16 h)",holyW:"Effort intense et court : un vrai coup de boost utile.",
+  blocks:[
+   {h:"Échauffement – 10 min",x:[["Footing facile","Monter progressivement la vitesse","10 min"]]},
+   {h:"Corps de séance – 20 min",x:[["Rapide à ~95 % de VMA","1 min vite / 1 min trot lent","×10"],["Variante toutes les 2 semaines","Côte 8–10 % : 30 s vite / 90 s marche","×8"]]},
+   {h:"Retour au calme – 10 min",x:[["Footing très facile","","8 min"],["Étirements légers","Mollets, ischios, quadriceps","2 min"]]}]},
+ {id:"mercredi",d:"Mer",n:"Mercredi",k:"gym",t:"Muscu + finisher cardio",lieu:"On Air",dur:"1h15",int:"Moyenne-haute",
+  holy:"1 dose",holyW:"Charges lourdes en bas du corps : plus de force et de concentration.",
+  blocks:[
+   {h:"Bas du corps lourd",x:[["Squat barre","Repos 2–3 min","4 × 6–8"],["Soulevé de terre roumain","Repos 2 min","3 × 8"],["Fentes bulgares","Repos 90 s","3 × 10 / jambe"]]},
+   {h:"Haut du corps – poussée",x:[["Développé militaire haltères","Repos 90 s","3 × 8–10"],["Pompes ou développé couché","Repos 90 s","3 × 10–12"],["Rotations externes épaule","Poulie ou élastique, repos 45 s","3 × 15"]]},
+   {h:"Finisher cardio – 15 min",x:[["Rameur ou vélo","1 min fort / 1 min facile","×5"],["Récupération active","Allure tranquille","5 min"]]}],
+  why:"Pas de tirage ni de dos : l'escalade s'en charge déjà. Le bas du corps lourd fait grimper la dépense calorique."},
+ {id:"jeudi",d:"Jeu",n:"Jeudi",k:"rest",t:"Repos",lieu:"—",dur:"20 min max",int:"Récup",
+  holy:"Aucune",holyW:"Jour de repos : on laisse le corps récupérer.",
+  blocks:[{h:"Optionnel",x:[["Marche tranquille ou mobilité","Hanches, épaules, poignets","20 min"]]}]},
+ {id:"vendredi",d:"Ven",n:"Vendredi",k:"esc",t:"Escalade – volume / continuité",lieu:"Salle d'escalade",dur:"1h45",int:"Moyenne",
+  holy:"½ dose",holyW:"Intensité moyenne : une demi-dose suffit.",
+  blocks:[
+   {h:"Échauffement – 20 min",x:[["Comme lundi","Mobilité, traversée, blocs progressifs","20 min"]]},
+   {h:"Volume – 60 min",x:[["4 × 4 en bloc","4 blocs faciles-moyens enchaînés sans repos, 4 min de pause","×4"],["Ou : voies en continuité","Si tu grimpes en corde, voies 2 niveaux sous ton max","45–60 min"]]},
+   {h:"Antagonistes – 15 min (3 tours)",x:[["Pompes","","×12"],["Dips","","×8"],["Rotations externes","Élastique","×15"],["Extensions doigts / poignets","Élastique autour des doigts","×20"]]}],
+  why:"On cherche l'endurance et la propreté des mouvements, pas le max."},
+ {id:"samedi",d:"Sam",n:"Samedi",k:"tap",t:"Tapis – endurance",lieu:"Tapis maison",dur:"50–60 min",int:"Basse",
+  holy:"Pas besoin",holyW:"Effort doux : l'eau suffit, on garde Holy pour les séances intenses.",
+  blocks:[{h:"Au choix selon la forme",x:[["Footing endurance fondamentale","Allure où tu peux tenir une conversation","50–60 min"],["Ou : marche inclinée","Inclinaison 10–12 %, 5–6 km/h. Brûle les graisses, doux pour les articulations","45–60 min"]]}]},
+ {id:"dimanche",d:"Dim",n:"Dimanche",k:"rest",t:"Repos complet",lieu:"—",dur:"—",int:"Récup",
+  holy:"Aucune",holyW:"Repos complet.",
+  blocks:[{h:"Récupération",x:[["Dormir, bien manger, s'hydrater","Prépare la semaine suivante",""]]}]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return{}}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const week=document.getElementById("week"),box=document.getElementById("session");
+const todayIdx=(new Date().getDay()+6)%7;
+week.innerHTML=D.map((x,i)=>`<button class="day${x.k=="rest"?" rest":""}${i==todayIdx?" today":""}" data-i="${i}" aria-pressed="false" style="--c:${C[x.k]}"><b>${x.d}</b><i></i><span>${esc(x.t.split(" –")[0])}</span></button>`).join("");
+function show(i){
+  const x=D[i],key="sport-"+x.id,st=store.get(key);
+  week.querySelectorAll(".day").forEach(b=>b.setAttribute("aria-pressed",b.dataset.i==i));
+  let n=0;
+  box.innerHTML=`<div class="sess-head"><h2>${esc(x.n)} · ${esc(x.t)}</h2></div>
+  <div class="meta"><span class="tag">${esc(x.lieu)}</span><span class="tag">${esc(x.dur)}</span><span class="tag">Intensité : ${esc(x.int)}</span></div>
+  <div class="holy"><div><b>Holy Energy : ${esc(x.holy)}</b><br>${esc(x.holyW)}</div></div>
+  ${x.blocks.map(bl=>`<div class="block"><h3>${esc(bl.h)}</h3><ul class="ex">${bl.x.map(e=>{const id=x.id+"-"+(n++);return `<li class="${st[id]?"done":""}"><input type="checkbox" id="${id}" ${st[id]?"checked":""}><label for="${id}">${esc(e[0])}${e[1]?`<small>${esc(e[1])}</small>`:""}</label>${e[2]?`<span class="sets">${esc(e[2])}</span>`:""}</li>`}).join("")}</ul></div>`).join("")}
+  ${x.why?`<div class="why">${esc(x.why)}</div>`:""}
+  <button class="reset" id="reset">Tout décocher</button>`;
+  box.querySelectorAll("input").forEach(c=>c.addEventListener("change",()=>{const s=store.get(key);s[c.id]=c.checked;store.set(key,s);c.closest("li").classList.toggle("done",c.checked)}));
+  box.querySelector("#reset").addEventListener("click",()=>{store.set(key,{});show(i)});
+}
+week.addEventListener("click",e=>{const b=e.target.closest(".day");if(b){show(+b.dataset.i);if(location.hash!=="#"+D[b.dataset.i].id)history.replaceState(null,"","#"+D[b.dataset.i].id)}});
+document.addEventListener("keydown",e=>{const cur=[...week.children].findIndex(b=>b.getAttribute("aria-pressed")=="true");if(e.key=="ArrowRight")show((cur+1)%7);if(e.key=="ArrowLeft")show((cur+6)%7)});
+document.getElementById("holyRows").innerHTML=D.map(x=>`<tr><td>${esc(x.n)}</td><td>${esc(x.t)}</td><td class="dose">${esc(x.holy)}</td><td>${esc(x.holyW)}</td></tr>`).join("");
+const fromHash=()=>{const i=D.findIndex(x=>"#"+x.id==location.hash);show(i>=0?i:todayIdx)};
+window.addEventListener("hashchange",fromHash);fromHash();
+}
+</script>
+<script>{const lab=()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}};lab();const mo=new MutationObserver(lab);mo.observe(document.body,{childList:true,subtree:true})}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
+</body>
+</html>

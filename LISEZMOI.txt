@@ -1,0 +1,30 @@
+APPLI "PLANNING SPORT" — MISE EN LIGNE ET INSTALLATION
+=====================================================
+
+Contenu du dossier :
+  index.html             la page de l'appli
+  manifest.webmanifest   nom, icône, plein écran
+  sw.js                  mode hors ligne
+  icons\                 icônes de l'appli
+
+1) METTRE EN LIGNE SUR GITHUB PAGES (gratuit, une seule fois)
+  - Aller sur github.com, se connecter.
+  - "New repository" -> nom : planning-sport -> Public -> Create repository.
+  - Cliquer "uploading an existing file".
+  - Glisser TOUT le contenu de ce dossier "app" (les 4 éléments, dossier icons compris).
+  - "Commit changes".
+  - Settings -> Pages -> Source : "Deploy from a branch" -> Branch : main, dossier / (root) -> Save.
+  - Attendre 1 à 2 minutes. L'adresse sera : https://VOTRE-PSEUDO.github.io/planning-sport/
+
+2) INSTALLER SUR LE TÉLÉPHONE
+  Android (Chrome) : ouvrir l'adresse -> menu ⋮ -> "Installer l'application"
+                     (ou "Ajouter à l'écran d'accueil").
+  iPhone (Safari)  : ouvrir l'adresse -> bouton Partager -> "Sur l'écran d'accueil".
+  Ouvrir l'appli une fois avec du réseau : ensuite elle marche hors ligne.
+
+3) METTRE À JOUR L'APPLI PLUS TARD
+  - Remplacer index.html sur GitHub (Add file -> Upload files).
+  - Dans sw.js, changer  sport-v1  en  sport-v2  (puis v3, etc.) et le renvoyer aussi.
+  - Rouvrir l'appli avec du réseau : elle se met à jour.
+
+Note : les cases cochées sont gardées sur chaque téléphone, pas synchronisées.
