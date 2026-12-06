@@ -344,6 +344,7 @@ th{font-size:12px;color:var(--soft)}
       <label>Jour de pesée (1 fois par semaine)<select id="pesee"><option value="0">Lundi</option><option value="1">Mardi</option><option value="2">Mercredi</option><option value="3">Jeudi</option><option value="4">Vendredi</option><option value="5">Samedi</option><option value="6">Dimanche</option></select></label>
       <label>Fréquence cardiaque max (bpm, facultatif)<input type="number" step="1" id="fcmax" inputmode="numeric" placeholder="ex. 190"></label>
       <label>Début du cycle (un lundi)<input type="date" id="start"></label>
+      <label>Date d'anniversaire (facultatif)<input type="date" id="bday"></label>
     </form>
     <p class="muted" style="font-size:14px">VMA inconnue : après échauffement, courir 6 min le plus vite possible ; distance en mètres ÷ 100 = VMA en km/h. Max inconnu : charge soulevée 5 fois proprement × 1,15.</p>
   </div></details>
@@ -817,6 +818,7 @@ main{padding-top:14px}
 .ring{width:72px;height:72px;right:16px;top:16px}
 .ring text{font-size:15px}
 .holyl{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff33;font-size:15px}
+.holyb{margin-left:auto;white-space:nowrap;flex:none;background:#ffffff22;color:inherit;border:1px solid #ffffff55;border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;font-weight:600;min-height:36px}.holyb[aria-pressed=true]{background:var(--yel);color:#222;border-color:var(--yel)}
 .holyl svg{width:18px;height:18px;flex:none;color:var(--yel)}
 .alert{font-size:16px;padding:14px 16px;border-radius:18px}
 .runs{display:grid;gap:10px}
@@ -996,7 +998,7 @@ const EXO={sq:"Squat",rdl:"Soulevé roumain",bul:"Fentes bulgares",mil:"Militair
 const VAR={sq:[null,["Squat avant",.8,"Barre devant, coudes hauts, buste droit"],["Squat pause",.85,"2 s d'arrêt en bas, sans rebond"]],rdl:[null,["Soulevé jambes tendues",.85,"Genoux presque tendus, dos plat"],["Good morning",.55,"Barre sur le dos, charnière de hanche"]],bul:[null,["Fentes marchées",1,"Grands pas, genou arrière frôle le sol"],["Step-up haut",.9,"Banc à hauteur de genou, poussée sur le talon"]],mil:[null,["Développé militaire barre",2.2,"Debout, fessiers serrés (charge totale de la barre)"],["Arnold press",.85,"Rotation des poignets en montant"]],dc:[null,["Développé incliné haltères",.38,"Banc à 30°, charge par haltère"],["Pompes lestées",0,"Gilet ou disque sur le dos, corps gainé"]]};
 const BARBELL=new Set(["sq","rdl","dc","sq_1","sq_2","rdl_1","rdl_2","mil_1"]);
 const exBase=k=>String(k).split("_")[0];;
-const DEF={vma:15,pdc:75,sq:120,sdt:140,dc:70,dm:16,fcmax:"",pesee:0,start:"2026-12-07"};
+const DEF={vma:15,pdc:75,sq:120,sdt:140,dc:70,dm:16,fcmax:"",pesee:0,start:"2026-12-07",bday:""};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v!=null?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const now=()=>Date.now();
 
@@ -1010,7 +1012,7 @@ for(const k of ["log","chk","eau","blocs","ch","tests","series","proj","extra"])
 let P=DB.profil=Object.assign({},DEF,DB.profil);
 let mode=DB.mode||"soir";
 const localSave=()=>store.set("sport-db",DB);
-let syT;const save=()=>{localSave();clearTimeout(syT);syT=setTimeout(()=>sync(true),4000)};
+let syT,bcT;const save=()=>{localSave();clearTimeout(syT);syT=setTimeout(()=>sync(true),4000);clearTimeout(bcT);bcT=setTimeout(()=>{try{checkBadges()}catch(e){}},700)};
 const pad=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parse=s=>{const a=s.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])};
@@ -1201,7 +1203,7 @@ function renderSeance(){
     <div class="when">${x.k=="rest"?"Récupération":(mode=="matin"?"Matin":"Soir")+" · "+esc(x.h[mk])}</div>
     <h2>${esc(x.t.split(" – ")[0])}</h2>${x.t.includes(" – ")?`<div class="sub2">${esc(x.t.split(" – ")[1])}</div>`:""}
     ${x.k!="rest"?`<div class="tags"><span>${esc(x.lieu)}</span><span>${esc(x.dur)}</span></div>`:""}
-    <div class="holyl">${I.bolt}<span>Holy : <b>${esc(x.holy[mk])}</b></span></div>
+    <div class="holyl">${I.bolt}<span>Holy : <b>${esc(x.holy[mk])}</b></span>${/^(Aucune|Pas besoin|Rien|—)$/.test(x.holy[mk])?"":`<button type="button" class="holyb" data-holy="1" aria-pressed="${!!st.holy}">${st.holy?"Pris ✓":"Pris ?"}</button>`}</div>
     ${sel==TODAY&&!l?`<button class="gonow" id="goNow">${I.play}Commencer</button>`:""}
     ${true?`<svg class="ring" viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" id="rg" cx="32" cy="32" r="27" stroke-dasharray="169.6" stroke-dashoffset="169.6"/><text x="32" y="32" id="rgT">0/${tot}</text></svg>`:""}
   </div>
@@ -1282,7 +1284,8 @@ $("#sess").addEventListener("click",e=>{
   if(t.id=="xAdd"){openX(null);return}
   if(t.id=="tlOk2"){const v=parseFloat(String($("#tlIn2").value).replace(",","."));if(v>30){DB.taille[sel]={cm:v,u:now()};save();toast("Tour de taille : "+fr(v)+" cm");renderSeance()}return}
   if(t.id=="busyB"){const k=wkKey(sel),on=!isBusy(sel);DB.busy[k]={on,u:now()};save();toast(on?"Semaine chargée : escalade lundi, tapis mardi, muscu mercredi":"Retour à la semaine normale");renderSeance();return}
-  if(t.dataset.mvto!=null){const k=wkKey(sel),o=DB.moves[k]||{m:{}};o.m=Object.assign({},o.m);o.m[dow(parse(sel))]=+t.dataset.mvto;o.u=now();DB.moves[k]=o;save();toast("Séance reportée");sel=ymd(add(mon(parse(sel)),+t.dataset.mvto));renderSeance();return}
+  if(t.dataset.holy){const on=!(DB.chk[sel]||{}).holy;setChk("holy",on);t.setAttribute("aria-pressed",on);t.textContent=on?"Pris ✓":"Pris ?";buzz(15);return}
+  if(t.dataset.mvto!=null){const k=wkKey(sel),o=DB.moves[k]||{m:{}};o.m=Object.assign({},o.m);o.m[dow(parse(sel))]=+t.dataset.mvto;o.u=now();DB.moves[k]=o;DB.runs=DB.runs||{};DB.runs.mv=(DB.runs.mv||0)+1;DB.runsU=now();save();toast("Séance reportée");sel=ymd(add(mon(parse(sel)),+t.dataset.mvto));renderSeance();return}
   if(t.dataset.mvundo!=null){const k=wkKey(sel),o=DB.moves[k];if(o){o.m=Object.assign({},o.m);delete o.m[t.dataset.mvundo];o.u=now();save()}toast("Report annulé");renderSeance();return}
   if(t.id=="mvShow"){mvOpen=!mvOpen;renderSeance();return}
   if(t.id=="pesOk"){const v=parseFloat(String($("#pesIn").value).replace(",","."));if(v>0){const l=lg(sel)||{t:plan(sel).k};l.pdc=v;l.u=now();if(!DB.log[sel]||DB.log[sel].del)DB.log[sel]=l;else{DB.log[sel].pdc=v;DB.log[sel].u=now()}P.pdc=v;P.u=now();save();toast("Pesée enregistrée : "+fr(v)+" kg");renderSeance()}return}
@@ -1509,7 +1512,7 @@ function drawSw(force){const ms=swNow();const f=fmtMs(ms),i=f.lastIndexOf(".");$
   const L=SW.laps;if(!force&&L.length==swLapsN)return;swLapsN=L.length;const sp=L.map((t,i)=>t-(i?L[i-1]:0));const mn=Math.min(...sp),mx=Math.max(...sp);
   $("#laps").innerHTML=L.length?sp.map((v,i)=>({v,i})).reverse().map((o,j)=>`<li class="${L.length>1&&o.v==mn?"best":""}${L.length>2&&o.v==mx?" worst":""}${j==0?" new":""}"><span>Tour ${o.i+1}</span><b>${fmtMs(o.v)}</b><span>${fmtMs(L[o.i])}</span></li>`).join(""):""}
 function swLoop(){clearTimeout(swTm);if(view=="chrono")drawSw();if(SW.start)swTm=setTimeout(swLoop,100)}
-$("#swS").addEventListener("click",()=>{unlock();if(SW.start){SW.acc+=now()-SW.start;SW.start=null}else SW.start=now();store.set("sport-sw",SW);buzz(20);swLoop();drawSw()});
+$("#swS").addEventListener("click",()=>{unlock();if(SW.start){SW.acc+=now()-SW.start;SW.start=null}else{if(!swNow()){DB.runs=DB.runs||{};DB.runs.sw=(DB.runs.sw||0)+1;DB.runsU=now();save()}SW.start=now()}store.set("sport-sw",SW);buzz(20);swLoop();drawSw()});
 $("#swL").addEventListener("click",()=>{if(!SW.start)return;SW.laps.push(swNow());store.set("sport-sw",SW);buzz(15);beep(880,.06,.15);drawSw()});
 $("#swR").addEventListener("click",()=>{if(SW.start)return;SW={acc:0,start:null,laps:[]};store.set("sport-sw",SW);drawSw(true)});
 if(SW.start)swLoop();
@@ -1697,7 +1700,27 @@ function stats(){
     runs:DB.runs||{},tonMax:Math.max(0,...[...new Set(Object.values(DB.ch).flatMap(o=>Object.keys(o)).map(d=>wkKey(d)))].map(k=>tonnage(parse(k)))),
     varAll:["sq","sq_1","sq_2"].every(k=>Object.keys(DB.ch[k]||{}).length),wdBoth:Object.keys(DB.wdef).filter(k=>["esc","gym"].every(t=>DB.wdef[k][t]&&wdProg(parse(k),t).done)).length,
     lvl:lvlOf(xpCalc().t),valentin:done.some(s=>s.endsWith("-02-14")),fri13:done.some(s=>s.endsWith("-13")&&parse(s).getDay()==5),dbl:logs.some(s=>xOn(s).length>0),
+    ...funStats(done),
     hrN:Object.keys(DB.hr||{}).filter(k=>(DB.hr[k].d||[]).length>=60).length};
+}
+function funStats(done){
+  const ds=Object.keys(DB.blocs).sort();let sage=0,lift=0,ko=0,sn=0,snB=0,dalt=0,seenN=0;
+  for(const s of ds){const L=(DB.blocs[s].l||[]);
+    L.forEach((e,i)=>{const c=gC(e.g),k=c&&c.k;if(e.ok){sn++;snB=Math.max(snB,sn);if(k=="noir")seenN=1;else if(k=="blanc"&&seenN)sage=1}else{ko++;sn=0}
+      if(i>=5&&[1,2,3,4,5].every(j=>L[i-j])&&!L[i-5].ok&&!L[i-4].ok&&!L[i-3].ok&&L[i-2].ok&&L[i-1].ok&&e.ok)lift=1;
+      if(i>=2&&e.ok&&L[i-1].ok&&L[i-2].ok&&k&&gC(L[i-1].g)&&gC(L[i-2].g)&&gC(L[i-1].g).k==k&&gC(L[i-2].g).k==k)dalt=1})}
+  const full=s=>{const x=plan(s);let n=0;x.blocks.forEach(b=>n+=b.x.length);const c=DB.chk[s]||{};let k=0;for(let i=0;i<n;i++)if(c["e"+i])k++;return n>0&&k==n};
+  const restOk=Object.keys(DB.chk).filter(s=>plan(s).k=="rest"&&full(s)).length;
+  let tonTot=0;for(const k in DB.ch)for(const d in DB.ch[k])if(DB.ch[k][d].kg)tonTot+=DB.ch[k][d].kg*(exBase(k)=="sq"?4:3)*(REPM[exBase(k)]||8)*(k=="bul"||k=="mil"?2:1);
+  let cam=0,cr=0;for(let i=120;i>=0;i--){const s=ymd(add(parse(TODAY),-i));if(DB.eau[s]&&DB.eau[s].n>=(plan(s).eau||8)){cr++;cam=Math.max(cam,cr)}else if(s<TODAY)cr=0}
+  const F=DB.forme||{},sl=s=>sleepH(F[s]);
+  const R=DB.runs||{},bd=(P.bday||"").slice(5);
+  const logs=Object.keys(DB.log).filter(isDone);
+  return{sage,lift,ko,sniper:snB,dalt,restOk,tonTot:Math.round(tonTot),camel:cam,
+    marmotte:Object.keys(F).some(s=>(sl(s)||0)>=10)?1:0,zombie:done.some(s=>{const h=sl(s);return h!=null&&h<5})?1:0,
+    holyN:Object.keys(DB.chk).filter(s=>DB.chk[s].holy).length,philo:Object.values(DB.carnet||{}).some(c=>Object.values(c).filter(v=>typeof v=="string").join("").length>200)?1:0,
+    stretchN:(R.etir||0)+(R.mob||0),swN:R.sw||0,leet:logs.some(s=>{const d=new Date(lg(s).u||0);return d.getHours()==13&&d.getMinutes()==37})?1:0,
+    ghost:R.ghost?1:0,mvN:R.mv||0,bday:bd&&done.some(s=>s.slice(5)==bd)?1:0}
 }
 /* badges : id, nom, description, libellé du rond, couleur, catégorie, progression [actuel, objectif], caché */
 const B=(id,cat,n,d,l,c,p,hid,tier)=>({id,cat,n,d,l,c,p,hid:!!hid,tier});
@@ -1797,18 +1820,39 @@ const BADGES=[
  B("hx8","Cachés","Têtu","Réussir un projet après 10 essais ou plus","10+","#d93a2b",s=>[s.maxTries,10],1),
  B("hx10","Cachés","Saint-Valentin sportive","S'entraîner un 14 février","♥","#e6407a",s=>[s.valentin?1:0,1],1),
  B("hx11","Cachés","Vendredi 13","S'entraîner un vendredi 13","13","#111111",s=>[s.fri13?1:0,1],1),
- B("hx9","Cachés","Perfectionniste","Cocher tout le contenu de 10 séances","✓✓","#1fae6b",s=>[s.fullChk,10],1)
+ B("hx9","Cachés","Perfectionniste","Cocher tout le contenu de 10 séances","✓✓","#1fae6b",s=>[s.fullChk,10],1),
+ B("f1","Insolites","Le Vieux Sage","Réussir un bloc blanc après avoir réussi un noir. On n'oublie pas d'où on vient.","Sage","#e4e4e4",s=>[s.sage,1],0,1),
+ B("f2","Insolites","Ascenseur émotionnel","3 échecs puis 3 réussites d'affilée dans la même séance","3↓3↑","#e6407a",s=>[s.lift,1],0,1),
+ B("f3","Insolites","Collectionneur de chutes","50 blocs ratés au total. La gravité, ta meilleure amie.","50 ↓","#d93a2b",s=>[s.ko,50],0,1),
+ B("f4","Insolites","Le Sniper","10 blocs réussis d'affilée sans un seul échec","10/10","#111111",s=>[s.sniper,10],0,2),
+ B("f5","Insolites","Daltonien","3 blocs réussis de la même couleur à la suite","3×","#0b8a2c",s=>[s.dalt,1],0,0),
+ B("f6","Insolites","Pas aujourd'hui","Cocher tout un jour de repos, 7 fois. Le repos, c'est aussi de l'entraînement.","Repos","#1e88e5",s=>[s.restOk,7],0,0),
+ B("f7","Insolites","Hamster","42 km au tapis au total : un marathon sans quitter le salon","42 km","#ff8c00",s=>[s.kmTap,42],0,1),
+ B("f8","Insolites","Tour Eiffel","7 300 kg soulevés au total en muscu, le poids de la tour (en fer seulement)","7,3 t","#9a6f00",s=>[s.tonTot,7300],0,2),
+ B("f9","Insolites","Le Contorsionniste","30 routines d'étirements ou de mobilité terminées","30","#8a2be2",s=>[s.stretchN,30],0,2),
+ B("f10","Insolites","Accro au chrono","Lancer le chronomètre 100 fois","100","#1f86c4",s=>[s.swN,100],0,1),
+ B("f11","Insolites","Chameau","Objectif d'eau atteint 14 jours d'affilée","14 j","#c99a00",s=>[s.camel,14],0,1),
+ B("f12","Insolites","Marmotte","Enregistrer une nuit de 10 h ou plus","10 h","#6f7884",s=>[s.marmotte,1],0,0),
+ B("f13","Insolites","Zombie","Faire une séance après une nuit de moins de 5 h","< 5 h","#14804e",s=>[s.zombie,1],0,0),
+ B("f14","Insolites","Caféinomane","Marquer le Holy comme pris 20 fois","20","#ffc928",s=>[s.holyN,20],0,1),
+ B("f15","Insolites","Le Philosophe","Écrire plus de 200 caractères dans un carnet de la semaine","200","#1d2a6b",s=>[s.philo,1],0,0),
+ B("hx12","Cachés","Il est 13 h 37","Valider une séance pile à 13 h 37","13:37","#0e5c38",s=>[s.leet,1],1),
+ B("hx13","Cachés","Le Fantôme","Ouvrir l'app entre 3 h et 4 h du matin","3:00","#15204f",s=>[s.ghost,1],1),
+ B("hx14","Cachés","Pile poil","Avoir exactement 100 blocs réussis au total","100","#1fae6b",s=>[s.bt==100?1:0,1],1),
+ B("hx15","Cachés","Le Procrastinateur","Reporter 5 séances","5×","#e8561b",s=>[s.mvN,5],1),
+ B("hx16","Cachés","Joyeux anniversaire","S'entraîner le jour de son anniversaire","🎂","#e6407a",s=>[s.bday,1],1)
 ];
 const bOk=(b,s)=>{const[c,g]=b.p(s);return c>=g};
 /* ---------- médailles SVG ---------- */
 const METAL=[{a:"#f9d4ab",b:"#cd7f32",d:"#6e3f12",t:"#3d1f00",n:"Bronze"},{a:"#ffffff",b:"#c3cad3",d:"#6f7884",t:"#262b31",n:"Argent"},{a:"#fff4b8",b:"#f2c230",d:"#9a6f00",t:"#3a2a00",n:"Or"},{a:"#eefcff",b:"#8fd8ea",d:"#2f7f94",t:"#06303a",n:"Platine"}],MYST={a:"#ecd9ff",b:"#9b5de5",d:"#3b1680",t:"#ffffff",n:"Mystère"};
 const ZERO=new Proxy({},{get:(t,k)=>k=="runs"?{}:0});
 const TIER={};(()=>{const cats=[...new Set(BADGES.map(b=>b.cat))];cats.forEach(c=>{const L=BADGES.filter(b=>b.cat==c&&b.tier==null&&!b.hid),gs=[...new Set(L.map(b=>b.p(ZERO)[1]))].sort((a,b)=>a-b);L.forEach(b=>{const r=gs.indexOf(b.p(ZERO)[1]);TIER[b.id]=gs.length<2?1:Math.min(3,Math.floor(r/gs.length*4))})});BADGES.forEach(b=>{if(b.tier!=null)TIER[b.id]=b.tier})})();
-const SHAPE={"Régularité":"circle","Volume":"hex","Escalade":"shield","Musculation":"square","Cardio":"oct","Poids":"drop","Récupération":"flower","Défis":"star","Niveaux":"diamond","Cachés":"hex"};
-const ICON={"Régularité":"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 15l2.5 2.5L16 12","Volume":"M6 3h12M6 21h12M7 3c0 5 10 6 10 9s-10 4-10 9M17 3c0 5-10 6-10 9s10 4 10 9","Escalade":"M2 20l7-12 4 6 3-4 6 10z","Musculation":"M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12","Cardio":"M2 12h4l2-5 4 10 2-5h8","Poids":"M5 8h14l-2 12H7zM9 8a3 3 0 0 1 6 0M12 12v3","Récupération":"M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z","Défis":"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3","Niveaux":"M6 14l6-6 6 6M6 20l6-6 6 6","Cachés":"M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"};
+const SHAPE={"Régularité":"circle","Volume":"hex","Escalade":"shield","Musculation":"square","Cardio":"oct","Poids":"drop","Récupération":"flower","Défis":"star","Niveaux":"diamond","Cachés":"hex","Insolites":"burst"};
+const ICON={"Insolites":"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M8.5 10h.01M15.5 10h.01M8 14.5c2.2 2.6 5.8 2.6 8 0","Régularité":"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 15l2.5 2.5L16 12","Volume":"M6 3h12M6 21h12M7 3c0 5 10 6 10 9s-10 4-10 9M17 3c0 5-10 6-10 9s10 4 10 9","Escalade":"M2 20l7-12 4 6 3-4 6 10z","Musculation":"M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12","Cardio":"M2 12h4l2-5 4 10 2-5h8","Poids":"M5 8h14l-2 12H7zM9 8a3 3 0 0 1 6 0M12 12v3","Récupération":"M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z","Défis":"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3","Niveaux":"M6 14l6-6 6 6M6 20l6-6 6 6","Cachés":"M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"};
 let mUid=0;
 function poly(n,r,cx,cy,rot=0,r2){const p=[];const m=r2?n*2:n;for(let i=0;i<m;i++){const a=rot+i*2*Math.PI/m,rr=r2&&i%2?r2:r;p.push((cx+rr*Math.sin(a)).toFixed(1)+","+(cy-rr*Math.cos(a)).toFixed(1))}return p.join(" ")}
 function shapeEl(k,cx,cy,r,attr){switch(k){
+  case "burst":return `<polygon points="${poly(10,r+5,cx,cy,0,r-1)}" ${attr}/>`;
   case "hex":return `<polygon points="${poly(6,r+2,cx,cy)}" ${attr}/>`;case "oct":return `<polygon points="${poly(8,r+1,cx,cy,Math.PI/8)}" ${attr}/>`;
   case "square":return `<rect x="${cx-r+1}" y="${cy-r+1}" width="${2*r-2}" height="${2*r-2}" rx="12" ${attr}/>`;case "diamond":return `<polygon points="${poly(4,r+6,cx,cy)}" ${attr}/>`;
   case "star":return `<polygon points="${poly(8,r+5,cx,cy,0,r-4)}" ${attr}/>`;case "flower":return `<polygon points="${poly(12,r+2,cx,cy,0,r-3)}" ${attr}/>`;
@@ -1826,6 +1870,7 @@ function medalSVG(b,on,size){const u="md"+(++mUid),M=b.hid?MYST:METAL[TIER[b.id]
   <text x="${cx}" y="${cy+12}" text-anchor="middle" font-family="Barlow Condensed,Inter,sans-serif" font-weight="700" font-size="${fs}" fill="${M.t}">${esc(hidden?"?":lab)}</text>
   ${[0,1,2,3].slice(0,b.hid?0:(TIER[b.id]??1)+1).map((i,k,a)=>`<circle cx="${cx-(a.length-1)*4+i*8}" cy="${cy+22}" r="2.2" fill="${M.t}" opacity=".7"/>`).join("")}
   <ellipse cx="${cx-12}" cy="${cy-18}" rx="12" ry="5" fill="#fff" opacity=".28" transform="rotate(-25 ${cx-12} ${cy-18})"/></svg>`}
+window.__stats=()=>stats();window.__dbg=f=>f({DB,BADGES,stats,TIER});
 window.__medals=()=>BADGES.map(b=>({id:b.id,n:b.n,svg:medalSVG(b,true,200).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')}));
 /* popup nouvelle médaille */
 let mq=[];function showMedals(L){mq=mq.concat(L);if(!$("#mpop").classList.contains("on"))nextMedal()}
@@ -1971,8 +2016,9 @@ $("#log").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
 
 /* ---------- réglages ---------- */
 $("#hRows").innerHTML=D.filter(x=>x.k!="rest").map(x=>`<tr><td>${esc(x.t)}</td><td class="num">${esc(x.h.m)}</td><td class="num">${esc(x.h.s)}</td><td>${esc(x.h.best)}</td></tr>`).join("");
-const fillProf=()=>{for(const k of Object.keys(DEF))document.getElementById(k).value=P[k]};fillProf();
-for(const k of Object.keys(DEF)){const el=document.getElementById(k);el.addEventListener("change",()=>{if(k=="start"){if(el.value)P.start=el.value}else if(k=="pesee"){P.pesee=+el.value}else{const v=parseFloat(el.value);if(v>0)P[k]=v}P.u=now();save();toast("Repères enregistrés")})}
+const ghostChk=()=>{if(new Date().getHours()==3){DB.runs=DB.runs||{};if(!DB.runs.ghost){DB.runs.ghost=1;DB.runsU=now();save()}}};ghostChk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)ghostChk()});
+const fillProf=()=>{for(const k of Object.keys(DEF))document.getElementById(k).value=P[k]??""};fillProf();
+for(const k of Object.keys(DEF)){const el=document.getElementById(k);el.addEventListener("change",()=>{if(k=="start"){if(el.value)P.start=el.value}else if(k=="bday"){P.bday=el.value}else if(k=="pesee"){P.pesee=+el.value}else{const v=parseFloat(el.value);if(v>0)P[k]=v}P.u=now();save();toast("Repères enregistrés")})}
 $("#exp").addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:"application/json"}));a.download="sport-sauvegarde-"+TODAY+".json";document.body.appendChild(a);a.click();a.remove();toast("Sauvegarde exportée")});
 $("#imp").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);DB=d.v?merge(DB,d):merge(DB,{profil:Object.assign({u:now()},d.profil||{}),log:Object.fromEntries(Object.entries(d.log||{}).map(([k,v])=>[k,Object.assign({u:now()},v)]))});P=DB.profil;localSave();fillProf();toast("Données importées");rerender()}catch(err){toast("Fichier illisible")}})});
 /* musique : réglages */
