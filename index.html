@@ -1384,8 +1384,10 @@ let WL=null;const wake=async on=>{try{if(on&&navigator.wakeLock&&!WL)WL=await na
 const VIEWS={accueil:"v-home",seance:"v-seance",calendrier:"v-cal",chrono:"v-chrono",defis:"v-defis",suivi:"v-suivi",plus:"v-plus"};
 const TITLES={accueil:"Accueil",seance:"Séance",calendrier:"Agenda",chrono:"Chrono",defis:"Défis",suivi:"Suivi",plus:"Réglages"};
 let view="accueil",sel=TODAY;
+let lastMain="accueil";
+$("#gearB").addEventListener("click",e=>{if(view=="plus"){e.preventDefault();location.hash="#"+lastMain}});
 function go(){
-  const h=location.hash.slice(1);view=VIEWS[h]?h:"accueil";
+  const h=location.hash.slice(1);view=VIEWS[h]?h:"accueil";if(view!="plus")lastMain=view;
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==VIEWS[view]));
   $("#gearB").toggleAttribute("aria-current",view=="plus");if(view=="plus")$("#gearB").setAttribute("aria-current","page");
   document.querySelectorAll(".nav a").forEach(a=>{if(a.getAttribute("href")=="#"+view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
