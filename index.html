@@ -56,7 +56,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
   <div class="wrap">
     <div class="trow">
       <div><small id="topSub">Planning sport 2026–2027</small><h1 id="topTitle">Séance</h1></div>
-      <div class="hbtns"><button class="moon" id="themeB" aria-label="Basculer le mode sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><div class="seg" role="group" aria-label="Moment de la séance"><button id="mMatin" aria-pressed="false">Matin</button><button id="mSoir" aria-pressed="true">Soir</button></div></div>
+      <div class="hbtns"><button class="hrpill" id="hrPill" hidden aria-label="Fréquence cardiaque"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.6.7-1.5 2.2-2.6 4.3-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><b data-hrv>—</b></button><button class="moon" id="themeB" aria-label="Basculer le mode sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><div class="seg" role="group" aria-label="Moment de la séance"><button id="mMatin" aria-pressed="false">Matin</button><button id="mSoir" aria-pressed="true">Soir</button></div></div>
     </div>
     <div id="cycleBadge"></div>
   </div>
@@ -256,6 +256,7 @@ input[type=url]{font-size:16px;padding:11px 12px;border-radius:12px;border:1px s
   <div class="card chart"><h3>Charges en muscu</h3><div class="chips" id="exChips"></div><div class="fig" id="chC"></div></div>
   <div class="card" id="defiC"></div>
   <div class="card chart"><h3>Réussite par couleur</h3><p class="muted">Réussites / essais (blocs ratés + essais sur les projets)</p><div class="sty" id="colR"></div></div>
+  <div class="card chart"><h3>Fréquence cardiaque</h3><p class="muted" id="hrSub">Dernière séance enregistrée avec la montre</p><div class="fig" id="chHr"></div><div class="zbars" id="hrZ"></div></div>
   <div class="card chart"><h3>Sommeil</h3><p class="muted">Heures par nuit et lien avec votre forme</p><div class="fig" id="chSl"></div><p id="slTxt" style="margin:8px 0 0;font-size:15px"></p></div>
   <div class="card chart"><h3>Charge d'entraînement</h3><p class="muted">Durée × ressenti, par semaine. Une hausse de plus de 30 % d'un coup augmente le risque de blessure.</p><div id="loadA"></div><div class="fig" id="chL"></div></div>
   <div class="card chart"><h3>Pyramide des niveaux</h3><p class="muted">Blocs réussis par couleur et niveau, 30 derniers jours</p><div class="pyr" id="pyr"></div></div>
@@ -339,6 +340,20 @@ th{font-size:12px;color:var(--soft)}
     <div class="seg2" role="group" aria-label="Thème" id="thSeg"><button data-th="auto">Automatique</button><button data-th="light">Clair</button><button data-th="dark">Sombre</button></div>
     <div class="muted" style="font-size:14px;margin:14px 0 6px">Couleur d'accent</div><div class="acc" id="accSeg"></div>
     <label class="sw"><input type="checkbox" id="oled"><span></span>Noir pur en mode sombre (encore moins de batterie sur écran OLED)</label>
+  </div></details>
+
+  <details class="card"><summary><h2>Montre connectée</h2></summary><div class="dc">
+    <p>Votre Galaxy Watch envoie sa fréquence cardiaque à l'appli grâce à l'appli gratuite <b>Heart for Bluetooth</b>.</p>
+    <ol style="padding-left:20px;margin:8px 0;font-size:15px">
+      <li>Sur la montre : Play Store → installer <b>Heart for Bluetooth</b> (une seule fois).</li>
+      <li>Avant la séance : lancer Heart for Bluetooth sur la montre.</li>
+      <li>Dans l'appli Sport (ouverte avec <b>Chrome</b>) : bouton ♥ <b>Montre</b>, puis choisir la montre dans la liste.</li>
+    </ol>
+    <div class="actions"><button class="btn" id="hrGo">Connecter la montre</button><button class="btn ghost" id="hrOff">Déconnecter</button></div>
+    <p class="muted" id="hrSt" style="font-size:14px"></p>
+    <label class="sw"><input type="checkbox" id="hrRest"><span></span>Repos : prévenir quand la FC redescend sous</label>
+    <form class="form" onsubmit="return false" style="margin-top:6px"><label>Seuil de FC pour repartir (bpm)<input type="number" id="hrThr" inputmode="numeric" min="60" max="200" step="1"></label></form>
+    <p class="muted" style="font-size:14px">La montre doit être relancée et choisie à chaque séance : elle change d'identifiant Bluetooth à chaque lancement de Heart for Bluetooth.</p>
   </div></details>
 
   <details class="card"><summary><h2>Musique</h2></summary><div class="dc">
@@ -451,6 +466,21 @@ th{font-size:12px;color:var(--soft)}
 
 <style>
 /* ---- interface mobile épurée ---- */
+.hrpill{display:flex;align-items:center;gap:5px;height:40px;padding:0 12px;border-radius:999px;border:0;background:#ffffff1f;color:#fff;font-weight:700}
+.hrpill svg,.fohr svg,.hrt svg{width:18px;height:18px;color:#e6407a}
+.hrpill.live svg,.hrt.on svg,.fohr.on svg{animation:beat 1s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}}
+.hrt svg{width:28px;height:28px}
+.hrt.on{box-shadow:inset 0 0 0 2px #e6407a}
+.hrt b{font:700 22px "Barlow Condensed",sans-serif}
+.fo .fh .fohr{display:flex;align-items:center;gap:6px;width:auto;padding:0 12px;font-size:16px;font-weight:700}
+.hrr{min-height:34px}
+.hrb{display:inline-block;padding:6px 14px;border-radius:999px;background:#ffffff26;font-weight:800;font-size:20px}
+.hrb.in{background:#1fae6b}.hrb.low{background:#e0a800;color:#222}.hrb.high{background:#d93a2b}
+.zbars{display:grid;gap:6px;margin-top:10px}
+.zbars div{display:grid;grid-template-columns:2.2em 1fr 3em;gap:8px;align-items:center;font-size:14px}
+.zbars i{display:block;height:12px;border-radius:6px;min-width:2px}
+.zbars b{text-align:right}
 .toast{white-space:normal!important;max-width:min(92vw,440px);width:max-content;text-align:center}
 .seg2 button{font-size:14px;padding:0 4px}
 .lnk{border:0;background:transparent;color:var(--org);font-weight:700;padding:6px 0;min-height:36px;font-size:15px}
@@ -681,7 +711,7 @@ main{padding-top:14px}
 .runs{display:grid;gap:10px}
 .runs .btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;font-size:18px;border-radius:18px}
 .runs .btn svg{width:20px;height:20px}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;border:0;border-radius:20px;background:var(--panel);box-shadow:var(--sh);color:var(--ink);font-weight:700;font-size:16px;text-decoration:none;transition:transform .15s}
 .tool:active{transform:scale(.96)}
 .tool svg{width:28px;height:28px}
@@ -739,6 +769,7 @@ main{padding-top:14px}
     <label id="lBl">Blocs / voies réussis<input type="number" id="fBl" inputmode="numeric" min="0"></label>
     <div id="lTap" class="form" style="margin-top:0"><label>Distance (km, facultatif)<input type="number" id="fKm" inputmode="decimal" step="0.1" min="0"></label><label>FC moyenne (bpm, facultatif)<input type="number" id="fFc" inputmode="numeric" min="0"></label></div>
     <p class="muted" id="lGym" style="margin:0;font-size:14px"></p>
+    <p id="lHr" style="margin:0;font-size:15px"></p>
     <label>Note (facultatif)<textarea id="fNote" rows="2"></textarea></label>
     <div class="actions"><button class="btn ghost" type="button" id="shC">Annuler</button><button class="btn" type="button" id="shOk">Enregistrer</button></div>
   </form>
@@ -820,7 +851,7 @@ body.fo-on .rest{bottom:calc(92px + env(safe-area-inset-bottom))}
     <div class="actions"><button class="btn ghost" type="button" id="xDel">Supprimer</button><button class="btn ghost" type="button" id="xC">Annuler</button><button class="btn" type="button" id="xOk">Enregistrer</button></div>
   </form>
 </div></div>
-<div class="fo" id="fo" role="dialog" aria-modal="true"><div class="fh"><span id="foT"></span><span style="display:flex;gap:8px" id="foMu"></span><button id="foX" aria-label="Fermer">✕</button></div><div class="fm" id="foM"></div><div id="foP" class="pg"><i></i></div><div class="fc" id="foC"></div></div>
+<div class="fo" id="fo" role="dialog" aria-modal="true"><div class="fh"><span id="foT"></span><span style="display:flex;gap:8px" id="foMu"></span><button class="fohr" id="foHr" aria-label="Montre"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.6.7-1.5 2.2-2.6 4.3-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><b data-hrv>—</b></button><button id="foX" aria-label="Fermer">✕</button></div><div class="fm" id="foM"></div><div id="foP" class="pg"><i></i></div><div class="fc" id="foC"></div></div>
 <div class="lbx" id="lbx" role="dialog" aria-modal="true" aria-label="Photo"><img id="lbxI" alt=""><div id="lbxT"></div><button id="lbxX" aria-label="Fermer">✕</button></div>
 <div class="wr" id="wr" role="dialog" aria-modal="true" aria-label="Résumé de la semaine"><div class="wrbars" id="wrBars"></div><button class="wrx" id="wrX" aria-label="Fermer">✕</button><div class="wrc" id="wrC"></div><button class="wrprev" id="wrP" aria-label="Carte précédente"></button><button class="wrnext" id="wrN" aria-label="Carte suivante"></button></div>
 <div id="print"></div>
@@ -850,7 +881,7 @@ if(!DB){DB={v:1,profil:Object.assign({},DEF,store.get("sport-profil",{}),{u:0}),
   const L=store.get("sport-log",{});for(const k in L)DB.log[k]=Object.assign({u:1},L[k]);
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("sport-chk-"))DB.chk[k.slice(10)]=Object.assign({u:1},store.get(k,{}))}}catch(e){}
   store.set("sport-db",DB)}
-for(const k of ["log","chk","eau","blocs","ch","tests","series","proj","extra"])DB[k]=DB[k]||{};DB.vp=DB.vp||{done:{},u:0};for(const k of ["forme","sac","moves","busy","defis","pesee"])DB[k]=DB[k]||{};DB.prefs=Object.assign({u:0,theme:"auto",oled:false,autoRest:false,restLast:{}},DB.prefs||{});DB.badges=DB.badges||[];DB.music=DB.music||{u:0};
+for(const k of ["log","chk","eau","blocs","ch","tests","series","proj","extra"])DB[k]=DB[k]||{};DB.vp=DB.vp||{done:{},u:0};for(const k of ["forme","sac","moves","busy","defis","pesee","hr"])DB[k]=DB[k]||{};{const d=new Date(Date.now()-60*864e5),lim=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");for(const k in DB.hr)if(k<lim)delete DB.hr[k]}DB.prefs=Object.assign({u:0,theme:"auto",oled:false,autoRest:false,restLast:{}},DB.prefs||{});DB.badges=DB.badges||[];DB.music=DB.music||{u:0};
 let P=DB.profil=Object.assign({},DEF,DB.profil);
 let mode=DB.mode||"soir";
 const localSave=()=>store.set("sport-db",DB);
@@ -1052,7 +1083,7 @@ function renderSeance(){
   ${x.k=="esc"?`<div class="runs"><button class="btn ghost" data-rt="doigts">${I.play}Échauffement des doigts · 5 min</button></div>`:""}
   ${x.k=="rest"?`<div class="runs"><button class="btn" data-rt="mob">${I.play}Mobilité guidée · 10 min</button></div>`:""}
   ${x.k!="rest"?sacCard(x):""}
-  ${x.k!="rest"?`<div class="tools"><button class="tool" id="salle">${I.salle}<span>Mode salle</span></button>${mu?`<a class="tool mus" href="${esc(mu)}" target="_blank" rel="noopener">${I.mus}<span>Ma playlist</span></a>`:`<a class="tool off" href="#plus">${I.mus}<span>Ajouter playlist</span></a>`}</div>`:""}
+  ${x.k!="rest"?`<div class="tools"><button class="tool" id="salle">${I.salle}<span>Mode salle</span></button>${mu?`<a class="tool mus" href="${esc(mu)}" target="_blank" rel="noopener">${I.mus}<span>Ma playlist</span></a>`:`<a class="tool off" href="#plus">${I.mus}<span>Playlist</span></a>`}<button class="tool hrt${HR.bpm?" on":""}" id="hrTile"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.6.7-1.5 2.2-2.6 4.3-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span>${HR.dev?`<b data-hrv>${HR.bpm||"…"}</b> bpm`:"Montre"}</span></button></div>`:""}
   ${x.rests?`<div class="card tight"><div class="lbl">Repos <span>touchez la barre pour le plein écran</span></div><div class="tm">${restChips(x)}</div></div>`:""}
   ${x.k=="esc"?`<div class="card" id="bcard"><div class="lbl">Carnet de blocs <span id="btot"></span></div><div class="grades" id="grades"></div><div id="lastb"></div><div class="thumbs" id="thumbs"></div><input type="file" id="bPh" accept="image/*" capture="environment" hidden><button class="undo" id="bUndo">Annuler le dernier bloc</button><label class="sw small"><input type="checkbox" id="autoR" ${DB.prefs.autoRest?"checked":""}><span></span>Repos automatique après chaque bloc (${mmss(lastRest(x))})</label></div><div class="card" id="pcard"><div class="lbl">Mes projets <span id="pcount"></span></div><div class="proj" id="proj"></div></div>`:""}
   ${x.eau?`<div class="card tight"><div class="lbl">Eau <span id="wTxt"></span></div><div class="water"><button id="wM" aria-label="Retirer un verre">−</button><div class="glasses" id="glasses"></div><button id="wP" aria-label="Ajouter un verre">+</button></div></div>`:""}
@@ -1073,6 +1104,7 @@ function renderSeance(){
   if(x.k=="esc")drawGrades();
   if(x.eau)drawWater();
   if(x.k=="esc"){drawProj();drawLast();drawThumbs()}
+  hrUI();
   drawX();
 }
 const boxes=()=>[...document.querySelectorAll("#sess .cb")];
@@ -1205,6 +1237,35 @@ function sacCard(x){const L=sacList(x.k),o=DB.sac[sel]||{},n=L.filter(i=>o[i]).l
 function loads(nb){const m0=mon(parse(TODAY)),o=[];for(let i=nb-1;i>=0;i--){const m=add(m0,-7*i);let L=0;for(let j=0;j<7;j++)actOn(ymd(add(m,j))).forEach(a=>L+=(a.dur||0)*(a.rpe||5));o.push({lab:m.getDate()+"/"+(m.getMonth()+1),L})}return o}
 function loadAlert(){const W=loads(5),cur=W[4].L,prev=W.slice(0,4).map(w=>w.L).filter(v=>v>0);if(!prev.length||!cur)return null;const avg=prev.reduce((a,b)=>a+b)/prev.length,r=cur/avg;
   return r>1.3?"Charge de cette semaine : +"+Math.round((r-1)*100)+" % par rapport à la moyenne des 4 semaines précédentes. Allégez la prochaine séance.":null}
+
+/* ---------- montre (Bluetooth, service Heart Rate) ---------- */
+const HR={dev:null,bpm:null,t:0,lastRec:0,lastSave:0,st:null,buzzT:0};window.__sportHR=HR;
+async function hrConnect(){
+  if(!navigator.bluetooth){toast("Pour la montre, ouvrez l'appli avec Chrome sur Android");return}
+  try{const dev=await navigator.bluetooth.requestDevice({filters:[{services:["heart_rate"]}]});HR.dev=dev;dev.addEventListener("gattserverdisconnected",hrLost);
+    await hrSub(dev);toast("Montre connectée"+(dev.name?" : "+dev.name:""));buzz(40);hrUI()}
+  catch(e){if(!e||e.name!="NotFoundError")toast("Connexion impossible : lancez Heart for Bluetooth sur la montre");hrUI()}}
+async function hrSub(dev){const srv=await(await dev.gatt.connect()).getPrimaryService("heart_rate");const ch=await srv.getCharacteristic("heart_rate_measurement");ch.addEventListener("characteristicvaluechanged",hrVal);await ch.startNotifications()}
+function hrVal(ev){const v=ev.target.value,f=v.getUint8(0),b=f&1?v.getUint16(1,true):v.getUint8(1);if(!b)return;HR.bpm=b;HR.t=now();hrRec(b);hrUI();hrRunUI();restHR(b)}
+function hrLost(){HR.bpm=null;hrUI();if(!HR.dev)return;toast("Montre déconnectée, nouvelle tentative…");setTimeout(()=>{if(HR.dev)hrSub(HR.dev).then(()=>{toast("Montre reconnectée");hrUI()}).catch(()=>{toast("Montre perdue : relancez la connexion");HR.dev=null;hrUI()})},1500)}
+function hrOff(){const d=HR.dev;HR.dev=null;HR.bpm=null;try{d&&d.gatt.disconnect()}catch(e){}localSave();hrUI();toast("Montre déconnectée")}
+function hrRec(b){const t=now();if(t-HR.lastRec<5000)return;HR.lastRec=t;const o=DB.hr[TODAY]||{s:t,d:[]};o.d=(o.d||[]).concat(b);o.u=t;DB.hr[TODAY]=o;if(t-HR.lastSave>30000){HR.lastSave=t;localSave()}}
+function hrStats(s){const o=(DB.hr||{})[s];if(!o||!o.d||o.d.length<6)return null;const d=o.d;return{avg:Math.round(d.reduce((a,b)=>a+b,0)/d.length),max:Math.max(...d),min:Math.round(d.length*5/60)}}
+function hrUI(){const on=!!HR.dev,b=HR.bpm;document.querySelectorAll("[data-hrv]").forEach(e=>e.textContent=b||(on?"…":"—"));
+  $("#hrPill").hidden=!on;$("#hrPill").classList.toggle("live",!!b);const t=$("#hrTile");if(t){t.classList.toggle("on",on);t.querySelector("span").innerHTML=on?`<b data-hrv>${b||"…"}</b> bpm`:"Montre"}
+  $("#foHr").classList.toggle("on",on);const s=$("#hrSt");if(s)s.textContent=on?("Connectée"+(HR.dev.name?" : "+HR.dev.name:"")+(b?" · "+b+" bpm":" · en attente du signal")):"Non connectée"}
+function hrRunUI(){const el=$("#hrRun");if(!el||!RUN)return;const p=RUN.ph[RUN.i];if(p.mob||!HR.dev){el.innerHTML=HR.dev?`<span class="hrb">♥ ${HR.bpm||"…"}</span>`:"";return}
+  const z=zoneFor(p),f=+P.fcmax,b=HR.bpm;if(!b){el.innerHTML=`<span class="hrb">♥ …</span>`;return}
+  if(!(f>0)){el.innerHTML=`<span class="hrb">♥ ${b} bpm</span>`;return}
+  const lo=Math.round(f*ZR[z-1][0]),hi=Math.round(f*ZR[z-1][1]),st=b<lo-3?"low":b>hi+3?"high":"in";
+  el.innerHTML=`<span class="hrb ${st}">♥ ${b} bpm · ${st=="in"?"dans la zone":st=="low"?"sous la zone":"au-dessus"}</span>`;
+  if(st!="in"&&HR.st!=st&&now()-HR.buzzT>20000&&RUN.ph[RUN.i].d-((RUN.end-now())/1000)>20){HR.buzzT=now();buzz(st=="high"?[120,80,120,80,120]:[300])}HR.st=st}
+function restHR(b){if(!RS||!DB.prefs.restHR||RS.hrOk)return;const thr=+DB.prefs.restHRv||120;if(b<=thr&&now()-(RS.end-RS.tot)>=30000){RS.hrOk=true;const t="♥ Prêt · FC "+b;$("#rL").textContent=t;$("#rfL").textContent=t;buzz([100,60,100]);beep(880,.15)}}
+document.addEventListener("click",e=>{const b=e.target.closest("#hrTile,#foHr,#hrPill,#hrGo");if(!b)return;if(HR.dev&&b.id!="hrGo"){toast(HR.bpm?"Fréquence cardiaque : "+HR.bpm+" bpm":"Montre connectée, en attente du signal");return}hrConnect()});
+$("#hrOff").addEventListener("click",hrOff);
+$("#hrRest").checked=!!DB.prefs.restHR;$("#hrThr").value=DB.prefs.restHRv||120;
+$("#hrRest").addEventListener("change",e=>{DB.prefs.restHR=e.target.checked;DB.prefs.u=now();save()});
+$("#hrThr").addEventListener("change",e=>{const v=parseInt(e.target.value);if(v>=60){DB.prefs.restHRv=v;DB.prefs.u=now();save()}});
 
 /* ---------- minuteur de repos ---------- */
 let RS=null,rTm2;
@@ -1374,7 +1435,7 @@ const zTxt=z=>{const f=+P.fcmax;return f>0?"Zone "+z+" · "+Math.round(f*ZR[z-1]
 function drawRun(){const p=RUN.ph[RUN.i],nx=RUN.ph[RUN.i+1];
   if(p.mob){$("#foM").innerHTML=`<span class="ph">${RUN.i+1}/${RUN.ph.length}</span><div class="big" style="font-size:clamp(36px,11vw,64px)">${esc(p.n)}</div><div class="sub">${esc(p.v)}</div><div class="huge" id="rCd">${mmss(p.d)}</div><div class="nx">${nx?"Ensuite : "+esc(nx.n):"Dernière position"}</div>`;return}
   const z=zoneFor(p);
-  $("#foM").innerHTML=`<span class="ph">${esc(p.n)}</span><div class="big">${esc(p.v)}</div><div class="sub">Inclinaison <em>${esc(p.i)}</em> · <em style="background:${ZC[z-1]};padding:1px 8px;border-radius:6px">${esc(zTxt(z))}</em></div><div class="huge" id="rCd">${mmss(p.d)}</div><div class="nx">${nx?"Ensuite : "+esc(nx.n)+" · "+esc(nx.v):"Dernière phase"}</div>`}
+  $("#foM").innerHTML=`<span class="ph">${esc(p.n)}</span><div class="big">${esc(p.v)}</div><div class="sub">Inclinaison <em>${esc(p.i)}</em> · <em style="background:${ZC[z-1]};padding:1px 8px;border-radius:6px">${esc(zTxt(z))}</em></div><div class="huge" id="rCd">${mmss(p.d)}</div><div class="hrr" id="hrRun"></div><div class="nx">${nx?"Ensuite : "+esc(nx.n)+" · "+esc(nx.v):"Dernière phase"}</div>`;hrRunUI()}
 let rTm;function tickRun(){clearTimeout(rTm);if(!RUN||RUN.paused)return;const rem=(RUN.end-now())/1000,r=Math.ceil(rem);
   const el=$("#rCd");if(el)el.textContent=mmss(rem);
   const done=RUN.ph.slice(0,RUN.i).reduce((a,p)=>a+p.d,0)+(RUN.ph[RUN.i].d-Math.max(0,rem));$("#foP i").style.width=(100*done/RUN.tot)+"%";
@@ -1424,7 +1485,8 @@ function openSheet(s){
   $("#shD").textContent=longDate(s)+(rest?"":" · "+x.t);
   $("#lDur").hidden=rest;$("#lRpe").hidden=rest;$("#lBl").hidden=x.k!="esc";$("#lPain").hidden=x.k!="esc";$("#lTap").hidden=x.k!="tap";$("#lGym").hidden=x.k!="gym";
   if(x.k=="gym"){const ch=Object.keys(EXO).map(k=>{const v=(DB.ch[k]||{})[s];return v&&v.kg?EXO[k]+" "+fr(v.kg)+" kg"+(v.ok?" ✓":""):null}).filter(Boolean);$("#lGym").textContent=ch.length?"Charges notées : "+ch.join(" · "):"Astuce : notez vos charges sous chaque exercice pour suivre vos records."}
-  $("#fDur").value=l.dur??x.min;$("#fPdc").value=l.pdc??"";$("#fBl").value=l.bl??(bl(s).tot||"");$("#fKm").value=l.km??"";$("#fFc").value=l.fc??"";$("#fNote").value=l.note??"";
+  {const st=hrStats(s);$("#lHr").hidden=!st;if(st)$("#lHr").innerHTML=`♥ Montre : FC moyenne <b>${st.avg}</b> · max <b>${st.max}</b> bpm (${st.min} min enregistrées)`}
+  $("#fDur").value=l.dur??x.min;$("#fPdc").value=l.pdc??"";$("#fBl").value=l.bl??(bl(s).tot||"");$("#fKm").value=l.km??"";$("#fFc").value=l.fc??((hrStats(s)||{}).avg||"");$("#fNote").value=l.note??"";
   rpe=l.rpe??(x.int.startsWith("Haute")?8:x.int=="Basse"?4:6);pDo=l.do??0;pCo=l.co??0;
   press($("#fRpe"),"r",rpe);press($("#fDo"),"p",pDo);press($("#fCo"),"p",pCo);
   $("#sheet").classList.add("on");$("#sbg").classList.add("on");
@@ -1434,7 +1496,7 @@ $("#shC").addEventListener("click",closeSheet);$("#sbg").addEventListener("click
 $("#shOk").addEventListener("click",()=>{
   const x=plan(shDate),rest=x.k=="rest",pdc=parseFloat($("#fPdc").value);
   const e={t:x.k,u:now()};
-  if(!rest){e.dur=Math.max(0,parseInt($("#fDur").value)||0);e.rpe=rpe;if(x.k=="esc"){const b=parseInt($("#fBl").value);if(b>=0)e.bl=b}if(x.k=="tap"){const km=parseFloat($("#fKm").value),fc=parseInt($("#fFc").value);if(km>0)e.km=km;if(fc>0)e.fc=fc}}
+  if(!rest){e.dur=Math.max(0,parseInt($("#fDur").value)||0);e.rpe=rpe;if(x.k=="esc"){const b=parseInt($("#fBl").value);if(b>=0)e.bl=b}if(x.k=="tap"){const km=parseFloat($("#fKm").value),fc=parseInt($("#fFc").value);if(km>0)e.km=km;if(fc>0)e.fc=fc}const st=hrStats(shDate);if(st){if(!e.fc)e.fc=st.avg;e.fcx=st.max}}
   if(x.k=="esc"){e.do=pDo;e.co=pCo}
   if(pdc>0){e.pdc=pdc;P.pdc=pdc;P.u=now()}
   const note=$("#fNote").value.trim();if(note)e.note=note;
@@ -1524,7 +1586,7 @@ function chart(el,o){
       if(o.area)s+=`<path class="ar" fill="${o.c}" d="${d}L${x(pts[pts.length-1].i)} ${y(lo)}L${x(pts[0].i)} ${y(lo)}Z"/>`;
       if(o.v2){const p2=o.v2.map((v,i)=>v==null?null:(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).filter(Boolean).join("");s+=`<path d="${p2}" fill="none" stroke="var(--org)" stroke-width="2.5" stroke-dasharray="6 5" opacity=".9"/>`}
       s+=`<path class="ln" stroke="${o.c}" pathLength="1" d="${d}"/>`;
-      pts.forEach(p=>s+=`<circle cx="${x(p.i)}" cy="${y(p.v)}" r="4" fill="var(--panel)" stroke="${o.c}" stroke-width="2.5"><title>${esc(o.lab[p.i])} : ${esc(F(p.v))}</title></circle>`);
+      if(!o.nodots)pts.forEach(p=>s+=`<circle cx="${x(p.i)}" cy="${y(p.v)}" r="4" fill="var(--panel)" stroke="${o.c}" stroke-width="2.5"><title>${esc(o.lab[p.i])} : ${esc(F(p.v))}</title></circle>`);
       const lp=pts[pts.length-1];s+=`<text class="vl" x="${Math.min(x(lp.i),W-R-14)}" y="${y(lp.v)-14}" fill="${o.c}">${esc(F(lp.v))}${o.u||""}</text>`}
     el.innerHTML=`<svg role="img" aria-label="${esc(o.aria)}">${s}</svg>`;
   };
@@ -1571,6 +1633,13 @@ function renderSuivi(){
   {const o=styleStats(),ks=Object.keys(STY).filter(k=>o[k]);const wk=weakStyle();
    $("#sty").innerHTML=ks.length?ks.map(k=>{const r=o[k].ok/o[k].n;return `<div class="${wk&&wk.startsWith(STY[k])?"weak":""}"><b>${STY[k]}</b> · ${o[k].ok} réussi${o[k].ok>1?"s":""} sur ${o[k].n} essai${o[k].n>1?"s":""} · ${Math.round(r*100)} %<div class="bar"><i style="width:${r*100}%"></i></div></div>`}).join("")+(wk?`<p class="muted" style="margin:4px 0 0;font-size:14px">Style à travailler : ${esc(wk)}. Il sera proposé le vendredi.</p>`:""):`<div class="empty">Après un bloc, choisissez son style (dalle, dévers…) sous la grille du carnet.</div>`}
   drawGal();drawDefi();
+  {const ks=Object.keys(DB.hr||{}).filter(k=>(DB.hr[k].d||[]).length>=12).sort();const k=ks[ks.length-1];
+   if(!k){$("#hrSub").textContent="Connectez la montre pendant une séance pour voir votre courbe ici.";chart($("#chHr"),{v:[],lab:[],c:"#e6407a",empty:"Aucune séance enregistrée avec la montre pour l'instant.",aria:"Fréquence cardiaque"});$("#hrZ").innerHTML=""}
+   else{const d=DB.hr[k].d,stp=Math.max(1,Math.ceil(d.length/120)),pts=[],lab=[];for(let i=0;i<d.length;i+=stp){const w=d.slice(i,i+stp);pts.push(Math.round(w.reduce((a,b)=>a+b,0)/w.length));lab.push(Math.round(i*5/60)+"'")}
+    const st=hrStats(k);$("#hrSub").textContent=longDate(k)+" · "+plan(k).t+" · moyenne "+st.avg+" · max "+st.max+" bpm";
+    chart($("#chHr"),{nodots:1,v:pts,lab,c:"#e6407a",u:" bpm",dec:0,pad:5,aria:"Fréquence cardiaque"});
+    const f=+P.fcmax;if(f>0){const z=[0,0,0,0,0];d.forEach(b=>{const r=b/f;const i=r<.6?0:r<.7?1:r<.8?2:r<.9?3:4;z[i]++});
+     $("#hrZ").innerHTML=z.map((n,i)=>`<div><span>Z${i+1}</span><i style="width:${n/d.length*100}%;background:${ZC[i]}"></i><b>${Math.round(n/d.length*100)} %</b></div>`).join("")}else $("#hrZ").innerHTML=`<p class="muted" style="font-size:14px;margin:6px 0 0">Entrez votre FC max dans Réglages → Mes repères pour voir le temps passé dans chaque zone.</p>`}}
   {const o=colStats(),ks=COLS.filter(c=>o[c.k].ok+o[c.k].ko>0);let ready=null;
    for(const c of ks){const t=o[c.k].ok+o[c.k].ko,r=o[c.k].ok/t;if(t>=8&&r>=.7)ready=c}
    const nx=ready?COLS[COLS.indexOf(ready)+1]:null;
@@ -1585,7 +1654,7 @@ function renderSuivi(){
   const xHtml=xkeys.map(id=>{const x=DB.extra[id];return{d:x.d,h:`<li><i style="--c:#7a5cd6"></i><div><b>${esc(XK[x.k]||"Autre")} (hors planning)</b><small>${esc(longDate(x.d))} · ${x.dur} min · ressenti ${x.rpe}/10${x.note?" · "+esc(x.note):""}</small></div><button data-x="${id}" aria-label="Modifier">✎</button></li>`}});
   const keys=Object.keys(DB.log).filter(lg).sort().reverse().slice(0,30);
   const items=keys.map(s=>({d:s,f:1})).concat(xHtml).sort((a,b)=>a.d<b.d?1:-1).slice(0,40);
-  $("#log").innerHTML=items.length?items.map((it,i)=>{if(!it.f)return it.h;const s=it.d;const l=lg(s),p=plan(s),q=bl(s);return `<li style="animation-delay:${i*25}ms"><i style="--c:${C[l.t]}"></i><div><b>${esc(p.t)}</b><small>${esc(longDate(s))}${l.dur?" · "+l.dur+" min":""}${l.rpe?" · ressenti "+l.rpe+"/10":""}${q.tot?" · "+q.tot+" blocs, max "+gL(GR[q.max]):l.bl!=null?" · "+l.bl+" blocs":""}${l.do||l.co?" · douleur "+PAIN[Math.max(l.do||0,l.co||0)].toLowerCase():""}${l.km?" · "+fr(l.km)+" km":""}${l.fc?" · FC "+l.fc:""}${l.pdc?" · "+fr(l.pdc)+" kg":""}${l.note?" · "+esc(l.note):""}</small></div><button data-s="${s}" aria-label="Modifier">✎</button></li>`}).join(""):`<li class="muted">Aucune séance validée pour l'instant.</li>`;
+  $("#log").innerHTML=items.length?items.map((it,i)=>{if(!it.f)return it.h;const s=it.d;const l=lg(s),p=plan(s),q=bl(s);return `<li style="animation-delay:${i*25}ms"><i style="--c:${C[l.t]}"></i><div><b>${esc(p.t)}</b><small>${esc(longDate(s))}${l.dur?" · "+l.dur+" min":""}${l.rpe?" · ressenti "+l.rpe+"/10":""}${q.tot?" · "+q.tot+" blocs, max "+gL(GR[q.max]):l.bl!=null?" · "+l.bl+" blocs":""}${l.do||l.co?" · douleur "+PAIN[Math.max(l.do||0,l.co||0)].toLowerCase():""}${l.km?" · "+fr(l.km)+" km":""}${l.fc?" · FC "+l.fc+(l.fcx?" (max "+l.fcx+")":""):""}${l.pdc?" · "+fr(l.pdc)+" kg":""}${l.note?" · "+esc(l.note):""}</small></div><button data-s="${s}" aria-label="Modifier">✎</button></li>`}).join(""):`<li class="muted">Aucune séance validée pour l'instant.</li>`;
 }
 async function drawGal(){const el=$("#gal");const all=[];for(const s in DB.blocs)for(const e of (DB.blocs[s].l||[]))if(e.ph)all.push({s,e});all.sort((a,b)=>a.s<b.s?1:-1);
   if(!all.length){el.innerHTML=`<div class="empty">Prenez une photo d'un bloc avec le bouton 📷 sous la grille du carnet.</div>`;return}el.innerHTML="";
@@ -1645,7 +1714,7 @@ $("#icsGo").addEventListener("click",()=>{
 /* ---------- synchronisation (gist GitHub) ---------- */
 function newer(a,b){return(b&&(b.u||0)>((a&&a.u)||0))?b:a}
 function mm(a={},b={}){const o=Object.assign({},a);for(const k in b)o[k]=newer(o[k],b[k]);return o}
-function merge(A,B){const R=Object.assign({},A);R.profil=newer(A.profil,B.profil)||A.profil;R.log=mm(A.log,B.log);R.chk=mm(A.chk,B.chk);R.eau=mm(A.eau,B.eau);R.blocs=mm(A.blocs,B.blocs);R.tests=mm(A.tests,B.tests);R.music=newer(A.music,B.music)||A.music;R.prefs=newer(A.prefs,B.prefs)||A.prefs;R.series=mm(A.series,B.series);R.proj=mm(A.proj,B.proj);R.extra=mm(A.extra,B.extra);R.vp=newer(A.vp,B.vp)||A.vp;R.forme=mm(A.forme,B.forme);R.moves=mm(A.moves,B.moves);R.busy=mm(A.busy,B.busy);R.defis=mm(A.defis,B.defis);R.sac=mm(A.sac,B.sac);
+function merge(A,B){const R=Object.assign({},A);R.profil=newer(A.profil,B.profil)||A.profil;R.log=mm(A.log,B.log);R.chk=mm(A.chk,B.chk);R.eau=mm(A.eau,B.eau);R.blocs=mm(A.blocs,B.blocs);R.tests=mm(A.tests,B.tests);R.music=newer(A.music,B.music)||A.music;R.prefs=newer(A.prefs,B.prefs)||A.prefs;R.series=mm(A.series,B.series);R.proj=mm(A.proj,B.proj);R.extra=mm(A.extra,B.extra);R.vp=newer(A.vp,B.vp)||A.vp;R.forme=mm(A.forme,B.forme);R.moves=mm(A.moves,B.moves);R.hr=mm(A.hr,B.hr);R.busy=mm(A.busy,B.busy);R.defis=mm(A.defis,B.defis);R.sac=mm(A.sac,B.sac);
   R.ch={};for(const k of new Set([...Object.keys(A.ch||{}),...Object.keys(B.ch||{})]))R.ch[k]=mm((A.ch||{})[k],(B.ch||{})[k]);
   R.badges=[...new Set([...(A.badges||[]),...(B.badges||[])])];R.v=1;R.mode=A.mode;return R}
 let TOK=store.get("sport-token","");$("#tok").value=TOK;
