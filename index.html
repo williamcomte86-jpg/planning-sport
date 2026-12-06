@@ -1353,8 +1353,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--org);outline:none}
 .gmrb{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}.gmrb button{border:0;border-radius:14px;min-height:56px;font:700 16px Inter;background:var(--panel2)}
 .gm .actions .btn{min-height:60px;font-size:18px}
 /* annuler */
-.undo{position:fixed;left:50%;width:min(560px,calc(100% - 24px));bottom:calc(100px + env(safe-area-inset-bottom));z-index:95;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--panel);border-radius:16px;padding:8px 8px 8px 16px;box-shadow:0 14px 30px -10px #0006;transform:translate(-50%,150%);opacity:0;transition:.3s cubic-bezier(.2,.8,.2,1);box-sizing:border-box}
-.undo.on{transform:translate(-50%,0);opacity:1}.undo span{flex:1;font-size:15px;font-weight:600}
+.undo{position:fixed;left:50%;width:min(560px,calc(100% - 24px));bottom:calc(100px + env(safe-area-inset-bottom));z-index:95;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--panel);border-radius:16px;padding:8px 8px 8px 16px;box-shadow:0 14px 30px -10px #0006;transform:translate(-50%,150%);opacity:0;visibility:hidden;pointer-events:none;transition:.3s cubic-bezier(.2,.8,.2,1);box-sizing:border-box}
+.undo.on{transform:translate(-50%,0);opacity:1;visibility:visible;pointer-events:auto}.undo span{flex:1;font-size:15px;font-weight:600}
 .undo button{border:0;border-radius:12px;min-height:42px;padding:0 16px;font-weight:800;background:var(--org);color:#fff}
 /* transitions */
 .view.on.vin-l{animation:vinl .32s cubic-bezier(.2,.8,.2,1)}.view.on.vin-r{animation:vinr .32s cubic-bezier(.2,.8,.2,1)}
