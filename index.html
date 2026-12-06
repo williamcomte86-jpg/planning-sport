@@ -487,6 +487,21 @@ th{font-size:12px;color:var(--soft)}
 
 <style>
 /* ---- interface mobile épurée ---- */
+.medal{display:block;filter:grayscale(1) opacity(.38);transition:filter .3s}
+.medal.on{filter:drop-shadow(0 4px 6px #0004)}
+.bdg div{flex:0 0 84px!important;animation:up .4s both}.bdg div span{display:block;margin-top:2px}
+.bdg div svg{margin:0 auto}
+.btab td:first-child{width:58px!important}
+.btab tr.hid .medal{filter:none;opacity:.9}
+.mpop{position:fixed;inset:0;z-index:95;background:radial-gradient(circle at 50% 40%,#3b2a8aee,#0b1029f2);display:none;align-items:center;justify-content:center;padding:24px;color:#fff;text-align:center}
+.mpop.on{display:flex}
+.mpc{max-width:360px}
+.mpm{display:flex;justify-content:center;animation:mspin 1.1s cubic-bezier(.2,.8,.2,1) both}
+.mpm svg{filter:drop-shadow(0 16px 30px #0008)!important}
+@keyframes mspin{0%{transform:scale(.2) rotateY(540deg);opacity:0}70%{transform:scale(1.08) rotateY(0)}100%{transform:none;opacity:1}}
+.mpk{margin-top:14px;font-weight:700;color:#ffc928;animation:up .5s .5s both}
+.mpc h2{font-size:40px;margin-top:6px;animation:up .5s .6s both}.mpc p{font-size:17px;opacity:.9;animation:up .5s .7s both}
+.mpc .btn{margin-top:18px;min-width:180px;animation:up .5s .8s both}
 .xp{margin-top:10px}
 .xpb{all:unset;cursor:pointer;display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:8px;width:100%;font-size:13px;color:#d6dbf7}
 .xpb b{background:#ffc928;color:#2a2100;border-radius:8px;padding:2px 8px;font-size:13px}
@@ -959,6 +974,7 @@ body.fo-on .rest{bottom:calc(92px + env(safe-area-inset-bottom))}
 <div class="lbx" id="lbx" role="dialog" aria-modal="true" aria-label="Photo"><img id="lbxI" alt=""><div id="lbxT"></div><button id="lbxX" aria-label="Fermer">✕</button></div>
 <div class="wr" id="wr" role="dialog" aria-modal="true" aria-label="Résumé de la semaine"><div class="wrbars" id="wrBars"></div><button class="wrx" id="wrX" aria-label="Fermer">✕</button><div class="wrc" id="wrC"></div><button class="wrprev" id="wrP" aria-label="Carte précédente"></button><button class="wrnext" id="wrN" aria-label="Carte suivante"></button></div>
 <div class="ball" id="ball" role="dialog" aria-modal="true" aria-labelledby="ballT"><div class="ballh"><h2 id="ballT">Tous les badges</h2><button id="ballX" aria-label="Fermer">✕</button></div><div class="ballc" id="ballC"></div></div>
+<div class="mpop" id="mpop" role="dialog" aria-modal="true" aria-label="Nouvelle médaille"><div class="mpc" id="mpopC"></div></div>
 <div id="print"></div>
 <div class="ask" id="ask"><div class="wrap"><div><b>5 min d'étirements ?</b><span>Avant-bras, épaules, jambes : idéal juste après la séance.</span></div><button class="btn" id="askGo">Lancer</button><button class="btn ghost" id="askLater">Dans 15 min</button><button class="askx" id="askX" aria-label="Non merci">✕</button></div></div>
 <div class="toast" id="toast"></div>
@@ -1577,7 +1593,7 @@ let rTm;function tickRun(){clearTimeout(rTm);if(!RUN||RUN.paused)return;const re
   if(r<=3&&r>0&&r!=RUN.last){RUN.last=r;beep(660,.12)}
   const ph=RUN.ph[RUN.i];if(ph.end&&r<=15){const n=document.querySelector("#foM .nx");if(n&&!n.dataset.e){n.dataset.e=1;n.innerHTML="<b style='color:#fff;font-size:20px'>"+esc(ph.end)+"</b>"}}
   if(rem<=0){nextPh();return}rTm=setTimeout(tickRun,250)}
-function endRun(){const k=RUN.kind,vpn=RUN.vpn;RUN=null;
+function endRun(){const k=RUN.kind,vpn=RUN.vpn;RUN=null;DB.runs=DB.runs||{};DB.runs[k]=(DB.runs[k]||0)+1;DB.runsU=now();save();
   if(k=="vp"){DB.vp=DB.vp||{done:{}};DB.vp.done=DB.vp.done||{};DB.vp.done[vpn]=TODAY;DB.vp.u=now();save();drawVP()}beep(1180,.6,.35);buzz([400,150,400]);$("#foP i").style.width="100%";
   if(k=="vma"){$("#foM").innerHTML=`<span class="ph">Test terminé</span><div class="big" style="font-size:clamp(32px,9vw,52px)">Distance pendant les 6 min ?</div><div class="sub">km à la fin − km au début, en mètres (ex. 4,65 − 3,10 = 1 550 m)</div><input type="number" inputmode="numeric" id="vmaD" placeholder="mètres"><div class="nx" id="vmaR"></div>`;
     $("#foC").innerHTML=`<button class="main" id="vmaS">Enregistrer ma VMA</button>`;
@@ -1676,12 +1692,18 @@ function stats(){
   return{n:done.length,hours,bt,mx,full,best,fullMonth,loss,eauOk,defis,fl,flDay,rainbow,photos,styles:used.size,pj:pj.length,maxTries,esc:cnt("esc"),tap:cnt("tap"),gym:cnt("gym"),
     vp:Object.keys((DB.vp||{}).done||{}).length,tests:tk.length,vmaGain,prs,early:hrs.filter(x=>x<8).length,late:hrs.filter(x=>x>=22).length,
     xmas:done.some(s=>s.endsWith("-12-25")),ny:done.some(s=>s.endsWith("-01-01")),comeback:gap>=10&&done.length>1,monthMax:Math.max(0,...Object.values(monC)),longS,
-    wd:wdWon(),sleepN,formeN,extra:xs.length,fullChk,hydra,carnet:Object.keys(DB.carnet||{}).filter(k=>DB.carnet[k].done).length,hrN:Object.keys(DB.hr||{}).filter(k=>(DB.hr[k].d||[]).length>=60).length};
+    wd:wdWon(),sleepN,formeN,extra:xs.length,fullChk,hydra,carnet:Object.keys(DB.carnet||{}).filter(k=>DB.carnet[k].done).length,dayBl:Math.max(0,...Object.keys(DB.blocs).map(s=>bl(s).tot)),kmTap:Object.keys(DB.log).filter(isDone).reduce((a,s)=>a+(lg(s).km||0),0),
+    tlLoss:(()=>{const k=Object.keys(DB.taille||{}).filter(d=>DB.taille[d].cm).sort();return k.length>1?DB.taille[k[0]].cm-DB.taille[k[k.length-1]].cm:0})(),
+    runs:DB.runs||{},tonMax:Math.max(0,...[...new Set(Object.values(DB.ch).flatMap(o=>Object.keys(o)).map(d=>wkKey(d)))].map(k=>tonnage(parse(k)))),
+    varAll:["sq","sq_1","sq_2"].every(k=>Object.keys(DB.ch[k]||{}).length),wdBoth:Object.keys(DB.wdef).filter(k=>["esc","gym"].every(t=>DB.wdef[k][t]&&wdProg(parse(k),t).done)).length,
+    lvl:lvlOf(xpCalc().t),valentin:done.some(s=>s.endsWith("-02-14")),fri13:done.some(s=>s.endsWith("-13")&&parse(s).getDay()==5),dbl:logs.some(s=>xOn(s).length>0),
+    hrN:Object.keys(DB.hr||{}).filter(k=>(DB.hr[k].d||[]).length>=60).length};
 }
 /* badges : id, nom, description, libellé du rond, couleur, catégorie, progression [actuel, objectif], caché */
-const B=(id,cat,n,d,l,c,p,hid)=>({id,cat,n,d,l,c,p,hid:!!hid});
+const B=(id,cat,n,d,l,c,p,hid,tier)=>({id,cat,n,d,l,c,p,hid:!!hid,tier});
 const BADGES=[
  B("s1","Régularité","Première séance","Valider une première séance","1","#1f86c4",s=>[s.n,1]),
+ B("s5","Régularité","5 séances","Valider 5 séances","5","#1f86c4",s=>[s.n,5]),
  B("s10","Régularité","10 séances","Valider 10 séances","10","#1f86c4",s=>[s.n,10]),
  B("s25","Régularité","25 séances","Valider 25 séances","25","#1f86c4",s=>[s.n,25]),
  B("s50","Régularité","50 séances","Valider 50 séances","50","#1f86c4",s=>[s.n,50]),
@@ -1705,7 +1727,7 @@ const BADGES=[
  B("b500","Escalade","500 blocs","500 blocs réussis","500","#e8561b",s=>[s.bt,500]),
  B("b1000","Escalade","1000 blocs","1000 blocs réussis","1000","#b83c0c",s=>[s.bt,1000]),
  B("b2500","Escalade","2500 blocs","2500 blocs réussis","2500","#7a2f10",s=>[s.bt,2500]),
- ...["jaune","vert","bleu","rouge","noir","violet"].map(k=>B("c"+k,"Escalade","Premier "+CM[k].n.toLowerCase(),"Réussir un premier bloc "+CM[k].n.toLowerCase(),CM[k].n,CM[k].c,s=>[s.mx>=GR.indexOf(k+"1")?1:0,1])),
+ ...["jaune","vert","bleu","rouge","noir","violet"].map((k,i)=>B("c"+k,"Escalade","Premier "+CM[k].n.toLowerCase(),"Réussir un premier bloc "+CM[k].n.toLowerCase(),CM[k].n,CM[k].c,s=>[s.mx>=GR.indexOf(k+"1")?1:0,1],0,[0,0,1,2,3,3][i])),
  B("f1","Escalade","Premier flash","Réussir un bloc du premier coup","⚡","#ffc928",s=>[s.fl,1]),
  B("f25","Escalade","Flasheur","25 blocs flashés","⚡25","#e0a800",s=>[s.fl,25]),
  B("p1","Escalade","Premier projet","Réussir un projet","Projet","#8a2be2",s=>[s.pj,1]),
@@ -1729,7 +1751,7 @@ const BADGES=[
  B("vp4","Cardio","Mi-programme VMA","4 séances du programme VMA","4/8","#e0a800",s=>[s.vp,4]),
  B("vp8","Cardio","Programme VMA terminé","Les 8 séances du programme VMA","8/8","#b07d00",s=>[s.vp,8]),
  B("tv2","Cardio","Testeur","Faire 2 tests de forme","2 tests","#1f86c4",s=>[s.tests,2]),
- B("vg1","Cardio","+1 km/h de VMA","Gagner 1 km/h de VMA entre deux tests","+1","#d93a2b",s=>[s.vmaGain,1]),
+ B("vg1","Cardio","+1 km/h de VMA","Gagner 1 km/h de VMA entre deux tests","+1","#d93a2b",s=>[s.vmaGain,1],0,2),
  B("hr10","Cardio","Cœur connecté","10 séances avec la montre","♥ 10","#e6407a",s=>[s.hrN,10]),
  B("k2","Poids","−2 kg","Perdre 2 kg depuis la première pesée","−2","#7a5cd6",s=>[s.loss,2]),
  B("k5","Poids","−5 kg","Perdre 5 kg depuis la première pesée","−5","#7a5cd6",s=>[s.loss,5]),
@@ -1741,6 +1763,29 @@ const BADGES=[
  B("cn4","Récupération","Carnet tenu","Remplir le carnet de la semaine 4 fois","Carnet 4","#8a6a00",s=>[s.carnet,4]),
  B("cn12","Récupération","Introspection","Remplir le carnet de la semaine 12 fois","Carnet 12","#5c4600",s=>[s.carnet,12]),
  B("x5","Récupération","Touche-à-tout","5 séances hors planning","+5","#7a5cd6",s=>[s.extra,5]),
+ B("w40","Régularité","40 semaines à 4+","40 semaines d'affilée avec au moins 4 séances","40 sem","#0e5c38",s=>[s.best,40]),
+ B("h25","Volume","25 heures","25 h d'entraînement au total","25 h","#c99a00",s=>[s.hours,25]),
+ B("b50","Escalade","50 blocs","50 blocs réussis","50","#e8561b",s=>[s.bt,50]),
+ B("bj30","Escalade","Grosse journée","30 blocs réussis dans une même séance","30/j","#e8561b",s=>[s.dayBl,30]),
+ B("bj60","Escalade","Usine à blocs","60 blocs réussis dans une même séance","60/j","#7a2f10",s=>[s.dayBl,60]),
+ B("pj25","Escalade","Maître des projets","Réussir 25 projets","25 proj.","#3a1270",s=>[s.pj,25]),
+ B("cv3","Escalade","Sommet de la salle","Réussir un Violet 3","V3","#8a2be2",s=>[s.mx>=GR.indexOf("violet3")?1:0,1],0,3),
+ B("pr50","Musculation","50 records","Battre 50 records","50 PR","#0b1f4b",s=>[s.prs,50]),
+ B("ton10","Musculation","Semaine à 10 tonnes","Soulever 10 000 kg dans la semaine","10 t","#15204f",s=>[s.tonMax,10000]),
+ B("var3","Musculation","Toutes les variantes","Pratiquer les 3 variantes du squat","3 var.","#1e88e5",s=>[s.varAll?1:0,1]),
+ B("alpe","Cardio","Vainqueur de l'Alpe","Terminer la montée de l'Alpe d'Huez","Alpe","#e8561b",s=>[s.runs.alpe||0,1],0,2),
+ B("vent","Cardio","Géant de Provence","Terminer le Mont Ventoux","Ventoux","#8a6a00",s=>[s.runs.ventoux||0,1],0,2),
+ B("km100","Cardio","100 km au tapis","Courir 100 km au total sur le tapis","100 km","#c99a00",s=>[s.kmTap,100]),
+ B("vg2","Cardio","+2 km/h de VMA","Gagner 2 km/h de VMA entre deux tests","+2","#a3170b",s=>[s.vmaGain,2],0,3),
+ B("k3","Poids","−3 kg","Perdre 3 kg depuis la première pesée","−3","#7a5cd6",s=>[s.loss,3]),
+ B("tl5","Poids","−5 cm de taille","Perdre 5 cm de tour de taille","−5 cm","#14a05a",s=>[s.tlLoss,5]),
+ B("mob10","Récupération","Souplesse","Terminer 10 mobilités guidées","Mob. 10","#14804e",s=>[s.runs.mob||0,10]),
+ B("etir20","Récupération","Étirements assidus","Terminer 20 séances d'étirements","Étir. 20","#1fae6b",s=>[s.runs.etir||0,20]),
+ B("wd50","Défis","50 défis de la semaine","Réussir 50 défis de la semaine","50","#5a0f2a",s=>[s.wd,50]),
+ B("wdb","Défis","Le Doublé","Réussir les 2 défis d'une même semaine","x2","#e6407a",s=>[s.wdBoth,1]),
+ B("lv5","Niveaux","Niveau 5","Atteindre le niveau 5 (Régulier)","Niv. 5","#5a6185",s=>[s.lvl,5]),
+ B("lv10","Niveaux","Niveau 10","Atteindre le niveau 10 (Athlète)","Niv. 10","#1d2a6b",s=>[s.lvl,10]),
+ B("lv20","Niveaux","Niveau 20","Atteindre le niveau 20 (Machine)","Niv. 20","#0b1029",s=>[s.lvl,20]),
  /* cachés */
  B("hx1","Cachés","Lève-tôt","Valider une séance avant 8 h","🌅","#ff8c00",s=>[s.early,1],1),
  B("hx2","Cachés","Oiseau de nuit","Valider une séance après 22 h","🌙","#15204f",s=>[s.late,1],1),
@@ -1750,10 +1795,45 @@ const BADGES=[
  B("hx6","Cachés","Arc-en-ciel","6 couleurs différentes réussies dans la même séance","🌈","#8a2be2",s=>[s.rainbow,1],1),
  B("hx7","Cachés","Rafale de flashs","5 flashs dans la même séance","⚡5","#ffc928",s=>[s.flDay,5],1),
  B("hx8","Cachés","Têtu","Réussir un projet après 10 essais ou plus","10+","#d93a2b",s=>[s.maxTries,10],1),
+ B("hx10","Cachés","Saint-Valentin sportive","S'entraîner un 14 février","♥","#e6407a",s=>[s.valentin?1:0,1],1),
+ B("hx11","Cachés","Vendredi 13","S'entraîner un vendredi 13","13","#111111",s=>[s.fri13?1:0,1],1),
  B("hx9","Cachés","Perfectionniste","Cocher tout le contenu de 10 séances","✓✓","#1fae6b",s=>[s.fullChk,10],1)
 ];
 const bOk=(b,s)=>{const[c,g]=b.p(s);return c>=g};
-function checkBadges(){const s=stats(),nw=[];DB.bdgD=DB.bdgD||{};BADGES.forEach(b=>{if(bOk(b,s)&&!DB.badges.includes(b.id)){DB.badges.push(b.id);DB.bdgD[b.id]=TODAY;nw.push(b)}});if(nw.length)save();return nw}
+/* ---------- médailles SVG ---------- */
+const METAL=[{a:"#f9d4ab",b:"#cd7f32",d:"#6e3f12",t:"#3d1f00",n:"Bronze"},{a:"#ffffff",b:"#c3cad3",d:"#6f7884",t:"#262b31",n:"Argent"},{a:"#fff4b8",b:"#f2c230",d:"#9a6f00",t:"#3a2a00",n:"Or"},{a:"#eefcff",b:"#8fd8ea",d:"#2f7f94",t:"#06303a",n:"Platine"}],MYST={a:"#ecd9ff",b:"#9b5de5",d:"#3b1680",t:"#ffffff",n:"Mystère"};
+const ZERO=new Proxy({},{get:(t,k)=>k=="runs"?{}:0});
+const TIER={};(()=>{const cats=[...new Set(BADGES.map(b=>b.cat))];cats.forEach(c=>{const L=BADGES.filter(b=>b.cat==c&&b.tier==null&&!b.hid),gs=[...new Set(L.map(b=>b.p(ZERO)[1]))].sort((a,b)=>a-b);L.forEach(b=>{const r=gs.indexOf(b.p(ZERO)[1]);TIER[b.id]=gs.length<2?1:Math.min(3,Math.floor(r/gs.length*4))})});BADGES.forEach(b=>{if(b.tier!=null)TIER[b.id]=b.tier})})();
+const SHAPE={"Régularité":"circle","Volume":"hex","Escalade":"shield","Musculation":"square","Cardio":"oct","Poids":"drop","Récupération":"flower","Défis":"star","Niveaux":"diamond","Cachés":"hex"};
+const ICON={"Régularité":"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 15l2.5 2.5L16 12","Volume":"M6 3h12M6 21h12M7 3c0 5 10 6 10 9s-10 4-10 9M17 3c0 5-10 6-10 9s10 4 10 9","Escalade":"M2 20l7-12 4 6 3-4 6 10z","Musculation":"M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12","Cardio":"M2 12h4l2-5 4 10 2-5h8","Poids":"M5 8h14l-2 12H7zM9 8a3 3 0 0 1 6 0M12 12v3","Récupération":"M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z","Défis":"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3","Niveaux":"M6 14l6-6 6 6M6 20l6-6 6 6","Cachés":"M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"};
+let mUid=0;
+function poly(n,r,cx,cy,rot=0,r2){const p=[];const m=r2?n*2:n;for(let i=0;i<m;i++){const a=rot+i*2*Math.PI/m,rr=r2&&i%2?r2:r;p.push((cx+rr*Math.sin(a)).toFixed(1)+","+(cy-rr*Math.cos(a)).toFixed(1))}return p.join(" ")}
+function shapeEl(k,cx,cy,r,attr){switch(k){
+  case "hex":return `<polygon points="${poly(6,r+2,cx,cy)}" ${attr}/>`;case "oct":return `<polygon points="${poly(8,r+1,cx,cy,Math.PI/8)}" ${attr}/>`;
+  case "square":return `<rect x="${cx-r+1}" y="${cy-r+1}" width="${2*r-2}" height="${2*r-2}" rx="12" ${attr}/>`;case "diamond":return `<polygon points="${poly(4,r+6,cx,cy)}" ${attr}/>`;
+  case "star":return `<polygon points="${poly(8,r+5,cx,cy,0,r-4)}" ${attr}/>`;case "flower":return `<polygon points="${poly(12,r+2,cx,cy,0,r-3)}" ${attr}/>`;
+  case "shield":return `<path d="M${cx-r} ${cy-r+4}Q${cx} ${cy-r-6} ${cx+r} ${cy-r+4}V${cy+2}Q${cx+r} ${cy+r-4} ${cx} ${cy+r+6}Q${cx-r} ${cy+r-4} ${cx-r} ${cy+2}Z" ${attr}/>`;
+  case "drop":return `<path d="M${cx} ${cy-r-6}C${cx+r*.9} ${cy-r*.2} ${cx+r} ${cy+r*.35} ${cx+r*.78} ${cy+r*.62}A${r} ${r} 0 0 1 ${cx-r*.78} ${cy+r*.62}C${cx-r} ${cy+r*.35} ${cx-r*.9} ${cy-r*.2} ${cx} ${cy-r-6}Z" ${attr}/>`;
+  default:return `<circle cx="${cx}" cy="${cy}" r="${r}" ${attr}/>`}}
+function medalSVG(b,on,size){const u="md"+(++mUid),M=b.hid?MYST:METAL[TIER[b.id]??1],sh=SHAPE[b.cat]||"circle",cx=50,cy=76,r=34,lab=String(b.l),fs=lab.length<=2?22:lab.length<=4?18:lab.length<=6?14:11;
+  const hidden=b.hid&&!on,shade=c=>c;
+  return `<svg class="medal${on?" on":""}" viewBox="0 0 100 124" width="${size||56}" height="${Math.round((size||56)*1.24)}" role="img" aria-label="${esc(hidden?"Badge caché":b.n+" · médaille "+M.n)}">
+  <defs><radialGradient id="${u}g" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${M.a}"/><stop offset=".55" stop-color="${M.b}"/><stop offset="1" stop-color="${M.d}"/></radialGradient>
+  <linearGradient id="${u}r" x1="0" x2="1"><stop offset="0" stop-color="${b.c}"/><stop offset="1" stop-color="${b.c}" stop-opacity=".7"/></linearGradient></defs>
+  <polygon points="24,0 44,0 58,46 40,50" fill="url(#${u}r)"/><polygon points="76,0 56,0 42,46 60,50" fill="${b.c}" opacity=".85"/><polygon points="44,0 56,0 50,14" fill="#0003"/>
+  ${shapeEl(sh,cx,cy+2,r,`fill="#0004"`)}${shapeEl(sh,cx,cy,r,`fill="url(#${u}g)" stroke="${M.d}" stroke-width="2.5"`)}${shapeEl(sh,cx,cy,r-6,`fill="none" stroke="${M.d}" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="2 2.5"`)}
+  <path d="${ICON[b.cat]||ICON["Cachés"]}" transform="translate(${cx-8.4} ${cy-27}) scale(.7)" fill="none" stroke="${M.t}" stroke-opacity=".8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="${cx}" y="${cy+12}" text-anchor="middle" font-family="Barlow Condensed,Inter,sans-serif" font-weight="700" font-size="${fs}" fill="${M.t}">${esc(hidden?"?":lab)}</text>
+  ${[0,1,2,3].slice(0,b.hid?0:(TIER[b.id]??1)+1).map((i,k,a)=>`<circle cx="${cx-(a.length-1)*4+i*8}" cy="${cy+22}" r="2.2" fill="${M.t}" opacity=".7"/>`).join("")}
+  <ellipse cx="${cx-12}" cy="${cy-18}" rx="12" ry="5" fill="#fff" opacity=".28" transform="rotate(-25 ${cx-12} ${cy-18})"/></svg>`}
+window.__medals=()=>BADGES.map(b=>({id:b.id,n:b.n,svg:medalSVG(b,true,200).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')}));
+/* popup nouvelle médaille */
+let mq=[];function showMedals(L){mq=mq.concat(L);if(!$("#mpop").classList.contains("on"))nextMedal()}
+function nextMedal(){const b=mq.shift();if(!b){$("#mpop").classList.remove("on");return}const M=b.hid?MYST:METAL[TIER[b.id]??1];
+  $("#mpopC").innerHTML=`<div class="mpm">${medalSVG(b,true,190)}</div><div class="mpk">${b.hid?"Badge caché découvert !":"Nouvelle médaille · "+M.n}</div><h2>${esc(b.n)}</h2><p>${esc(b.d)}</p><button class="btn" id="mpOk">${mq.length?"Suivante ("+mq.length+")":"Super !"}</button>`;
+  $("#mpop").classList.remove("on");void $("#mpop").offsetWidth;$("#mpop").classList.add("on");buzz([60,40,60,40,140]);beep(784,.1);setTimeout(()=>beep(1046,.1),110);setTimeout(()=>beep(1568,.35),220)}
+document.addEventListener("click",e=>{if(e.target.id=="mpOk"||e.target.id=="mpop")nextMedal()});
+function checkBadges(){const s=stats(),nw=[];DB.bdgD=DB.bdgD||{};BADGES.forEach(b=>{if(bOk(b,s)&&!DB.badges.includes(b.id)){DB.badges.push(b.id);DB.bdgD[b.id]=TODAY;nw.push(b)}});if(nw.length){save();if(DB.prefs.medInit)showMedals(nw)}if(!DB.prefs.medInit){DB.prefs.medInit=1;localSave()}return nw}
 
 /* ---------- calendrier ---------- */
 let cm=parse(TODAY);cm.setDate(1);
@@ -1831,7 +1911,7 @@ function renderSuivi(){
    <div class="kpi"><b>${S.mx>=0?gL(GR[S.mx]):"—"}</b><span>meilleur bloc · ${S.bt} blocs au total</span></div>
    <div class="kpi"><b>${lastP!=null?fr(lastP)+" kg":"—"}</b><span>${diff!=null?`<em style="color:${diff<=0?"#1fae6b":"var(--org)"}">${diff>0?"+":""}${fr(diff)} kg</em> depuis le début`:"dernière pesée"}</span></div>`;
   $("#bdgN").textContent=DB.badges.length+" badge"+(DB.badges.length>1?"s":"")+" sur "+BADGES.length;
-  $("#bdg").innerHTML=[...BADGES].filter(b=>!b.hid||DB.badges.includes(b.id)).sort((a,b)=>DB.badges.includes(b.id)-DB.badges.includes(a.id)).slice(0,24).map((b,i)=>{const on=DB.badges.includes(b.id);return `<div class="${on?"on":""}" style="--c:${b.c}"><b style="animation-delay:${i*30}ms">${esc(b.l)}</b>${esc(b.n)}</div>`}).join("");
+  $("#bdg").innerHTML=[...BADGES].filter(b=>!b.hid||DB.badges.includes(b.id)).sort((a,b)=>DB.badges.includes(b.id)-DB.badges.includes(a.id)).slice(0,24).map((b,i)=>{const on=DB.badges.includes(b.id);return `<div class="${on?"on":""}" style="animation-delay:${i*30}ms">${medalSVG(b,on,58)}<span>${esc(b.n)}</span></div>`}).join("");
   const es=Object.keys(DB.blocs).filter(s=>bl(s).tot>0).sort().slice(-12);
   chart($("#chG"),{v:es.map(s=>bl(s).max),lab:es.map(shortDate),int:1,pad:1,c:"var(--org)",fmt:v=>gL(GR[Math.max(0,Math.min(GR.length-1,Math.round(v)))]),empty:"Notez vos blocs dans le carnet pendant 2 séances d'escalade.",aria:"Niveau max en bloc"});
   chart($("#chB"),{v:es.map(s=>bl(s).tot),lab:es.map(shortDate),bar:1,min0:1,c:"var(--org)",empty:"Les blocs notés apparaîtront ici.",aria:"Blocs par séance"});
@@ -1941,7 +2021,7 @@ $("#icsGo").addEventListener("click",()=>{
 /* ---------- synchronisation (gist GitHub) ---------- */
 function newer(a,b){return(b&&(b.u||0)>((a&&a.u)||0))?b:a}
 function mm(a={},b={}){const o=Object.assign({},a);for(const k in b)o[k]=newer(o[k],b[k]);return o}
-function merge(A,B){const R=Object.assign({},A);R.profil=newer(A.profil,B.profil)||A.profil;R.log=mm(A.log,B.log);R.chk=mm(A.chk,B.chk);R.eau=mm(A.eau,B.eau);R.blocs=mm(A.blocs,B.blocs);R.tests=mm(A.tests,B.tests);R.music=newer(A.music,B.music)||A.music;R.prefs=newer(A.prefs,B.prefs)||A.prefs;R.series=mm(A.series,B.series);R.proj=mm(A.proj,B.proj);R.extra=mm(A.extra,B.extra);R.vp=newer(A.vp,B.vp)||A.vp;R.forme=mm(A.forme,B.forme);R.carnet=mm(A.carnet,B.carnet);R.wdef=mm(A.wdef,B.wdef);R.taille=mm(A.taille,B.taille);R.bdgD=Object.assign({},B.bdgD||{},A.bdgD||{});R.moves=mm(A.moves,B.moves);R.hr=mm(A.hr,B.hr);R.busy=mm(A.busy,B.busy);R.defis=mm(A.defis,B.defis);R.sac=mm(A.sac,B.sac);
+function merge(A,B){const R=Object.assign({},A);R.profil=newer(A.profil,B.profil)||A.profil;R.log=mm(A.log,B.log);R.chk=mm(A.chk,B.chk);R.eau=mm(A.eau,B.eau);R.blocs=mm(A.blocs,B.blocs);R.tests=mm(A.tests,B.tests);R.music=newer(A.music,B.music)||A.music;R.prefs=newer(A.prefs,B.prefs)||A.prefs;R.series=mm(A.series,B.series);R.proj=mm(A.proj,B.proj);R.extra=mm(A.extra,B.extra);R.vp=newer(A.vp,B.vp)||A.vp;R.forme=mm(A.forme,B.forme);R.carnet=mm(A.carnet,B.carnet);R.wdef=mm(A.wdef,B.wdef);R.taille=mm(A.taille,B.taille);R.runs=(A.runsU||0)>=(B.runsU||0)?A.runs:B.runs;R.runsU=Math.max(A.runsU||0,B.runsU||0);R.bdgD=Object.assign({},B.bdgD||{},A.bdgD||{});R.moves=mm(A.moves,B.moves);R.hr=mm(A.hr,B.hr);R.busy=mm(A.busy,B.busy);R.defis=mm(A.defis,B.defis);R.sac=mm(A.sac,B.sac);
   R.ch={};for(const k of new Set([...Object.keys(A.ch||{}),...Object.keys(B.ch||{})]))R.ch[k]=mm((A.ch||{})[k],(B.ch||{})[k]);
   R.badges=[...new Set([...(A.badges||[]),...(B.badges||[])])];R.v=1;R.mode=A.mode;return R}
 let TOK=store.get("sport-token","");$("#tok").value=TOK;
@@ -2156,8 +2236,8 @@ function openBall(){checkBadges();const s=stats(),cats=[...new Set(BADGES.map(b=
   $("#ballT").textContent="Tous les badges · "+got+"/"+BADGES.length;
   $("#ballC").innerHTML=`<div class="ballsum"><div class="bar"><i style="width:${got/BADGES.length*100}%"></i></div><small>${(n=>n?n+" badge"+(n>1?"s":"")+" caché"+(n>1?"s":"")+" encore à découvrir…":"Tous les badges cachés découverts !")(BADGES.filter(b=>b.hid&&!DB.badges.includes(b.id)).length)}</small></div>`+cats.map(c=>{const L=BADGES.filter(b=>b.cat==c),g=L.filter(b=>DB.badges.includes(b.id)).length;
     return `<h3>${esc(c)} <span>${g}/${L.length}</span></h3><table class="btab"><tbody>${L.map(b=>{const on=DB.badges.includes(b.id),[cu,go]=b.p(s),pc=Math.min(1,cu/go);
-      if(b.hid&&!on)return `<tr class="hid"><td><b class="bc">?</b></td><td><b>Badge caché</b><small>Continuez à vous entraîner pour le découvrir…</small></td><td></td></tr>`;
-      return `<tr class="${on?"on":""}"><td><b class="bc" style="--c:${b.c}">${esc(b.l)}</b></td><td><b>${esc(b.n)}</b><small>${esc(b.d)}</small>${on?"":`<div class="bar"><i style="width:${pc*100}%;background:${b.c}"></i></div>`}</td><td class="num">${on?`✓<small>${DB.bdgD&&DB.bdgD[b.id]?esc(shortDate(DB.bdgD[b.id])):""}</small>`:`${go<=1?"":fr(Math.min(cu,go),go<10?1:0)+" / "+fr(go,0)}`}</td></tr>`}).join("")}</tbody></table>`}).join("");
+      if(b.hid&&!on)return `<tr class="hid"><td>${medalSVG(b,false,50)}</td><td><b>Badge caché</b><small>Continuez à vous entraîner pour le découvrir…</small></td><td></td></tr>`;
+      return `<tr class="${on?"on":""}"><td>${medalSVG(b,on,50)}</td><td><b>${esc(b.n)}</b><small>${esc(b.d)}</small>${on?"":`<div class="bar"><i style="width:${pc*100}%;background:${b.c}"></i></div>`}</td><td class="num">${on?`✓<small>${DB.bdgD&&DB.bdgD[b.id]?esc(shortDate(DB.bdgD[b.id])):""}</small>`:`${go<=1?"":fr(Math.min(cu,go),go<10?1:0)+" / "+fr(go,0)}`}</td></tr>`}).join("")}</tbody></table>`}).join("");
   $("#ball").classList.add("on");document.body.style.overflow="hidden"}
 $("#bdgAllB").addEventListener("click",openBall);$("#ballX").addEventListener("click",()=>{$("#ball").classList.remove("on");document.body.style.overflow=""});
 
