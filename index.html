@@ -245,6 +245,13 @@ input[type=url]{font-size:16px;padding:11px 12px;border-radius:12px;border:1px s
   </div>
 </div></section>
 
+<section class="view" id="v-defis"><div class="wrap">
+  <div class="wkh" id="wkH"></div>
+  <div id="wdC"></div>
+  <div class="card" id="defiC"></div>
+  <div class="card"><div class="lbl">Semaines précédentes <span id="wdS"></span></div><div id="wdHist"></div></div>
+</div></section>
+
 <section class="view" id="v-suivi"><div class="wrap">
   <div id="bilanS"></div>
   <div id="carnetS"></div>
@@ -255,7 +262,6 @@ input[type=url]{font-size:16px;padding:11px 12px;border-radius:12px;border:1px s
   <div class="card chart"><h3>Niveau max en bloc</h3><p class="muted">Couleur et niveau les plus durs réussis, par séance</p><div class="fig" id="chG"></div></div>
   <div class="card chart"><h3>Blocs par séance</h3><p class="muted">Nombre de blocs réussis, 12 dernières séances d'escalade</p><div class="fig" id="chB"></div></div>
   <div class="card chart"><h3>Charges en muscu</h3><div class="chips" id="exChips"></div><div class="fig" id="chC"></div></div>
-  <div class="card" id="defiC"></div>
   <div class="card chart"><h3>Réussite par couleur</h3><p class="muted">Réussites / essais (blocs ratés + essais sur les projets)</p><div class="sty" id="colR"></div></div>
   <div class="card chart"><h3>Fréquence cardiaque</h3><p class="muted" id="hrSub">Dernière séance enregistrée avec la montre</p><div class="fig" id="chHr"></div><div class="zbars" id="hrZ"></div></div>
   <div class="card chart"><h3>Sommeil</h3><p class="muted">Heures par nuit et lien avec votre forme</p><div class="fig" id="chSl"></div><h3 style="font-size:19px;margin-top:14px">Score de sommeil</h3><div class="fig" id="chSs" style="height:170px"></div><p id="slTxt" style="margin:8px 0 0;font-size:15px"></p></div>
@@ -439,7 +445,7 @@ th{font-size:12px;color:var(--soft)}
 
 <style>
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:light-dark(#ffffffe6,#141a3de6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom))}
-.nav .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0}
+.nav .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:0}
 .nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--soft);text-decoration:none;font-size:12px;font-weight:600;border-radius:12px;position:relative}
 .nav svg{width:24px;height:24px;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .nav a[aria-current=page]{color:var(--org)}
@@ -461,12 +467,31 @@ th{font-size:12px;color:var(--soft)}
   <a href="#seance" data-v="seance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11v11h-11z" opacity="0"/><path d="M4 9v6M20 9v6M7 7v10M17 7v10M7 12h10"/></svg>Séance</a>
   <a href="#calendrier" data-v="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier</a>
   <a href="#chrono" data-v="chrono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l2.5 2M9.5 2h5M12 2v4"/></svg>Chrono</a>
+  <a href="#defis" data-v="defis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Défis</a>
   <a href="#suivi" data-v="suivi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 16l5-6 4 4 7-8"/></svg>Suivi</a>
   <a href="#plus" data-v="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Réglages</a>
 </div></nav>
 
 <style>
 /* ---- interface mobile épurée ---- */
+.nav a{font-size:11px!important}.nav svg{width:25px!important;height:25px!important}
+.wkhc{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border-radius:18px;padding:12px 16px;box-shadow:var(--sh);font-size:15px}
+.wkhc b{color:var(--org)}
+.wd{position:relative;overflow:hidden;padding-top:22px}.wd::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--wc)}
+.wd .wdk{font:700 13px Inter;color:var(--wc);text-transform:none;letter-spacing:.02em}
+.wd h2{font-size:clamp(30px,8vw,40px);margin-top:4px}
+.wd p{margin:6px 0 0;font-size:16px}
+.wd .bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:14px}
+.wd .bar i{display:block;height:100%;border-radius:7px;background:var(--wc);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.wdf{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap}
+.wdf b{font:700 22px "Barlow Condensed",sans-serif}.wdf span{display:flex;gap:14px}
+.wd.won{box-shadow:inset 0 0 0 2px #1fae6b,var(--sh)}.wd.won .wdf b{color:#1fae6b}
+.wdren{display:flex;gap:8px;margin-top:6px}.wdren input{flex:1;font:700 22px "Barlow Condensed",sans-serif;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:50px}.wdren .btn{flex:0 0 auto}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.conf i{position:absolute;top:-12px;left:var(--x);width:8px;height:14px;border-radius:2px;background:var(--c);animation:conf 1.8s var(--d) ease-in forwards}
+@keyframes conf{to{transform:translateY(260px) rotate(540deg);opacity:0}}
+.wdh td{font-size:14px}.wdh td b{font-size:14px}
+a.wdl{text-decoration:none;color:inherit}
 .bdh{display:flex;justify-content:space-between;align-items:center;gap:10px}.bdh .btn{flex:0 0 auto;min-height:42px;padding:0 14px;font-size:14px}
 .ball{position:fixed;inset:0;z-index:85;background:var(--bg);display:none;flex-direction:column}
 .ball.on{display:flex;animation:up .3s}
@@ -910,7 +935,7 @@ if(!DB){DB={v:1,profil:Object.assign({},DEF,store.get("sport-profil",{}),{u:0}),
   const L=store.get("sport-log",{});for(const k in L)DB.log[k]=Object.assign({u:1},L[k]);
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("sport-chk-"))DB.chk[k.slice(10)]=Object.assign({u:1},store.get(k,{}))}}catch(e){}
   store.set("sport-db",DB)}
-for(const k of ["log","chk","eau","blocs","ch","tests","series","proj","extra"])DB[k]=DB[k]||{};DB.vp=DB.vp||{done:{},u:0};for(const k of ["forme","sac","moves","busy","defis","pesee","hr","carnet","bdgD"])DB[k]=DB[k]||{};{const d=new Date(Date.now()-60*864e5),lim=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");for(const k in DB.hr)if(k<lim)delete DB.hr[k]}DB.prefs=Object.assign({u:0,theme:"auto",oled:false,autoRest:false,restLast:{}},DB.prefs||{});DB.badges=DB.badges||[];DB.music=DB.music||{u:0};
+for(const k of ["log","chk","eau","blocs","ch","tests","series","proj","extra"])DB[k]=DB[k]||{};DB.vp=DB.vp||{done:{},u:0};for(const k of ["forme","sac","moves","busy","defis","pesee","hr","carnet","bdgD","wdef"])DB[k]=DB[k]||{};{const d=new Date(Date.now()-60*864e5),lim=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");for(const k in DB.hr)if(k<lim)delete DB.hr[k]}DB.prefs=Object.assign({u:0,theme:"auto",oled:false,autoRest:false,restLast:{}},DB.prefs||{});DB.badges=DB.badges||[];DB.music=DB.music||{u:0};
 let P=DB.profil=Object.assign({},DEF,DB.profil);
 let mode=DB.mode||"soir";
 const localSave=()=>store.set("sport-db",DB);
@@ -1018,8 +1043,8 @@ const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 let WL=null;const wake=async on=>{try{if(on&&navigator.wakeLock&&!WL)WL=await navigator.wakeLock.request("screen");if(!on&&WL){await WL.release();WL=null}}catch(e){}};
 
 /* ---------- navigation ---------- */
-const VIEWS={seance:"v-seance",calendrier:"v-cal",chrono:"v-chrono",suivi:"v-suivi",plus:"v-plus"};
-const TITLES={seance:"Séance",calendrier:"Calendrier",chrono:"Chrono",suivi:"Suivi",plus:"Réglages"};
+const VIEWS={seance:"v-seance",calendrier:"v-cal",chrono:"v-chrono",defis:"v-defis",suivi:"v-suivi",plus:"v-plus"};
+const TITLES={seance:"Séance",calendrier:"Calendrier",chrono:"Chrono",defis:"Défis",suivi:"Suivi",plus:"Réglages"};
 let view="seance",sel=TODAY;
 function go(){
   const h=location.hash.slice(1);view=VIEWS[h]?h:"seance";
@@ -1027,7 +1052,7 @@ function go(){
   document.querySelectorAll(".nav a").forEach(a=>{if(a.getAttribute("href")=="#"+view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   rerender();window.scrollTo({top:0});
 }
-const rerender=()=>{if(view=="plus"){header();drawVP()}else if(view=="chrono"){header();drawSw(true);drawTset()}else if(view=="seance")renderSeance();else if(view=="calendrier")renderCal();else if(view=="suivi")renderSuivi();else header()};
+const rerender=()=>{if(view=="defis"){header();drawWD();drawDefi()}else if(view=="plus"){header();drawVP()}else if(view=="chrono"){header();drawSw(true);drawTset()}else if(view=="seance")renderSeance();else if(view=="calendrier")renderCal();else if(view=="suivi")renderSuivi();else header()};
 window.addEventListener("hashchange",go);
 function header(){
   const c=cyc(sel);
@@ -1106,6 +1131,7 @@ function renderSeance(){
   ${pesCard(x)}
   ${sel<=TODAY?formeCard(sel,x):""}
   ${x.k=="esc"?oldProjAlert():""}
+  ${(x.k=="esc"||x.k=="gym")&&sel>=ymd(mon(parse(TODAY)))&&sel<=ymd(add(mon(parse(TODAY)),6))?(()=>{const k=x.k,pr=wdProg(mon(parse(sel)),k);return `<a class="info plain wdl" href="#defis"><div><b>Défi de la semaine : ${esc(pr.d.name)}</b> · ${esc(wdT(k,pr.d.t).d(pr.d))} · ${pr.done?"réussi ✓":fr(pr.cur,0)+"/"+fr(pr.goal,0)}</div></a>`})():""}
   ${x.k=="esc"?(()=>{const pr=defiProg(monthKey(sel));return `<div class="info plain"><div><b>Défi du mois :</b> ${gChip(pr.d.g)} ${esc(defiTxt(pr.d))} · ${pr.done?"réussi ✓":pr.n+"/"+pr.goal}</div></div>`})():""}
   ${pa?`<div class="alert"><b>Doigts / coudes :</b> ${esc(pa)}</div>`:""}
   ${x.id=="vendredi"&&weakStyle()?`<div class="info plain"><div><b>À travailler aujourd'hui :</b> ${esc(weakStyle())}. Mettez-en dans le volume libre.</div></div>`:""}
@@ -1570,7 +1596,7 @@ function stats(){
   return{n:done.length,hours,bt,mx,full,best,fullMonth,loss,eauOk,defis,fl,flDay,rainbow,photos,styles:used.size,pj:pj.length,maxTries,esc:cnt("esc"),tap:cnt("tap"),gym:cnt("gym"),
     vp:Object.keys((DB.vp||{}).done||{}).length,tests:tk.length,vmaGain,prs,early:hrs.filter(x=>x<8).length,late:hrs.filter(x=>x>=22).length,
     xmas:done.some(s=>s.endsWith("-12-25")),ny:done.some(s=>s.endsWith("-01-01")),comeback:gap>=10&&done.length>1,monthMax:Math.max(0,...Object.values(monC)),longS,
-    sleepN,formeN,extra:xs.length,fullChk,hydra,carnet:Object.keys(DB.carnet||{}).filter(k=>DB.carnet[k].done).length,hrN:Object.keys(DB.hr||{}).filter(k=>(DB.hr[k].d||[]).length>=60).length};
+    wd:wdWon(),sleepN,formeN,extra:xs.length,fullChk,hydra,carnet:Object.keys(DB.carnet||{}).filter(k=>DB.carnet[k].done).length,hrN:Object.keys(DB.hr||{}).filter(k=>(DB.hr[k].d||[]).length>=60).length};
 }
 /* badges : id, nom, description, libellé du rond, couleur, catégorie, progression [actuel, objectif], caché */
 const B=(id,cat,n,d,l,c,p,hid)=>({id,cat,n,d,l,c,p,hid:!!hid});
@@ -1608,6 +1634,10 @@ const BADGES=[
  B("ph10","Escalade","Photographe","10 photos de blocs","📷 10","#4fb8f0",s=>[s.photos,10]),
  B("d1","Escalade","Premier défi réussi","Réussir un défi du mois","Défi","#8a2be2",s=>[s.defis,1]),
  B("d3","Escalade","3 défis réussis","Réussir 3 défis du mois","3 défis","#5a1fa0",s=>[s.defis,3]),
+ B("wd1","Défis","Premier défi de la semaine","Réussir un défi de la semaine","1","#e6407a",s=>[s.wd,1]),
+ B("wd5","Défis","5 défis de la semaine","Réussir 5 défis de la semaine","5","#e6407a",s=>[s.wd,5]),
+ B("wd15","Défis","15 défis de la semaine","Réussir 15 défis de la semaine","15","#b8285c",s=>[s.wd,15]),
+ B("wd30","Défis","30 défis de la semaine","Réussir 30 défis de la semaine","30","#7a1a3d",s=>[s.wd,30]),
  B("d6","Escalade","6 défis réussis","Réussir 6 défis du mois","6 défis","#3a1270",s=>[s.defis,6]),
  B("g10","Musculation","10 séances de muscu","Valider 10 séances de musculation","10","#1f86c4",s=>[s.gym,10]),
  B("g40","Musculation","40 séances de muscu","Valider 40 séances de musculation","40","#15204f",s=>[s.gym,40]),
@@ -1740,7 +1770,7 @@ function renderSuivi(){
    $("#pyr").innerHTML=gs.length?[...gs].reverse().map((g,i)=>`<div><b>${gChip(g)}</b><i style="width:${Math.max(6,cnt[g]/mx*100)}%;animation-delay:${i*30}ms;background:${gC(g).c}"></i><span>${cnt[g]}</span></div>`).join(""):`<div class="empty">Notez vos blocs dans le carnet pour voir votre pyramide.</div>`}
   {const o=styleStats(),ks=Object.keys(STY).filter(k=>o[k]);const wk=weakStyle();
    $("#sty").innerHTML=ks.length?ks.map(k=>{const r=o[k].ok/o[k].n;return `<div class="${wk&&wk.startsWith(STY[k])?"weak":""}"><b>${STY[k]}</b> · ${o[k].ok} réussi${o[k].ok>1?"s":""} sur ${o[k].n} essai${o[k].n>1?"s":""} · ${Math.round(r*100)} %<div class="bar"><i style="width:${r*100}%"></i></div></div>`}).join("")+(wk?`<p class="muted" style="margin:4px 0 0;font-size:14px">Style à travailler : ${esc(wk)}. Il sera proposé le vendredi.</p>`:""):`<div class="empty">Après un bloc, choisissez son style (dalle, dévers…) sous la grille du carnet.</div>`}
-  drawGal();drawDefi();
+  drawGal();
   {const ks=Object.keys(DB.hr||{}).filter(k=>(DB.hr[k].d||[]).length>=12).sort();const k=ks[ks.length-1];
    if(!k){$("#hrSub").textContent="Connectez la montre pendant une séance pour voir votre courbe ici.";chart($("#chHr"),{v:[],lab:[],c:"#e6407a",empty:"Aucune séance enregistrée avec la montre pour l'instant.",aria:"Fréquence cardiaque"});$("#hrZ").innerHTML=""}
    else{const d=DB.hr[k].d,stp=Math.max(1,Math.ceil(d.length/120)),pts=[],lab=[];for(let i=0;i<d.length;i+=stp){const w=d.slice(i,i+stp);pts.push(Math.round(w.reduce((a,b)=>a+b,0)/w.length));lab.push(Math.round(i*5/60)+"'")}
@@ -1826,7 +1856,7 @@ $("#icsGo").addEventListener("click",()=>{
 /* ---------- synchronisation (gist GitHub) ---------- */
 function newer(a,b){return(b&&(b.u||0)>((a&&a.u)||0))?b:a}
 function mm(a={},b={}){const o=Object.assign({},a);for(const k in b)o[k]=newer(o[k],b[k]);return o}
-function merge(A,B){const R=Object.assign({},A);R.profil=newer(A.profil,B.profil)||A.profil;R.log=mm(A.log,B.log);R.chk=mm(A.chk,B.chk);R.eau=mm(A.eau,B.eau);R.blocs=mm(A.blocs,B.blocs);R.tests=mm(A.tests,B.tests);R.music=newer(A.music,B.music)||A.music;R.prefs=newer(A.prefs,B.prefs)||A.prefs;R.series=mm(A.series,B.series);R.proj=mm(A.proj,B.proj);R.extra=mm(A.extra,B.extra);R.vp=newer(A.vp,B.vp)||A.vp;R.forme=mm(A.forme,B.forme);R.carnet=mm(A.carnet,B.carnet);R.bdgD=Object.assign({},B.bdgD||{},A.bdgD||{});R.moves=mm(A.moves,B.moves);R.hr=mm(A.hr,B.hr);R.busy=mm(A.busy,B.busy);R.defis=mm(A.defis,B.defis);R.sac=mm(A.sac,B.sac);
+function merge(A,B){const R=Object.assign({},A);R.profil=newer(A.profil,B.profil)||A.profil;R.log=mm(A.log,B.log);R.chk=mm(A.chk,B.chk);R.eau=mm(A.eau,B.eau);R.blocs=mm(A.blocs,B.blocs);R.tests=mm(A.tests,B.tests);R.music=newer(A.music,B.music)||A.music;R.prefs=newer(A.prefs,B.prefs)||A.prefs;R.series=mm(A.series,B.series);R.proj=mm(A.proj,B.proj);R.extra=mm(A.extra,B.extra);R.vp=newer(A.vp,B.vp)||A.vp;R.forme=mm(A.forme,B.forme);R.carnet=mm(A.carnet,B.carnet);R.wdef=mm(A.wdef,B.wdef);R.bdgD=Object.assign({},B.bdgD||{},A.bdgD||{});R.moves=mm(A.moves,B.moves);R.hr=mm(A.hr,B.hr);R.busy=mm(A.busy,B.busy);R.defis=mm(A.defis,B.defis);R.sac=mm(A.sac,B.sac);
   R.ch={};for(const k of new Set([...Object.keys(A.ch||{}),...Object.keys(B.ch||{})]))R.ch[k]=mm((A.ch||{})[k],(B.ch||{})[k]);
   R.badges=[...new Set([...(A.badges||[]),...(B.badges||[])])];R.v=1;R.mode=A.mode;return R}
 let TOK=store.get("sport-token","");$("#tok").value=TOK;
@@ -1849,6 +1879,54 @@ async function sync(quiet){
 $("#syncGo").addEventListener("click",()=>{TOK=$("#tok").value.trim();store.set("sport-token",TOK);if(!TOK){toast("Collez d'abord le jeton");return}sync(false)});
 $("#tokDel").addEventListener("click",()=>{TOK="";store.set("sport-token","");store.set("sport-gist",null);$("#tok").value="";sst("Jeton oublié sur cet appareil")});
 window.addEventListener("online",()=>sync(true));
+
+/* ---------- défis de la semaine ---------- */
+const hsh=s=>{let x=2166136261;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)}return x>>>0};
+const pick=(a,k)=>a[hsh(k)%a.length];
+const inWk=(s,m0)=>s>=ymd(m0)&&s<=ymd(add(m0,6));
+const wkBlocs=m0=>{const L=[];for(let i=0;i<7;i++){const s=ymd(add(m0,i));for(const e of ((DB.blocs[s]||{}).l||[]))L.push(Object.assign({s},e))}return L};
+const REPM={sq:7,rdl:8,bul:20,mil:9,dc:11};
+function tonnage(m0){let t=0;for(const k in DB.ch)for(const d in DB.ch[k])if(inWk(d,m0)&&DB.ch[k][d].kg)t+=DB.ch[k][d].kg*(k=="sq"?4:3)*(REPM[k]||8)*(k=="bul"||k=="mil"?2:1);return Math.round(t)}
+const WD={
+ esc:[
+  {t:"flash",names:["Éclair","Coup de foudre","Premier essai, premier sommet","Flash Gordon"],ok:()=>1,mk:()=>({n:3}),d:o=>o.n+" blocs flashés cette semaine",p:(o,m0)=>wkBlocs(m0).filter(e=>e.fl).length},
+  {t:"vol",names:["Le Grand Marathon","Mangeur de blocs","Volume max","La Moissonneuse"],ok:()=>1,mk:m0=>{let a=[];for(let i=1;i<=4;i++){a.push(wkBlocs(add(m0,-7*i)).filter(e=>e.ok).length)}a=a.filter(Boolean);const v=a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*1.15/5)*5:40;return{n:Math.max(20,v)}},d:o=>o.n+" blocs réussis sur la semaine",p:(o,m0)=>wkBlocs(m0).filter(e=>e.ok).length},
+  {t:"lvl",names:["Plus haut, plus fort","L'Ascension","Cran au-dessus","Toit du monde"],ok:()=>{let mx=-1;for(const s in DB.blocs)mx=Math.max(mx,bl(s).max);return mx>=1},mk:()=>{let mx=-1;for(const s in DB.blocs)mx=Math.max(mx,bl(s).max);return{g:GR[Math.max(0,mx-1)],n:4}},d:o=>o.n+" blocs "+gL(o.g)+" ou plus durs",p:(o,m0)=>wkBlocs(m0).filter(e=>e.ok&&GR.indexOf(e.g)>=GR.indexOf(o.g)).length},
+  {t:"sty",names:["Opération %s","Mission %s","Le maître de la %s","Spécialiste %s"],ok:()=>!!weakStyle(),mk:()=>{const o=styleStats(),ks=Object.keys(o).filter(k=>o[k].n>=3).sort((a,b)=>o[a].ok/o[a].n-o[b].ok/o[b].n);return{st:ks[0]||"dalle",n:5}},d:o=>o.n+" blocs réussis en "+STY[o.st].toLowerCase(),p:(o,m0)=>wkBlocs(m0).filter(e=>e.ok&&e.s==o.st).length,nm:o=>STY[o.st]},
+  {t:"col",names:["Arc-en-ciel","Palette complète","Le Caméléon","Tour des couleurs"],ok:()=>1,mk:()=>({n:5}),d:o=>o.n+" couleurs différentes dans une même séance",p:(o,m0)=>{let b=0;for(let i=0;i<7;i++){const s=ymd(add(m0,i)),c=new Set(((DB.blocs[s]||{}).l||[]).filter(e=>e.ok).map(e=>(gC(e.g)||{}).k));c.delete(undefined);b=Math.max(b,c.size)}return b}},
+  {t:"pj",names:["Chasseur de projets","Projet bouclé","Le Persévérant","Enfin !"],ok:()=>Object.values(DB.proj).some(p=>!p.del&&!p.done),mk:()=>({n:1}),d:()=>"Réussir un de vos projets en cours",p:(o,m0)=>Object.values(DB.proj).filter(p=>!p.del&&p.done&&inWk(p.done,m0)).length}],
+ gym:[
+  {t:"pr",names:["Chasseur de record","Nouveau sommet","Plus lourd que jamais","Le Briseur de plafond"],ok:()=>Object.keys(DB.ch).some(k=>Object.keys(DB.ch[k]).length),mk:()=>({n:1}),d:()=>"Battre un record sur un exercice",p:(o,m0)=>{let n=0;for(const k in DB.ch){const ds=Object.keys(DB.ch[k]).filter(d=>DB.ch[k][d].kg>0).sort();const bef=ds.filter(d=>d<ymd(m0)).map(d=>DB.ch[k][d].kg),wk=ds.filter(d=>inWk(d,m0)).map(d=>DB.ch[k][d].kg);if(bef.length&&wk.length&&Math.max(...wk)>Math.max(...bef))n++}return n}},
+  {t:"sq",names:["Le Mur des %s","Objectif %s","Squat royal","Jambes d'acier"],ok:()=>1,mk:()=>{const h=DB.ch.sq||{},ks=Object.keys(h).filter(d=>h[d].kg>0).sort();const last=ks.length?h[ks[ks.length-1]].kg:Math.round(P.sq*.75/2.5)*2.5;return{kg:last+2.5,n:1}},d:o=>"Squat à "+fr(o.kg)+" kg sur toutes les séries",p:(o,m0)=>{const h=DB.ch.sq||{};return Object.keys(h).some(d=>inWk(d,m0)&&h[d].kg>=o.kg&&h[d].ok)?1:0},nm:o=>fr(o.kg)+" kg"},
+  {t:"ton",names:["Tonnage XXL","La Grue","Déménageur","Poids lourd"],ok:()=>1,mk:m0=>{const a=[1,2,3,4].map(i=>tonnage(add(m0,-7*i))).filter(Boolean);return{n:a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*1.05/100)*100:3000}},d:o=>"Soulever "+fr(o.n,0)+" kg au total (charges × séries × reps)",p:(o,m0)=>tonnage(m0)},
+  {t:"ser",names:["Zéro série oubliée","Le Métronome","Série parfaite","Sans pause"],ok:()=>1,mk:()=>({n:5}),d:()=>"Valider toutes les séries des 5 exercices chargés",p:(o,m0)=>{let b=0;for(let i=0;i<7;i++){const s=ymd(add(m0,i)),x=plan(s);if(x.k!="gym")continue;const sr=DB.series[s]||{};let k=0;x.blocks.forEach(bk=>bk.x.forEach(e=>{if(e[3]&&(sr[e[3]]||0)>=nSer(e))k++}));b=Math.max(b,k)}return b}},
+  {t:"ok",names:["Sans faute","Mains de fer","100 % réussi","Le Perfectionniste"],ok:()=>1,mk:()=>({n:5}),d:()=>"5 exercices notés « Réussi ✓ » dans la semaine",p:(o,m0)=>{let n=0;for(const k in DB.ch)for(const d in DB.ch[k])if(inWk(d,m0)&&DB.ch[k][d].ok)n++;return n}},
+  {t:"anta",names:["Épaules blindées","Antagoniste en chef","Équilibre parfait","Le Gardien"],ok:()=>1,mk:()=>({n:2}),d:()=>"Cocher tous les antagonistes et les rotations externes 2 fois",p:(o,m0)=>{let n=0;for(let i=0;i<7;i++){const s=ymd(add(m0,i)),x=plan(s),c=DB.chk[s]||{};let id=0,ok=false,any=false;x.blocks.forEach(bk=>bk.x.forEach(e=>{if(/rotations externes|antagoniste|pompes|dips/i.test(e[0]+bk.h)){any=true;ok=(c["e"+id]||false)&&(ok||!any||true)}id++}));
+     let all=true,cnt=0;id=0;x.blocks.forEach(bk=>bk.x.forEach(e=>{if(/rotations externes|pompes|dips|extensions doigts/i.test(e[0])){cnt++;if(!c["e"+id])all=false}id++}));if(cnt&&all)n++}return n}}]};
+function wdGet(m0,kind,save1){const k=ymd(m0),o=DB.wdef[k]||{};if(o[kind]&&o[kind].t)return o[kind];
+  const L=WD[kind].filter(t=>t.ok());const T=pick(L,k+kind+(o.roll&&o.roll[kind]||0));const d=Object.assign({t:T.t},T.mk(m0));const nm=pick(T.names,k+kind+"n"+(o.roll&&o.roll[kind]||0));d.name=T.nm?nm.replace("%s",T.nm(d)):nm;
+  if(save1){o[kind]=d;o.u=now();DB.wdef[k]=o;save()}return d}
+const wdT=(kind,t)=>WD[kind].find(x=>x.t==t);
+function wdProg(m0,kind){const d=wdGet(m0,kind,false),T=wdT(kind,d.t);const goal=d.t=="sq"?1:(d.n||1);const cur=T?T.p(d,m0):0;return{d,cur:Math.min(cur,goal),goal,done:cur>=goal}}
+let wdEdit=null;
+function drawWD(){const m0=mon(parse(TODAY)),e=add(m0,6),left=Math.round((add(e,1)-new Date())/864e5);
+  ["esc","gym"].forEach(k=>wdGet(m0,k,true));
+  $("#wkH").innerHTML=`<div class="wkhc"><span>Semaine du ${esc(shortDate(ymd(m0)))} au ${esc(shortDate(ymd(e)))}</span><b>${left<=1?"Dernier jour !":left+" jours restants"}</b></div>`;
+  $("#wdC").innerHTML=["esc","gym"].map(k=>{const pr=wdProg(m0,k),d=pr.d,T=wdT(k,d.t);const col=k=="esc"?"#e8561b":"#1f86c4";
+    return `<div class="card wd${pr.done?" won":""}" style="--wc:${col}"><div class="wdk">${k=="esc"?"Défi escalade":"Défi musculation"}</div>
+     ${wdEdit==k?`<div class="wdren"><input type="text" id="wdName" maxlength="40" value="${esc(d.name)}"><button class="btn" data-wdsave="${k}">OK</button></div>`:`<h2>${esc(d.name)}</h2>`}
+     <p>${esc(T?T.d(d):"")}</p><div class="bar"><i style="width:${pr.cur/pr.goal*100}%"></i></div>
+     <div class="wdf"><b>${pr.done?"Réussi ✓":fr(pr.cur,0)+" / "+fr(pr.goal,0)}</b><span><button class="lnk" data-wdren="${k}">✎ Renommer</button>${!pr.done&&pr.cur==0?`<button class="lnk" data-wdroll="${k}">↻ Autre défi</button>`:""}</span></div>${pr.done?`<div class="conf">${Array.from({length:14},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i%5)*.12}s;--c:${["#ffc928","#ff6b2c","#1fae6b","#4fb8f0","#e6407a"][i%5]}"></i>`).join("")}</div>`:""}</div>`}).join("");
+  const ks=Object.keys(DB.wdef).filter(k=>k<ymd(m0)).sort().reverse();let won=0,tot=0;
+  $("#wdHist").innerHTML=ks.length?`<table class="btab wdh"><tbody>${ks.slice(0,12).map(k=>{const mm=parse(k);return `<tr><td class="num" style="color:var(--soft)">${esc(shortDate(k))}</td>${["esc","gym"].map(t=>{const o=DB.wdef[k][t];if(!o)return "<td>—</td>";const pr=wdProg(mm,t);tot++;if(pr.done)won++;return `<td><b>${pr.done?"✓":"✗"} ${esc(o.name)}</b><small>${fr(pr.cur,0)} / ${fr(pr.goal,0)}</small></td>`}).join("")}</tr>`}).join("")}</tbody></table>`:`<p class="muted" style="font-size:14px">Vos défis passés apparaîtront ici chaque lundi.</p>`;
+  for(const k of ks)["esc","gym"].forEach(t=>{});
+  $("#wdS").textContent=ks.length?wdWon()+" réussis au total":"";
+  const nb=checkBadges();if(nb.length)toast("Nouveau badge : "+nb[0].n)}
+function wdWon(){let n=0;for(const k in DB.wdef){const mm=parse(k);["esc","gym"].forEach(t=>{if(DB.wdef[k][t]&&wdProg(mm,t).done)n++})}return n}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-wdren],[data-wdroll],[data-wdsave]");if(!b)return;const m0=mon(parse(TODAY)),k=ymd(m0),o=DB.wdef[k]||{};
+  if(b.dataset.wdren){wdEdit=b.dataset.wdren;drawWD();const i=$("#wdName");if(i){i.focus();i.select()}return}
+  if(b.dataset.wdsave){const v=$("#wdName").value.trim();if(v&&o[b.dataset.wdsave]){o[b.dataset.wdsave].name=v;o.u=now();save()}wdEdit=null;drawWD();return}
+  if(b.dataset.wdroll){const t=b.dataset.wdroll;o.roll=Object.assign({},o.roll);o.roll[t]=(o.roll[t]||0)+1;delete o[t];o.u=now();DB.wdef[k]=o;save();wdGet(m0,t,true);drawWD();toast("Nouveau défi : "+DB.wdef[k][t].name)}});
 
 /* ---------- défi du mois (affichage) ---------- */
 let defiEdit=false;
@@ -1966,6 +2044,7 @@ function wrCards(m0){const o=wkData(m0),e=add(m0,6),cards=[],bg=(a,b)=>`linear-g
     if(o.photos.length)cards.push({bg:bg("#2a1a3a","#e8561b"),ph:o.photos[o.photos.length-1],h:`<div class="k">Le bloc de la semaine</div><h2>${o.photos.length} photo${o.photos.length>1?"s":""} de blocs</h2><img class="ph" id="wrPh" alt="">`})}
   if(o.rec.length){const pr=o.rec.filter(r=>r.pr);cards.push({bg:bg("#1f86c4","#0b1f4b"),h:`${blobs("#4fb8f0","#ffc928")}<div class="k">Musculation</div><h2>${pr.length?pr.length+" record"+(pr.length>1?"s":"")+" battu"+(pr.length>1?"s":"")+" !":"Charges tenues"}</h2><div class="row">${o.rec.slice(0,4).map((r,i)=>`<div style="animation-delay:${.3+i*.1}s"><b>${fr(r.kg)} kg${r.pr?" ★":""}</b>${esc(r.n)}</div>`).join("")}</div>`})}
   if(o.tap||o.vp){cards.push({bg:bg("#c99a00","#7a5c00"),h:`${blobs("#ffc928","#ff6b2c")}<div class="k">Cardio</div><div class="num" data-cnt="${o.tap}">0<small> séance${o.tap>1?"s":""}</small></div><p>${o.vp?"Programme VMA : "+Object.keys((DB.vp||{}).done||{}).length+"/8 séances faites.":"VMA actuelle : "+fr(P.vma)+" km/h."}</p>`})}
+  {const W=["esc","gym"].map(k=>DB.wdef[ymd(m0)]&&DB.wdef[ymd(m0)][k]?wdProg(m0,k):null).filter(Boolean);if(W.length)cards.push({bg:bg("#e6407a","#5a1fa0"),h:`${blobs("#ffc928","#ff6b2c")}<div class="k">Défis de la semaine</div><h2>${W.filter(w=>w.done).length}/${W.length} réussi${W.filter(w=>w.done).length>1?"s":""}</h2><div class="row">${W.map((w,i)=>`<div style="animation-delay:${.3+i*.15}s"><b>${w.done?"✓":"✗"}</b>${esc(w.d.name)}</div>`).join("")}</div>`})}
   const fa=avg(o.forme),ea=avg(o.eau),ra=avg(o.rpe),sa=avg(o.ss),sha=avg(o.sh);
   if(fa!=null||ea!=null||ra!=null||sa!=null||sha!=null){const d=o.prevLoad?Math.round((o.load/o.prevLoad-1)*100):null;
     cards.push({bg:bg("#14804e","#0b3a28"),h:`${blobs("#1fae6b","#4fb8f0")}<div class="k">Récupération</div><h2>${fa!=null&&fa>=4?"Bien récupéré":"Écoute ton corps"}</h2><div class="row"><div><b>${fa!=null?fr(fa,1)+"/6":"—"}</b>forme moyenne</div>${sa!=null||sha!=null?`<div><b>${sa!=null?Math.round(sa)+"/100":fmtH(sha)}</b>${sa!=null?"score de sommeil":"de sommeil par nuit"}</div>`:""}<div><b>${ea!=null?Math.round(ea*100)+" %":"—"}</b>objectif d'eau</div><div><b>${ra!=null?fr(ra,1)+"/10":"—"}</b>ressenti moyen</div><div><b>${d==null?"—":(d>0?"+":"")+d+" %"}</b>charge vs semaine d'avant</div></div>`})}
