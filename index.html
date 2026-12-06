@@ -446,6 +446,7 @@ th{font-size:12px;color:var(--soft)}
 
 <style>
 /* ---- interface mobile épurée ---- */
+[hidden]{display:none!important}
 .grades{display:grid!important;grid-template-columns:1fr!important;gap:6px!important}
 .gcrow{display:grid;grid-template-columns:5.4em repeat(3,minmax(0,1fr));gap:6px;align-items:center}
 .gcn{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
@@ -713,6 +714,8 @@ main{padding-top:14px}
     </div>
     <label>Poids de corps ce jour (kg, facultatif)<input type="number" id="fPdc" inputmode="decimal" step="0.1"></label>
     <label id="lBl">Blocs / voies réussis<input type="number" id="fBl" inputmode="numeric" min="0"></label>
+    <div id="lTap" class="form" style="margin-top:0"><label>Distance (km, facultatif)<input type="number" id="fKm" inputmode="decimal" step="0.1" min="0"></label><label>FC moyenne (bpm, facultatif)<input type="number" id="fFc" inputmode="numeric" min="0"></label></div>
+    <p class="muted" id="lGym" style="margin:0;font-size:14px"></p>
     <label>Note (facultatif)<textarea id="fNote" rows="2"></textarea></label>
     <div class="actions"><button class="btn ghost" type="button" id="shC">Annuler</button><button class="btn" type="button" id="shOk">Enregistrer</button></div>
   </form>
@@ -1343,8 +1346,9 @@ function openSheet(s){
   shDate=s;const x=plan(s),l=lg(s)||{},rest=x.k=="rest";
   $("#shT").textContent=rest?"Noter mon poids":(lg(s)?"Modifier la séance":"Valider la séance");
   $("#shD").textContent=longDate(s)+(rest?"":" · "+x.t);
-  $("#lDur").hidden=rest;$("#lRpe").hidden=rest;$("#lBl").hidden=x.k!="esc";$("#lPain").hidden=x.k!="esc";
-  $("#fDur").value=l.dur??x.min;$("#fPdc").value=l.pdc??"";$("#fBl").value=l.bl??(bl(s).tot||"");$("#fNote").value=l.note??"";
+  $("#lDur").hidden=rest;$("#lRpe").hidden=rest;$("#lBl").hidden=x.k!="esc";$("#lPain").hidden=x.k!="esc";$("#lTap").hidden=x.k!="tap";$("#lGym").hidden=x.k!="gym";
+  if(x.k=="gym"){const ch=Object.keys(EXO).map(k=>{const v=(DB.ch[k]||{})[s];return v&&v.kg?EXO[k]+" "+fr(v.kg)+" kg"+(v.ok?" ✓":""):null}).filter(Boolean);$("#lGym").textContent=ch.length?"Charges notées : "+ch.join(" · "):"Astuce : notez vos charges sous chaque exercice pour suivre vos records."}
+  $("#fDur").value=l.dur??x.min;$("#fPdc").value=l.pdc??"";$("#fBl").value=l.bl??(bl(s).tot||"");$("#fKm").value=l.km??"";$("#fFc").value=l.fc??"";$("#fNote").value=l.note??"";
   rpe=l.rpe??(x.int.startsWith("Haute")?8:x.int=="Basse"?4:6);pDo=l.do??0;pCo=l.co??0;
   press($("#fRpe"),"r",rpe);press($("#fDo"),"p",pDo);press($("#fCo"),"p",pCo);
   $("#sheet").classList.add("on");$("#sbg").classList.add("on");
@@ -1354,7 +1358,7 @@ $("#shC").addEventListener("click",closeSheet);$("#sbg").addEventListener("click
 $("#shOk").addEventListener("click",()=>{
   const x=plan(shDate),rest=x.k=="rest",pdc=parseFloat($("#fPdc").value);
   const e={t:x.k,u:now()};
-  if(!rest){e.dur=Math.max(0,parseInt($("#fDur").value)||0);e.rpe=rpe;const b=parseInt($("#fBl").value);if(b>=0)e.bl=b}
+  if(!rest){e.dur=Math.max(0,parseInt($("#fDur").value)||0);e.rpe=rpe;if(x.k=="esc"){const b=parseInt($("#fBl").value);if(b>=0)e.bl=b}if(x.k=="tap"){const km=parseFloat($("#fKm").value),fc=parseInt($("#fFc").value);if(km>0)e.km=km;if(fc>0)e.fc=fc}}
   if(x.k=="esc"){e.do=pDo;e.co=pCo}
   if(pdc>0){e.pdc=pdc;P.pdc=pdc;P.u=now()}
   const note=$("#fNote").value.trim();if(note)e.note=note;
@@ -1491,7 +1495,7 @@ function renderSuivi(){
   const xHtml=xkeys.map(id=>{const x=DB.extra[id];return{d:x.d,h:`<li><i style="--c:#7a5cd6"></i><div><b>${esc(XK[x.k]||"Autre")} (hors planning)</b><small>${esc(longDate(x.d))} · ${x.dur} min · ressenti ${x.rpe}/10${x.note?" · "+esc(x.note):""}</small></div><button data-x="${id}" aria-label="Modifier">✎</button></li>`}});
   const keys=Object.keys(DB.log).filter(lg).sort().reverse().slice(0,30);
   const items=keys.map(s=>({d:s,f:1})).concat(xHtml).sort((a,b)=>a.d<b.d?1:-1).slice(0,40);
-  $("#log").innerHTML=items.length?items.map((it,i)=>{if(!it.f)return it.h;const s=it.d;const l=lg(s),p=plan(s),q=bl(s);return `<li style="animation-delay:${i*25}ms"><i style="--c:${C[l.t]}"></i><div><b>${esc(p.t)}</b><small>${esc(longDate(s))}${l.dur?" · "+l.dur+" min":""}${l.rpe?" · ressenti "+l.rpe+"/10":""}${q.tot?" · "+q.tot+" blocs, max "+gL(GR[q.max]):l.bl!=null?" · "+l.bl+" blocs":""}${l.do||l.co?" · douleur "+PAIN[Math.max(l.do||0,l.co||0)].toLowerCase():""}${l.pdc?" · "+fr(l.pdc)+" kg":""}${l.note?" · "+esc(l.note):""}</small></div><button data-s="${s}" aria-label="Modifier">✎</button></li>`}).join(""):`<li class="muted">Aucune séance validée pour l'instant.</li>`;
+  $("#log").innerHTML=items.length?items.map((it,i)=>{if(!it.f)return it.h;const s=it.d;const l=lg(s),p=plan(s),q=bl(s);return `<li style="animation-delay:${i*25}ms"><i style="--c:${C[l.t]}"></i><div><b>${esc(p.t)}</b><small>${esc(longDate(s))}${l.dur?" · "+l.dur+" min":""}${l.rpe?" · ressenti "+l.rpe+"/10":""}${q.tot?" · "+q.tot+" blocs, max "+gL(GR[q.max]):l.bl!=null?" · "+l.bl+" blocs":""}${l.do||l.co?" · douleur "+PAIN[Math.max(l.do||0,l.co||0)].toLowerCase():""}${l.km?" · "+fr(l.km)+" km":""}${l.fc?" · FC "+l.fc:""}${l.pdc?" · "+fr(l.pdc)+" kg":""}${l.note?" · "+esc(l.note):""}</small></div><button data-s="${s}" aria-label="Modifier">✎</button></li>`}).join(""):`<li class="muted">Aucune séance validée pour l'instant.</li>`;
 }
 async function drawGal(){const el=$("#gal");const all=[];for(const s in DB.blocs)for(const e of (DB.blocs[s].l||[]))if(e.ph)all.push({s,e});all.sort((a,b)=>a.s<b.s?1:-1);
   if(!all.length){el.innerHTML=`<div class="empty">Prenez une photo d'un bloc avec le bouton 📷 sous la grille du carnet.</div>`;return}el.innerHTML="";
