@@ -255,6 +255,7 @@ input[type=url]{font-size:16px;padding:11px 12px;border-radius:12px;border:1px s
 <section class="view" id="v-defis"><div class="wrap">
   <div class="wkh" id="wkH"></div>
   <div id="wdC"></div>
+  <div class="card elite" id="eliteC"></div>
   <div class="card" id="defiC"></div>
   <div class="card"><div class="lbl">Semaines précédentes <span id="wdS"></span></div><div id="wdHist"></div></div>
 </div></section>
@@ -1179,16 +1180,27 @@ input:focus,textarea:focus,select:focus{border-color:var(--org);outline:none}
 .bk button{border:0;border-radius:10px;min-height:38px;padding:0 12px;background:var(--panel2);font-weight:600}
 #wrC .num small{display:block;font-size:.26em;margin-top:4px}
 #v-plus details.card summary h2{font-size:18px;font-weight:700;letter-spacing:-.015em}#v-plus details.card{padding:16px 18px}
-.flc{display:flex;gap:16px;align-items:center;position:relative;overflow:hidden}
-.flc>*{position:relative;z-index:1}.flc::before{content:"";position:absolute;z-index:0;left:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:var(--f1);opacity:.12;filter:blur(20px)}
-.flame{flex:none;overflow:visible;filter:drop-shadow(0 6px 14px color-mix(in srgb,var(--f1) 55%,transparent))}
-.flame .flo{transform-origin:50% 95%;animation:flk 1.6s ease-in-out infinite}
-.flame .fli{transform-origin:50% 95%;animation:flk2 1.1s ease-in-out infinite}
-.flame.off{filter:grayscale(1);opacity:.35}.flame.off .flo,.flame.off .fli{animation:none}
-@keyframes flk{0%,100%{transform:scale(1,1) skewX(0)}25%{transform:scale(.97,1.04) skewX(-2deg)}50%{transform:scale(1.02,.97) skewX(1.5deg)}75%{transform:scale(.98,1.03) skewX(-1deg)}}
-@keyframes flk2{0%,100%{transform:scale(1,1)}50%{transform:scale(.9,1.08) translateY(-1px)}}
-.fn{font:800 30px/1 var(--fh);letter-spacing:-.03em}.fn small{font:600 15px Inter;color:var(--soft);letter-spacing:0}
-.fs{font-size:13px;color:var(--soft);margin-top:4px}
+.flc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;position:relative;overflow:hidden}
+.flc>*{position:relative;z-index:1}
+.flc::before{content:"";position:absolute;z-index:0;left:-50px;top:-50px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,var(--f1),transparent 70%);opacity:.22;animation:flglow 3s ease-in-out infinite}
+@keyframes flglow{50%{opacity:.34;transform:scale(1.08)}}
+.flc.up{animation:flup 1.2s cubic-bezier(.2,.8,.2,1)}
+@keyframes flup{0%{transform:scale(.94);box-shadow:0 0 0 0 var(--f1)}40%{transform:scale(1.03);box-shadow:0 0 0 14px color-mix(in srgb,var(--f1) 30%,transparent)}100%{transform:none;box-shadow:var(--sh)}}
+.flm{flex:none;width:78px;display:grid;place-items:center}
+.flame{overflow:visible;display:block}
+.flame .flb{transform-origin:50% 92%;animation:flsway 3.2s ease-in-out infinite}
+.flame.off{filter:grayscale(1);opacity:.32}.flame.off .flb{animation:none}
+.flame.rb .flb{animation:flsway 3.2s ease-in-out infinite,flhue 6s linear infinite}
+@keyframes flsway{0%,100%{transform:rotate(0) scaleY(1)}30%{transform:rotate(-1.6deg) scaleY(1.03)}65%{transform:rotate(1.4deg) scaleY(.98)}}
+@keyframes flhue{to{filter:hue-rotate(360deg)}}
+.fn{display:flex;align-items:baseline;gap:4px}.fn span{font:800 40px/1 var(--fh);letter-spacing:-.04em;background:linear-gradient(180deg,var(--f2),var(--f1));-webkit-background-clip:text;background-clip:text;color:transparent}
+.fn small{font:600 15px Inter;color:var(--soft);letter-spacing:0}
+.fs{font-size:13px;color:var(--soft);margin-top:4px}.fs b{color:var(--ink)}
+.fbar{height:6px;border-radius:3px;background:var(--panel2);margin-top:8px;overflow:hidden}.fbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--f1),var(--f2));transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.ftiers{flex-basis:100%;display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+.ftiers div{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;color:var(--soft);font-weight:600;border-radius:10px;padding:3px 0}
+.ftiers div.cur{background:var(--panel2);color:var(--ink)}
+.ftiers div:not(.on) span{opacity:.5}
 .dly{background:linear-gradient(135deg,light-dark(#fff4ec,#26170e),light-dark(#f3edff,#1b1530));border-color:light-dark(#ffe1cc,#3a2a1c)}
 .dly.ok{background:light-dark(#eaf8f0,#10281c);border-color:light-dark(#b9e8cc,#1e5a3a)}
 .dk{font-size:13px;font-weight:700;color:var(--org)}.dly.ok .dk{color:#17a364}
@@ -1206,6 +1218,23 @@ input:focus,textarea:focus,select:focus{border-color:var(--org);outline:none}
 .painq .q button[aria-pressed=true]{background:var(--pc);color:#fff}
 .pgrid{display:grid;grid-template-columns:64px repeat(14,minmax(0,1fr));gap:3px;margin-top:12px;align-items:center}
 .pgrid i{aspect-ratio:1;border-radius:4px}.pgrid .pd{font-size:10px;color:var(--soft);text-align:center}.pgrid .pn{font-size:12px;font-weight:600}
+.elite{background:linear-gradient(160deg,#141833,#2a1650 60%,#4a1a3a);color:#fff;border:0;position:relative;overflow:hidden}
+.elite::before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:#ffbf1f;opacity:.14;filter:blur(10px)}
+.elh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative}
+.elk{font:800 12px Inter;letter-spacing:.12em;text-transform:uppercase;color:#ffbf1f}
+.elite h3{font-size:24px;color:#fff;margin-top:2px}
+.elt{text-align:center;font-size:11px;line-height:1.15;color:#c9c3e6;background:#ffffff14;border-radius:14px;padding:8px 10px}.elt b{display:block;font:800 22px/1 var(--fh);color:#fff}
+.elp{font-size:14px;color:#c9c3e6;margin:8px 0 4px;position:relative}.elp b{color:#ffbf1f}
+.eli{display:flex;gap:12px;align-items:flex-start;background:#ffffff10;border:1px solid #ffffff1a;border-radius:18px;padding:12px;margin-top:10px;position:relative;animation:up .4s both}
+.eli.ok{background:#1fae6b26;border-color:#1fae6b66}
+.eic{font-size:26px;line-height:1;flex:none;width:40px;height:40px;display:grid;place-items:center;background:#ffffff14;border-radius:12px}
+.ehd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.ehd b{font:800 16px var(--fh)}.ehd span{font:700 13px Inter;color:#ffbf1f;white-space:nowrap}.eli.ok .ehd span{color:#5be39a}
+.ed{font-size:13px;color:#c9c3e6;margin-top:2px}
+.epb{position:relative;height:8px;border-radius:4px;background:#ffffff1f;margin-top:8px}.epb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ffbf1f,#ff5d1f);transition:width .8s}.eli.ok .epb i{background:#2fd46e}
+.epb u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;opacity:.6;border-radius:1px}
+.ew{font-size:12px;color:#ffcf7a;margin-top:6px}
+.eperf{margin-top:12px;text-align:center;font-weight:700;font-size:14px;padding:10px;border-radius:14px;background:#ffffff10;border:1px dashed #ffbf1f88;color:#ffdf8a;position:relative}.eperf.ok{background:#ffbf1f;color:#2a1600;border-style:solid}
+.eprev{margin-top:10px;font-size:13px;color:#c9c3e6;position:relative}.eprev summary{cursor:pointer;font-weight:600}.eprev p{margin:6px 0 0}
 .ybtn{width:100%;border:0;border-radius:24px;min-height:104px;color:#fff;text-align:left;padding:18px 20px;background:linear-gradient(120deg,#0f1322,#27338a 45%,#ff5d1f);position:relative;overflow:hidden}
 .ybtn span{display:block;font:800 26px/1.05 var(--fh);letter-spacing:-.03em}.ybtn small{font-size:14px;opacity:.85}
 .ybtn::after{content:"2026";position:absolute;right:14px;bottom:-14px;font:800 76px/1 var(--fh);opacity:.14;letter-spacing:-.05em}
@@ -1237,11 +1266,11 @@ if(!DB){DB={v:1,profil:Object.assign({},DEF,store.get("sport-profil",{}),{u:0}),
   const L=store.get("sport-log",{});for(const k in L)DB.log[k]=Object.assign({u:1},L[k]);
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("sport-chk-"))DB.chk[k.slice(10)]=Object.assign({u:1},store.get(k,{}))}}catch(e){}
   store.set("sport-db",DB)}
-for(const k of ["log","chk","eau","blocs","ch","tests","series","proj","extra"])DB[k]=DB[k]||{};DB.vp=DB.vp||{done:{},u:0};for(const k of ["forme","sac","moves","busy","defis","pesee","hr","carnet","bdgD","wdef","taille","mens","daily","goals","fing","pain"])DB[k]=DB[k]||{};{const d=new Date(Date.now()-60*864e5),lim=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");for(const k in DB.hr)if(k<lim)delete DB.hr[k]}DB.prefs=Object.assign({u:0,theme:"auto",oled:false,autoRest:false,restLast:{}},DB.prefs||{});DB.badges=DB.badges||[];DB.music=DB.music||{u:0};
+for(const k of ["log","chk","eau","blocs","ch","tests","series","proj","extra"])DB[k]=DB[k]||{};DB.vp=DB.vp||{done:{},u:0};for(const k of ["forme","sac","moves","busy","defis","pesee","hr","carnet","bdgD","wdef","taille","mens","daily","goals","fing","pain","elite"])DB[k]=DB[k]||{};{const d=new Date(Date.now()-60*864e5),lim=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");for(const k in DB.hr)if(k<lim)delete DB.hr[k]}DB.prefs=Object.assign({u:0,theme:"auto",oled:false,autoRest:false,restLast:{}},DB.prefs||{});DB.badges=DB.badges||[];DB.music=DB.music||{u:0};
 let P=DB.profil=Object.assign({},DEF,DB.profil);
 let mode=DB.mode||"soir";
 const localSave=()=>store.set("sport-db",DB);
-let syT,bcT;const save=()=>{localSave();clearTimeout(syT);syT=setTimeout(()=>sync(true),4000);clearTimeout(bcT);bcT=setTimeout(()=>{try{dailyChk()}catch(e){}try{checkBadges()}catch(e){}},700)};
+let syT,bcT;const save=()=>{localSave();clearTimeout(syT);syT=setTimeout(()=>sync(true),4000);clearTimeout(bcT);bcT=setTimeout(()=>{try{dailyChk()}catch(e){}try{eliteChk()}catch(e){}try{checkBadges()}catch(e){}},700)};
 const pad=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parse=s=>{const a=s.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])};
@@ -1949,7 +1978,7 @@ function stats(){
     runs:DB.runs||{},tonMax:Math.max(0,...[...new Set(Object.values(DB.ch).flatMap(o=>Object.keys(o)).map(d=>wkKey(d)))].map(k=>tonnage(parse(k)))),
     varAll:["sq","sq_1","sq_2"].every(k=>Object.keys(DB.ch[k]||{}).length),wdBoth:Object.keys(DB.wdef).filter(k=>["esc","gym"].every(t=>DB.wdef[k][t]&&wdProg(parse(k),t).done)).length,
     lvl:lvlOf(xpCalc().t),valentin:done.some(s=>s.endsWith("-02-14")),fri13:done.some(s=>s.endsWith("-13")&&parse(s).getDay()==5),dbl:logs.some(s=>xOn(s).length>0),
-    ...funStats(done),
+    ...funStats(done),eliteN:eliteDone(),eliteP:elitePerfect(),
     hrN:Object.keys(DB.hr||{}).filter(k=>(DB.hr[k].d||[]).length>=60).length};
 }
 function funStats(done){
@@ -2054,6 +2083,9 @@ const BADGES=[
  B("mob10","Récupération","Souplesse","Terminer 10 mobilités guidées","Mob. 10","#14804e",s=>[s.runs.mob||0,10]),
  B("etir20","Récupération","Étirements assidus","Terminer 20 séances d'étirements","Étir. 20","#1fae6b",s=>[s.runs.etir||0,20]),
  B("wd50","Défis","50 défis de la semaine","Réussir 50 défis de la semaine","50","#5a0f2a",s=>[s.wd,50]),
+ B("el1","Défis","Élite","Réussir un premier défi élite du mois","Élite","#7a1fd0",s=>[s.eliteN,1],0,2),
+ B("elp","Défis","Mois parfait","Réussir les 3 défis élite d'un même mois","3/3","#ffbf1f",s=>[s.eliteP,1],0,3),
+ B("el10","Défis","Légende du mois","Réussir 10 défis élite","10","#3b1680",s=>[s.eliteN,10],0,3),
  B("wdb","Défis","Le Doublé","Réussir les 2 défis d'une même semaine","x2","#e6407a",s=>[s.wdBoth,1]),
  B("lv5","Niveaux","Niveau 5","Atteindre le niveau 5 (Régulier)","Niv. 5","#5a6185",s=>[s.lvl,5]),
  B("lv10","Niveaux","Niveau 10","Atteindre le niveau 10 (Athlète)","Niv. 10","#1d2a6b",s=>[s.lvl,10]),
@@ -2316,7 +2348,7 @@ $("#icsGo").addEventListener("click",()=>{
 /* ---------- synchronisation (gist GitHub) ---------- */
 function newer(a,b){return(b&&(b.u||0)>((a&&a.u)||0))?b:a}
 function mm(a={},b={}){const o=Object.assign({},a);for(const k in b)o[k]=newer(o[k],b[k]);return o}
-function merge(A,B){const R=Object.assign({},A);R.profil=newer(A.profil,B.profil)||A.profil;R.log=mm(A.log,B.log);R.chk=mm(A.chk,B.chk);R.eau=mm(A.eau,B.eau);R.blocs=mm(A.blocs,B.blocs);R.tests=mm(A.tests,B.tests);R.music=newer(A.music,B.music)||A.music;R.prefs=newer(A.prefs,B.prefs)||A.prefs;R.series=mm(A.series,B.series);R.proj=mm(A.proj,B.proj);R.extra=mm(A.extra,B.extra);R.vp=newer(A.vp,B.vp)||A.vp;R.forme=mm(A.forme,B.forme);R.carnet=mm(A.carnet,B.carnet);R.wdef=mm(A.wdef,B.wdef);R.taille=mm(A.taille,B.taille);R.mens=mm(A.mens,B.mens);R.daily=mm(A.daily,B.daily);R.goals=mm(A.goals,B.goals);R.fing=mm(A.fing,B.fing);R.pain=mm(A.pain,B.pain);R.runs=(A.runsU||0)>=(B.runsU||0)?A.runs:B.runs;R.runsU=Math.max(A.runsU||0,B.runsU||0);R.bdgD=Object.assign({},B.bdgD||{},A.bdgD||{});R.moves=mm(A.moves,B.moves);R.hr=mm(A.hr,B.hr);R.busy=mm(A.busy,B.busy);R.defis=mm(A.defis,B.defis);R.sac=mm(A.sac,B.sac);
+function merge(A,B){const R=Object.assign({},A);R.profil=newer(A.profil,B.profil)||A.profil;R.log=mm(A.log,B.log);R.chk=mm(A.chk,B.chk);R.eau=mm(A.eau,B.eau);R.blocs=mm(A.blocs,B.blocs);R.tests=mm(A.tests,B.tests);R.music=newer(A.music,B.music)||A.music;R.prefs=newer(A.prefs,B.prefs)||A.prefs;R.series=mm(A.series,B.series);R.proj=mm(A.proj,B.proj);R.extra=mm(A.extra,B.extra);R.vp=newer(A.vp,B.vp)||A.vp;R.forme=mm(A.forme,B.forme);R.carnet=mm(A.carnet,B.carnet);R.wdef=mm(A.wdef,B.wdef);R.taille=mm(A.taille,B.taille);R.mens=mm(A.mens,B.mens);R.daily=mm(A.daily,B.daily);R.goals=mm(A.goals,B.goals);R.fing=mm(A.fing,B.fing);R.pain=mm(A.pain,B.pain);R.elite=mm(A.elite,B.elite);R.runs=(A.runsU||0)>=(B.runsU||0)?A.runs:B.runs;R.runsU=Math.max(A.runsU||0,B.runsU||0);R.bdgD=Object.assign({},B.bdgD||{},A.bdgD||{});R.moves=mm(A.moves,B.moves);R.hr=mm(A.hr,B.hr);R.busy=mm(A.busy,B.busy);R.defis=mm(A.defis,B.defis);R.sac=mm(A.sac,B.sac);
   R.ch={};for(const k of new Set([...Object.keys(A.ch||{}),...Object.keys(B.ch||{})]))R.ch[k]=mm((A.ch||{})[k],(B.ch||{})[k]);
   R.badges=[...new Set([...(A.badges||[]),...(B.badges||[])])];R.v=1;R.mode=A.mode;return R}
 let TOK=store.get("sport-token","");$("#tok").value=TOK;
@@ -2374,7 +2406,7 @@ function xpCalc(){const r={};let t=0;const a=(k,v)=>{r[k]=(r[k]||0)+v;t+=v};
   for(const s in DB.blocs)for(const e of (DB.blocs[s].l||[])){if(e.ok)a("Blocs",2);if(e.fl)a("Blocs",3)}
   for(const s in DB.blocs)if(!(DB.blocs[s].l||[]).length){const c=DB.blocs[s].c||{};for(const g in c)a("Blocs",2*c[g])}
   Object.values(DB.proj).filter(p=>!p.del&&p.done).forEach(()=>a("Projets",50));
-  a("Défis",wdWon()*150);a("Défis surprise",Object.values(DB.daily||{}).filter(o=>o.done).length*50);a("Défis",Object.keys(DB.defis).filter(k=>DB.defis[k].g&&defiProg(k).done).length*300);
+  a("Défis",wdWon()*150);a("Défis élite",eliteDone()*400+elitePerfect()*600);a("Défis surprise",Object.values(DB.daily||{}).filter(o=>o.done).length*50);a("Défis",Object.keys(DB.defis).filter(k=>DB.defis[k].g&&defiProg(k).done).length*300);
   a("Badges",DB.badges.length*75);a("Carnets",Object.values(DB.carnet).filter(c=>c.done).length*40);
   a("Forme",Object.values(DB.forme).filter(f=>FQ.every(q=>f[q[0]]!=null)).length*5);a("Tests",Object.keys(DB.tests).length*80);
   return{t,r}}
@@ -2517,13 +2549,36 @@ function streakInfo(){const ds=Object.keys(DB.log).filter(isDone).concat(Object.
   let best=0,r=0;for(let x=parse(first);ymd(x)<=TODAY;x=add(x,1)){const k=ymd(x);if(okDay(k)){r++;best=Math.max(best,r)}else if(k<TODAY)r=0}
   return{n,best:Math.max(best,n)}}
 const FLC=[["#ffd24a","#ff7a1f","#e8400c","Orange"],["#ff9a7a","#ff3b2e","#b3120f","Rouge"],["#ffa6d8","#ff3fa0","#b0106a","Rose"],["#d9a6ff","#a24dff","#5b16c2","Violette"],["#a9c8ff","#3d7bff","#173fb8","Bleue"],["#b0f4ff","#22c7f0","#0a7fa6","Turquoise"],["#b8ffcf","#2fd46e","#0f8a40","Verte"],["#fff3a6","#ffd000","#b88a00","Dorée"],["#ffffff","#d6e2ff","#8aa0d6","Blanche"],["rainbow"]];
-function flameSVG(n,size){const t=Math.min(9,Math.floor(n/10)),c=FLC[t],u="fl"+(++mUid);
-  const g=c[0]=="rainbow"?`<linearGradient id="${u}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3b2e"/><stop offset=".2" stop-color="#ff9a1f"/><stop offset=".4" stop-color="#ffd000"/><stop offset=".6" stop-color="#2fd46e"/><stop offset=".8" stop-color="#3d7bff"/><stop offset="1" stop-color="#a24dff"/></linearGradient>`:`<linearGradient id="${u}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c[2]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[0]}"/></linearGradient>`;
-  return `<svg class="flame${n?"":" off"}" viewBox="0 0 64 80" width="${size}" height="${size*1.25}" aria-hidden="true"><defs>${g}</defs>
-   <g class="flo"><path d="M32 2C36 16 52 24 52 46c0 17-9 30-20 30S12 63 12 46c0-10 5-17 9-22 0 8 4 12 8 13C26 22 28 11 32 2z" fill="url(#${u})"/></g>
-   <g class="fli"><path d="M32 34c3 7 10 11 10 21 0 8-4.5 14-10 14s-10-6-10-14c0-5 2.5-8 4.5-10 .5 4 2 6 4 6.5C29 46 30 40 32 34z" fill="#fff" opacity=".78"/></g></svg>`}
-function flameCard(){const{n,best}=streakInfo(),t=Math.min(9,Math.floor(n/10)),nx=(Math.floor(n/10)+1)*10;
-  return `<div class="card flc" style="--f1:${FLC[t][1]||"#ff3b2e"}">${flameSVG(n,64)}<div style="flex:1"><div class="fn">${n}<small> jour${n>1?"s":""} d'affilée</small></div><div class="fs">${n?(t<9?`Flamme ${FLC[t][3].toLowerCase()} · encore ${nx-n} j pour la ${FLC[t+1][3]=="rainbow"?"flamme arc-en-ciel":"flamme "+FLC[t+1][3].toLowerCase()}`:"Flamme arc-en-ciel : légendaire !"):"Valide ta prochaine séance pour allumer la flamme"}</div><div class="fs">Record : ${best} jour${best>1?"s":""} · les jours de repos comptent</div></div></div>`}
+const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
+const FLP={o:["M50 6C58 26 80 40 80 74C80 102 66 122 50 122C34 122 20 102 20 74C20 56 30 44 36 34C36 48 42 56 48 58C44 40 44 22 50 6Z","M53 3C63 24 83 45 80 77C78 102 66 122 50 122C33 122 20 101 21 71C22 53 31 42 39 31C38 46 43 55 50 56C47 37 48 19 53 3Z","M47 8C54 29 77 37 79 71C81 101 65 122 50 122C35 122 21 103 19 77C18 59 28 47 33 37C35 51 40 59 46 61C41 43 41 25 47 8Z"],
+ m:["M50 34C56 48 70 58 70 84C70 106 61 120 50 120C39 120 30 106 30 86C30 74 35 66 40 60C41 70 45 75 49 76C46 62 46 48 50 34Z","M52 29C59 45 73 60 70 87C68 107 60 120 50 120C39 120 30 105 31 83C32 71 38 63 43 57C43 67 47 73 51 73C49 59 49 43 52 29Z","M48 37C53 51 68 55 69 81C70 105 60 120 50 120C40 120 31 107 29 89C28 77 33 69 37 63C39 73 43 78 47 79C43 65 43 51 48 37Z"],
+ c:["M50 66C54 76 62 84 62 98C62 112 57 119 50 119C43 119 38 112 38 100C38 92 42 86 45 82C46 88 48 90 50 90C49 82 48 74 50 66Z","M51 62C56 73 64 85 62 100C61 113 56 119 50 119C43 119 38 111 39 98C39 90 43 85 46 80C47 86 49 88 51 88C50 80 49 70 51 62Z","M49 68C53 77 61 82 61 97C62 111 57 119 50 119C43 119 38 113 37 102C37 94 41 88 44 84C45 90 47 92 49 92C47 84 47 76 49 68Z"]};
+function flameSVG(n,size,opt={}){const t=Math.min(9,Math.floor(n/10)),c=FLC[t],rb=c[0]=="rainbow",u="fl"+(++mUid),anim=opt.anim!==false&&n>0&&!RM();
+  const C=rb?["#fff6a8","#ff9a1f","#ff3b2e"]:[c[0],c[1],c[2]];
+  const mo=(k,dur,beg)=>anim?`<animate attributeName="d" dur="${dur}s" begin="${beg}s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1" keyTimes="0;.33;.66;1" values="${FLP[k][0]};${FLP[k][1]};${FLP[k][2]};${FLP[k][0]}"/>`:"";
+  const og=rb?`<linearGradient id="${u}o" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff2d55"/><stop offset=".22" stop-color="#ff8a00"/><stop offset=".42" stop-color="#ffd000"/><stop offset=".6" stop-color="#2fd46e"/><stop offset=".78" stop-color="#2f8cff"/><stop offset="1" stop-color="#b44dff" stop-opacity=".9"/></linearGradient>`
+    :`<linearGradient id="${u}o" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${C[2]}"/><stop offset=".55" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[0]}" stop-opacity=".85"/></linearGradient>`;
+  const nE=anim?3+t:0,emb=Array.from({length:nE},(_,i)=>{const x=36+((i*37)%28),dx=((i*53)%17)-8,d=(1.6+((i*29)%10)/10).toFixed(2),b=(-(i*0.47)).toFixed(2),r=(1.2+((i*7)%3)*.6).toFixed(1);
+    return `<circle r="${r}" fill="${i%2?C[0]:"#fff4c2"}"><animate attributeName="cx" dur="${d}s" begin="${b}s" repeatCount="indefinite" values="${x};${x+dx/2};${x+dx}"/><animate attributeName="cy" dur="${d}s" begin="${b}s" repeatCount="indefinite" values="92;40;-4"/><animate attributeName="opacity" dur="${d}s" begin="${b}s" repeatCount="indefinite" values="0;1;0"/><animate attributeName="r" dur="${d}s" begin="${b}s" repeatCount="indefinite" values="${r};${r};.2"/></circle>`}).join("");
+  const sp=anim&&t>=5?[[14,40,0],[86,52,.6],[20,88,1.1],[82,96,1.6]].slice(0,t>=8?4:t>=7?3:2).map(([x,y,b])=>`<g transform="translate(${x} ${y})"><path d="M0-7L1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="${rb?"#fff":C[0]}"><animateTransform attributeName="transform" type="scale" dur="1.8s" begin="${b}s" repeatCount="indefinite" values="0;1;0"/><animate attributeName="opacity" dur="1.8s" begin="${b}s" repeatCount="indefinite" values="0;1;0"/></path></g>`).join(""):"";
+  return `<svg class="flame${n?"":" off"}${rb&&anim?" rb":""}" viewBox="-4 -8 108 140" width="${size}" height="${Math.round(size*1.3)}" aria-hidden="true"><defs>${og}
+    <linearGradient id="${u}m" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[0]}"/></linearGradient>
+    <radialGradient id="${u}c" cx="50%" cy="75%" r="60%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fffbe6"/><stop offset="1" stop-color="${C[0]}" stop-opacity=".6"/></radialGradient>
+    <radialGradient id="${u}a" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${C[1]}" stop-opacity=".55"/><stop offset="1" stop-color="${C[1]}" stop-opacity="0"/></radialGradient>
+    <filter id="${u}g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+   <ellipse cx="50" cy="96" rx="46" ry="42" fill="url(#${u}a)">${anim?`<animate attributeName="rx" dur="2.2s" repeatCount="indefinite" values="44;50;44"/><animate attributeName="opacity" dur="2.2s" repeatCount="indefinite" values=".8;1;.8"/>`:""}</ellipse>
+   <g class="flb">
+   <path d="${FLP.o[0]}" fill="url(#${u}o)" filter="url(#${u}g)">${mo("o",1.9,0)}</path>
+   <path d="${FLP.m[0]}" fill="url(#${u}m)" opacity=".95">${mo("m",1.4,-.3)}</path>
+   <path d="${FLP.c[0]}" fill="url(#${u}c)">${mo("c",1.1,-.5)}</path></g>
+   <ellipse cx="50" cy="121" rx="20" ry="3.5" fill="${C[2]}" opacity=".35"/>
+   ${emb}${sp}</svg>`}
+function flameCard(){const{n,best}=streakInfo(),t=Math.min(9,Math.floor(n/10)),nx=(Math.floor(n/10)+1)*10,bt=Math.min(9,Math.floor(best/10));
+  const L=DB.prefs.flTier??-1;let up=false;if(t>L){if(L>=0&&t>0)up=true;DB.prefs.flTier=t;DB.prefs.u=now();localSave()}
+  if(up)setTimeout(()=>{toast("Nouvelle flamme : "+(FLC[t][0]=="rainbow"?"arc-en-ciel":FLC[t][3].toLowerCase())+" !");buzz([80,50,80,50,200]);beep(784,.12);setTimeout(()=>beep(1175,.12),130);setTimeout(()=>beep(1568,.35),260)},400);
+  const nm=k=>FLC[k][0]=="rainbow"?"arc-en-ciel":FLC[k][3].toLowerCase();
+  return `<div class="card flc${up?" up":""}" style="--f1:${t==9?"#b44dff":FLC[t][1]};--f2:${t==9?"#ff8a00":FLC[t][0]}"><div class="flm">${flameSVG(n,78)}</div><div style="flex:1"><div class="fn"><span>${n}</span><small> jour${n>1?"s":""} d'affilée</small></div><div class="fs">${n?(t<9?`Flamme ${nm(t)} · encore <b>${nx-n} j</b> pour la flamme ${nm(t+1)}`:"Flamme arc-en-ciel : légendaire !"):"Valide ta prochaine séance pour allumer la flamme"}</div><div class="fbar"><i style="width:${(n%10)*10}%"></i></div><div class="fs">Record : ${best} jour${best>1?"s":""} · les jours de repos comptent</div></div>
+   <div class="ftiers">${FLC.map((f,k)=>`<div class="${k<=bt?"on":""}${k==t&&n?" cur":""}" title="Flamme ${nm(k)} · ${k*10} jours">${flameSVG(k<=bt?Math.max(1,k*10):0,22,{anim:false})}<span>${k*10||1}</span></div>`).join("")}</div></div>`}
 
 /* défi surprise du jour */
 const runsOn=d=>((DB.chk[d]||{}).rn)||[];
@@ -2637,6 +2692,61 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-pz]");if(!
   b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));const s=b.closest("details").querySelector("summary span");const n=PZ.filter(([z])=>r.z[z]>0).length;if(s)s.textContent=n?n+" zone"+(n>1?"s":"")+" notée"+(n>1?"s":""):"rien à signaler"});
 function drawPain(){const el=$("#painG");if(!el)return;const days=Array.from({length:14},(_,i)=>ymd(add(parse(TODAY),i-13)));
   el.innerHTML=`<div class="pgrid"><span></span>${days.map(d=>`<span class="pd">${parse(d).getDate()}</span>`).join("")}${PZ.map(([z,n])=>`<span class="pn">${n}</span>${days.map(d=>{const v=((DB.pain[d]||{}).z||{})[z];return `<i style="background:${v==null?"var(--panel2)":v==0?"#1fae6b55":PLC[v]}" title="${esc(n)} · ${esc(shortDate(d))} : ${v==null?"non noté":PNL[v]}"></i>`}).join("")}`).join("")}</div>${painAlertHTML()||`<p class="muted" style="font-size:14px;margin:10px 0 0">Aucune douleur qui dure. Notez-les depuis l'accueil.</p>`}`}
+
+/* défis élite du mois */
+const inM=(d,mk)=>d&&d.slice(0,7)==mk;
+const daysM=mk=>{const[y,m]=mk.split("-").map(Number);return new Date(y,m,0).getDate()};
+const prevMs=(mk,n)=>{const[y,m]=mk.split("-").map(Number);return Array.from({length:n},(_,i)=>{const d=new Date(y,m-2-i,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)})};
+const EM={
+ bl:mk=>{let n=0;for(const s in DB.blocs)if(inM(s,mk))n+=bl(s).tot;return n},
+ fl:mk=>{let n=0;for(const s in DB.blocs)if(inM(s,mk))n+=((DB.blocs[s].l||[]).filter(e=>e.fl).length);return n},
+ top:(mk,gi)=>{let n=0;for(const s in DB.blocs)if(inM(s,mk))n+=((DB.blocs[s].l||[]).filter(e=>e.ok&&GR.indexOf(e.g)>=gi).length);return n},
+ pj:mk=>Object.values(DB.proj).filter(p=>!p.del&&inM(p.done,mk)).length,
+ rb:mk=>Object.keys(DB.blocs).filter(s=>inM(s,mk)&&new Set((DB.blocs[s].l||[]).filter(e=>e.ok).map(e=>(gC(e.g)||{}).k)).size>=6).length,
+ ton:mk=>{let t=0;for(const k in DB.ch)for(const d in DB.ch[k])if(inM(d,mk)&&DB.ch[k][d].kg)t+=DB.ch[k][d].kg*(exBase(k)=="sq"?4:3)*(REPM[exBase(k)]||8)*(k=="bul"||k=="mil"?2:1);return Math.round(t)},
+ rec:mk=>{let n=0;for(const k in DB.ch){const h=DB.ch[k];Object.keys(h).filter(d=>inM(d,mk)&&h[d].kg&&h[d].ok).forEach(d=>{const p=Object.keys(h).filter(z=>z<d&&h[z].kg).map(z=>h[z].kg);if(p.length&&h[d].kg>Math.max(...p))n++})}return n},
+ km:mk=>Math.round(Object.keys(DB.log).filter(s=>inM(s,mk)&&isDone(s)).reduce((a,s)=>a+(lg(s).km||0),0)*10)/10,
+ gd:mk=>Object.keys(DB.chk).filter(s=>inM(s,mk)).reduce((a,s)=>a+(DB.chk[s].rn||[]).filter(k=>!/^(etir|mob|doigts|poutre|fingtest)/.test(k)).length,0),
+ ses:mk=>Object.keys(DB.log).filter(s=>inM(s,mk)&&isDone(s)).length+Object.values(DB.extra).filter(x=>!x.del&&inM(x.d,mk)).length,
+ eau:mk=>Object.keys(DB.eau).filter(s=>inM(s,mk)&&DB.eau[s].n>=(plan(s).eau||8)).length,
+ sl7:mk=>Object.keys(DB.forme).filter(s=>inM(s,mk)&&(sleepH(DB.forme[s])||0)>=7).length,
+ st:mk=>Object.keys(DB.chk).filter(s=>inM(s,mk)).reduce((a,s)=>a+(DB.chk[s].rn||[]).filter(k=>k=="etir"||k=="mob").length,0),
+ ser:mk=>{let b=0,r=0;for(let d=1;d<=daysM(mk);d++){const k=mk+"-"+pad(d);if(k>TODAY)break;if(okDay(k)){r++;b=Math.max(b,r)}else if(k<TODAY)r=0}return b}};
+const base=(f,mk)=>{const v=prevMs(mk,3).map(m=>f(m)).filter(x=>x>0);return v.length?v.reduce((a,b)=>a+b)/v.length:0};
+const maxGi=()=>{let m=-1;const lim=ymd(add(parse(TODAY),-60));for(const s in DB.blocs)if(s>=lim)m=Math.max(m,bl(s).max);if(m<0)for(const s in DB.blocs)m=Math.max(m,bl(s).max);return Math.max(0,m)};
+const ELITE={
+ esc:[{id:"bl",n:"L'Usine",ic:"🧗",d:g=>"Réussir "+g.goal+" blocs ce mois-ci",mk:mk=>({goal:Math.max(150,Math.round(base(EM.bl,mk)*1.3/10)*10)}),p:(g,mk)=>EM.bl(mk)},
+   {id:"top",n:"Au sommet",ic:"⛰️",d:g=>"Réussir "+g.goal+" blocs "+gL(GR[g.gi])+" ou plus durs",mk:mk=>({gi:maxGi(),goal:12}),p:(g,mk)=>EM.top(mk,g.gi)},
+   {id:"fl",n:"Éclair",ic:"⚡",d:g=>"Flasher "+g.goal+" blocs ce mois-ci",mk:mk=>({goal:Math.max(20,Math.round(base(EM.fl,mk)*1.5))}),p:(g,mk)=>EM.fl(mk)},
+   {id:"pj",n:"Chasseur de projets",ic:"🎯",d:g=>"Réussir "+g.goal+" projets ce mois-ci",mk:mk=>({goal:Math.max(3,Math.round(base(EM.pj,mk)*1.5))}),p:(g,mk)=>EM.pj(mk)},
+   {id:"rb",n:"Arc-en-ciel x4",ic:"🌈",d:g=>g.goal+" séances avec 6 couleurs réussies",mk:mk=>({goal:4}),p:(g,mk)=>EM.rb(mk)}],
+ gym:[{id:"ton",n:"Le Bulldozer",ic:"🏋️",d:g=>"Soulever "+fr(g.goal/1000,1)+" tonnes ce mois-ci",mk:mk=>({goal:Math.max(15000,Math.round(base(EM.ton,mk)*1.25/1000)*1000)}),p:(g,mk)=>EM.ton(mk)},
+   {id:"rec",n:"Briseur de records",ic:"📈",d:g=>"Battre "+g.goal+" records de charge",mk:mk=>({goal:Math.max(5,Math.round(base(EM.rec,mk)*1.5))}),p:(g,mk)=>EM.rec(mk)}],
+ tap:[{id:"km",n:"L'Ultra",ic:"🏃",d:g=>"Courir "+g.goal+" km au tapis ce mois-ci",mk:mk=>({goal:Math.max(40,Math.round(base(EM.km,mk)*1.3/5)*5)}),p:(g,mk)=>EM.km(mk)},
+   {id:"gd",n:"Machine guidée",ic:"⏱️",d:g=>"Terminer "+g.goal+" séances tapis guidées",mk:mk=>({goal:6}),p:(g,mk)=>EM.gd(mk)}],
+ reg:[{id:"ses",n:"Le Forçat",ic:"🔥",d:g=>"Valider "+g.goal+" séances ce mois-ci",mk:mk=>({goal:Math.min(daysM(mk)-6,Math.max(19,Math.round(base(EM.ses,mk)*1.15)))}),p:(g,mk)=>EM.ses(mk)},
+   {id:"ser",n:"Sans faute",ic:"🗓️",d:g=>"Une série de "+g.goal+" jours sans rater une séance",mk:mk=>({goal:Math.min(daysM(mk)-3,25)}),p:(g,mk)=>EM.ser(mk)},
+   {id:"eau",n:"Source vive",ic:"💧",d:g=>"Atteindre l'objectif d'eau "+g.goal+" jours",mk:mk=>({goal:Math.min(daysM(mk)-4,26)}),p:(g,mk)=>EM.eau(mk)},
+   {id:"sl7",n:"Le Dormeur",ic:"😴",d:g=>"Noter "+g.goal+" nuits de 7 h ou plus",mk:mk=>({goal:20}),p:(g,mk)=>EM.sl7(mk)},
+   {id:"st",n:"Souplesse d'acier",ic:"🧘",d:g=>"Terminer "+g.goal+" routines d'étirements ou de mobilité",mk:mk=>({goal:16}),p:(g,mk)=>EM.st(mk)}]};
+const eDef=(cat,id)=>(ELITE[cat]||[]).find(o=>o.id==id);
+function eliteOf(mk){let E=DB.elite[mk];if(E&&E.list)return E;
+  const h=hsh(mk+"elite"),c2=h%2?"gym":"tap",pick=(cat,k)=>{const L=ELITE[cat],o=L[(h>>k)%L.length];return Object.assign({cat,id:o.id},o.mk(mk))};
+  E={list:[pick("esc",3),pick(c2,7),pick("reg",11)],u:now()};
+  if(mk==monthKey(TODAY)){const d=parse(TODAY).getDate(),rem=daysM(mk)-d+1;if(d>1){const f=rem/daysM(mk);E.list.forEach(g=>{g.goal=g.id=="ser"?Math.max(3,Math.min(g.goal,rem-2)):Math.max(1,Math.round(g.goal*f*(g.id=="ton"?1/1000:1))*(g.id=="ton"?1000:1))});E.partial=1}}if(mk==monthKey(TODAY)){DB.elite[mk]=E;localSave()}return E}
+function eliteProg(mk){const E=eliteOf(mk);return E.list.map(g=>{const o=eDef(g.cat,g.id);if(!o)return null;let cur=0;try{cur=o.p(g,mk)}catch(e){}return{g,o,cur,goal:g.goal,done:cur>=g.goal}}).filter(Boolean)}
+function eliteChk(){const mk=monthKey(TODAY),P2=eliteProg(mk),E=DB.elite[mk];if(!E)return;E.done=Object.assign({},E.done);let ch=false;
+  P2.forEach(x=>{if(x.done&&!E.done[x.g.id]){E.done[x.g.id]=TODAY;ch=true;toast("Défi élite réussi : "+x.o.n+" ! +400 XP");buzz([80,50,80,50,200]);beep(784,.12);setTimeout(()=>beep(1046,.12),130);setTimeout(()=>beep(1568,.3),260)}});
+  if(ch){if(P2.every(x=>E.done[x.g.id])&&!E.perfect){E.perfect=TODAY;setTimeout(()=>toast("Mois parfait ! Les 3 défis élite sont réussis : +600 XP"),2800)}E.u=now();localSave();clearTimeout(syT);syT=setTimeout(()=>sync(true),4000)}}
+const eliteDone=()=>Object.values(DB.elite).reduce((a,E)=>a+Object.keys(E.done||{}).length,0),elitePerfect=()=>Object.values(DB.elite).filter(E=>E.perfect).length;
+function drawElite(){const el=$("#eliteC");if(!el)return;const mk=monthKey(TODAY),L=eliteProg(mk),E=DB.elite[mk]||{},ml=parse(TODAY).toLocaleDateString("fr-FR",{month:"long"}),left=daysM(mk)-parse(TODAY).getDate(),nd=L.filter(x=>x.done).length;
+  const prev=Object.keys(DB.elite).filter(k=>k<mk).sort().reverse().slice(0,3);
+  el.innerHTML=`<div class="elh"><div><div class="elk">Défis élite</div><h3>${esc(ml.charAt(0).toUpperCase()+ml.slice(1))} · ${nd}/3</h3></div><div class="elt"><b>${left}</b>jour${left>1?"s":""}<br>restant${left>1?"s":""}</div></div>
+   <p class="elp">${E.partial?"Premier mois commencé en cours de route : objectifs réduits au prorata. ":""}3 défis durs, calculés d'après tes 3 derniers mois. <b>+400 XP</b> chacun, <b>+600 XP</b> pour le mois parfait.</p>
+   ${L.map((x,i)=>{const pc=Math.min(1,x.cur/x.goal),exp=Math.min(1,parse(TODAY).getDate()/daysM(mk));return `<div class="eli${x.done?" ok":""}" style="animation-delay:${i*80}ms"><span class="eic">${x.o.ic}</span><div style="flex:1"><div class="ehd"><b>${esc(x.o.n)}</b><span>${x.done?"Réussi ✓":fmtE(x.g,x.cur)+" / "+fmtE(x.g,x.goal)}</span></div><div class="ed">${esc(x.o.d(x.g))}</div><div class="epb"><i style="width:${pc*100}%"></i><u style="left:${exp*100}%"></u></div>${!x.done&&pc<exp-.15&&parse(TODAY).getDate()>7?`<div class="ew">En retard sur le rythme : encore ${fmtE(x.g,x.goal-x.cur)} en ${left+1} jour${left?"s":""}.</div>`:""}</div></div>`}).join("")}
+   <div class="eperf${E.perfect?" ok":""}">${E.perfect?"🏆 Mois parfait réussi !":"🏆 Mois parfait : réussis les 3 pour +600 XP"}</div>
+   ${prev.length?`<details class="eprev"><summary>Mois précédents</summary>${prev.map(k=>{const P3=eliteProg(k),D=(DB.elite[k]||{}).done||{};return `<p><b>${esc(parse(k+"-01").toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))} :</b> ${P3.map(x=>(D[x.g.id]?"✓ ":"✗ ")+esc(x.o.n)).join(" · ")}${DB.elite[k].perfect?" · 🏆":""}</p>`}).join("")}</details>`:""}`}
+const fmtE=(g,v)=>g.id=="ton"?fr(v/1000,1)+" t":g.id=="km"?fr(v,1)+" km":fr(v,0);
 /* ---------- accueil ---------- */
 const HI={wk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
  eau:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>',
@@ -2667,7 +2777,7 @@ function renderHome(){header();try{dailyChk()}catch(e){}
     <a class="ht" href="#calendrier"><span class="k">${HI.wk}Cette semaine</span><span class="v">${n}<small> / ${tgt(TODAY)} séances</small></span><div class="hwk">${dots}</div></a>
     <div class="ht"><span class="k" style="color:#3aa7ec">${HI.eau}Eau</span><span class="v">${fr(w*.25,2)}<small> / ${fr(we*.25,2)} L</small></span><div class="row"><button data-hw="-1" aria-label="Retirer un verre">−</button><button class="p" data-hw="1" aria-label="Ajouter un verre">+</button></div></div>
     <a class="ht" href="#seance" data-hsl="1"><span class="k" style="color:#7a5cd6">${HI.sl}Sommeil</span><span class="v">${sh!=null?fmtH(sh).replace(" h ","<small> h </small>"):"—"}</span><span class="s">${F.ssc!=null&&F.ssc!==""?"Score Samsung : "+esc(F.ssc)+"/100":sh!=null?"Nuit dernière":"Noter ma nuit ›"}</span></a>
-    <a class="ht" href="#defis"><span class="k" style="color:#e6407a">${HI.df}Défis de la semaine</span><span class="v">${wd}<small> / ${W.length} réussi${wd>1?"s":""}</small></span><span class="s">${W.map(o=>esc(o.d.name)+" · "+(o.done?"✓":fr(o.cur,0)+"/"+fr(o.goal,0))).join("<br>")}</span></a>
+    <a class="ht" href="#defis"><span class="k" style="color:#e6407a">${HI.df}Défis de la semaine</span><span class="v">${wd}<small> / ${W.length} réussi${wd>1?"s":""}</small></span><span class="s">${W.map(o=>esc(o.d.name)+" · "+(o.done?"✓":fr(o.cur,0)+"/"+fr(o.goal,0))).join("<br>")}<br><b style="color:var(--ink)">Élite du mois : ${(()=>{try{return eliteProg(monthKey(TODAY)).filter(x=>x.done).length}catch(e){return 0}})()}/3</b></span></a>
   </div>
   ${(()=>{const g=goalsHTML(3),w=pdcGoalHTML(true);return g||w?`<a class="card" href="#suivi" data-hgoal="1" style="display:block;text-decoration:none;color:inherit"><div class="lbl">Mes objectifs <span>voir tout ›</span></div>${w}${g}</a>`:""})()}
   ${fingDue()&&Object.keys(DB.fing).length+Object.keys(DB.log).length>0?`<div class="hlight"><div style="flex:1"><b>Test des doigts du mois</b><p>Suspension max 10 s : 15 min, à faire reposé, jamais avant une grosse séance.</p></div><button data-hfing="1">Lancer</button></div>`:""}
@@ -2787,7 +2897,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-wdren],[da
 
 /* ---------- défi du mois (affichage) ---------- */
 let defiEdit=false;
-function drawDefi(){const mk=monthKey(TODAY),pr=defiProg(mk),d=pr.d,ml=parse(TODAY).toLocaleDateString("fr-FR",{month:"long"});
+function drawDefi(){try{eliteChk();drawElite()}catch(e){}const mk=monthKey(TODAY),pr=defiProg(mk),d=pr.d,ml=parse(TODAY).toLocaleDateString("fr-FR",{month:"long"});
   const prev=Object.keys(DB.defis).filter(k=>k<mk&&DB.defis[k].g).sort().reverse().slice(0,3);
   $("#defiC").innerHTML=`<div class="lbl">Défi de ${esc(ml)} <span>${pr.done?"réussi ✓":pr.n+" / "+pr.goal}</span></div>
    <div class="defi${pr.done?" ok":""}"><div class="dt">${gChip(d.g)} ${esc(defiTxt(d))}</div><div class="bar"><i style="width:${pr.n/pr.goal*100}%;background:${gC(d.g).c}"></i></div>${d.auto?`<small>Défi proposé automatiquement d'après votre niveau.</small>`:""}</div>
