@@ -257,7 +257,7 @@ input[type=url]{font-size:16px;padding:11px 12px;border-radius:12px;border:1px s
   <div class="card" id="defiC"></div>
   <div class="card chart"><h3>Réussite par couleur</h3><p class="muted">Réussites / essais (blocs ratés + essais sur les projets)</p><div class="sty" id="colR"></div></div>
   <div class="card chart"><h3>Fréquence cardiaque</h3><p class="muted" id="hrSub">Dernière séance enregistrée avec la montre</p><div class="fig" id="chHr"></div><div class="zbars" id="hrZ"></div></div>
-  <div class="card chart"><h3>Sommeil</h3><p class="muted">Heures par nuit et lien avec votre forme</p><div class="fig" id="chSl"></div><p id="slTxt" style="margin:8px 0 0;font-size:15px"></p></div>
+  <div class="card chart"><h3>Sommeil</h3><p class="muted">Heures par nuit et lien avec votre forme</p><div class="fig" id="chSl"></div><h3 style="font-size:19px;margin-top:14px">Score de sommeil</h3><div class="fig" id="chSs" style="height:170px"></div><p id="slTxt" style="margin:8px 0 0;font-size:15px"></p></div>
   <div class="card chart"><h3>Charge d'entraînement</h3><p class="muted">Durée × ressenti, par semaine. Une hausse de plus de 30 % d'un coup augmente le risque de blessure.</p><div id="loadA"></div><div class="fig" id="chL"></div></div>
   <div class="card chart"><h3>Pyramide des niveaux</h3><p class="muted">Blocs réussis par couleur et niveau, 30 derniers jours</p><div class="pyr" id="pyr"></div></div>
   <div class="card chart"><h3>Styles</h3><p class="muted">Réussite par style (taguez vos blocs dans le carnet)</p><div class="sty" id="sty"></div></div>
@@ -486,6 +486,7 @@ th{font-size:12px;color:var(--soft)}
 .lnk{border:0;background:transparent;color:var(--org);font-weight:700;padding:6px 0;min-height:36px;font-size:15px}
 .mv .chips button{background:var(--panel)}
 .pes{display:flex;gap:8px;margin-top:10px}.pes input{flex:1;font-size:18px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:50px}.pes .btn{flex:0 0 auto}
+.sleep .ssc{grid-column:1/-1}
 .sleep{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .sleep label{display:grid;gap:3px;font-size:13px;color:var(--soft)}
 .sleep input{font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
@@ -1121,7 +1122,7 @@ function drawWater(){const x=plan(sel),n=DB.eau[sel]?DB.eau[sel].n:0;
   $("#wTxt").textContent=`${fr(n*.25,2)} / ${fr(x.eau*.25,2)} L`}
 $("#sess").addEventListener("change",e=>{
   const t=e.target;
-  if(t.dataset.sl){const o=DB.forme[sel]||{};o[t.dataset.sl]=t.value;o.u=now();DB.forme[sel]=o;save();const hh=sleepH(o);const el=$("#slH");if(el)el.textContent=hh!=null?fmtH(hh):"";return}
+  if(t.dataset.sl){const o=DB.forme[sel]||{};o[t.dataset.sl]=t.dataset.sl=="ssc"?(t.value===""?undefined:Math.max(0,Math.min(100,parseInt(t.value)||0))):t.value;o.u=now();DB.forme[sel]=o;save();const hh=sleepH(o);const el=$("#slH");if(el)el.textContent=hh!=null?fmtH(hh):"";return}
   if(t.dataset.sac!=null){const o=DB.sac[sel]||{};o[t.dataset.sac]=t.checked;o.u=now();DB.sac[sel]=o;save();t.closest("li").classList.toggle("done",t.checked);const k=plan(sel).k,L=sacList(k);$("#sacN").textContent=L.filter(i=>(DB.sac[sel]||{})[i]).length+"/"+L.length;return}
   if(t.id=="bPh"){const f=t.files[0];t.value="";if(!f)return;squeeze(f,800,.6).then(async blob=>{const b=DB.blocs[sel];if(!b||!b.l||!b.l.length){toast("Notez d'abord un bloc");return}const e=b.l[b.l.length-1];const id="ph"+now().toString(36);await IDB.put(id,blob);if(e.ph)IDB.del(e.ph);e.ph=id;b.u=now();save();toast("Photo enregistrée");drawLast();drawThumbs()}).catch(()=>toast("Photo illisible"));return}
   if(t.id=="autoR"){DB.prefs.autoRest=t.checked;DB.prefs.u=now();save();toast(t.checked?"Repos auto activé":"Repos auto désactivé");return}
@@ -1199,7 +1200,7 @@ function formeCard(s,x){const o=DB.forme[s]||{},done=FQ.every(q=>o[q[0]]!=null);
 const tmin=t=>{if(!t)return null;const a=t.split(":").map(Number);return a[0]*60+a[1]};
 function sleepH(o){const b=tmin(o&&o.bed),w=tmin(o&&o.wake);if(b==null||w==null)return null;let d=w-b;if(d<=0)d+=1440;return d/60}
 const fmtH=x=>Math.floor(x)+" h "+pad(Math.round((x%1)*60));
-const sleepRow=s=>{const o=DB.forme[s]||{},hh=sleepH(o);return `<div class="sleep"><label>Coucher<input type="time" data-sl="bed" value="${esc(o.bed||"")}"></label><label>Lever<input type="time" data-sl="wake" value="${esc(o.wake||"")}"></label><b id="slH">${hh!=null?fmtH(hh):""}</b></div>`};
+const sleepRow=s=>{const o=DB.forme[s]||{},hh=sleepH(o);return `<div class="sleep"><label>Coucher<input type="time" data-sl="bed" value="${esc(o.bed||"")}"></label><label>Lever<input type="time" data-sl="wake" value="${esc(o.wake||"")}"></label><b id="slH">${hh!=null?fmtH(hh):""}</b><label class="ssc">Score de sommeil Samsung Health (0–100)<input type="number" data-sl="ssc" inputmode="numeric" min="0" max="100" placeholder="ex. 82" value="${o.ssc??""}"></label></div>`};
 /* report de séance */
 let mvOpen=false;const DN=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"];
 function moveCard(x){const s=sel,i=dow(parse(s)),k=wkKey(s);
@@ -1648,7 +1649,11 @@ function renderSuivi(){
    chart($("#chSl"),{v:ks.map(k=>r1(k.hh)),lab:ks.map(k=>shortDate(k.s)),bar:1,min0:1,target:7.5,c:"#4fb8f0",c2:"#1fae6b",dec:1,empty:"Notez vos heures de coucher et de lever dans la carte « Forme du jour ».",aria:"Sommeil"});
    const hi=[],lo=[];for(const s in DB.forme){const f=DB.forme[s],hh=sleepH(f);if(hh==null||!FQ.every(q=>f[q[0]]!=null))continue;const sc=FQ.reduce((a,q)=>a+f[q[0]],0);(hh>=7.5?hi:lo).push(sc)}
    const av=a=>a.reduce((x,y)=>x+y,0)/a.length;
-   $("#slTxt").innerHTML=hi.length&&lo.length?`Après 7 h 30 ou plus : forme <b>${fr(av(hi),1)}/6</b>. Après moins : <b>${fr(av(lo),1)}/6</b>.`:ks.length?`Moyenne : <b>${fmtH(av(ks.map(k=>k.hh)))}</b> par nuit. Le lien avec la forme apparaîtra après quelques nuits de chaque type.`:""}
+   {const ss=[];for(let i=20;i>=0;i--){const s=ymd(add(parse(TODAY),-i));const v=(DB.forme[s]||{}).ssc;if(v!=null)ss.push({s,v})}
+    chart($("#chSs"),{v:ss.map(k=>k.v),lab:ss.map(k=>shortDate(k.s)),c:"#7a5cd6",dec:0,pad:5,empty:"Recopiez le score de sommeil de Samsung Health dans la carte « Forme du jour ».",aria:"Score de sommeil"});
+    const sg=[],sb=[];for(const s in DB.forme){const f=DB.forme[s];if(f.ssc==null||!FQ.every(q=>f[q[0]]!=null))continue;(f.ssc>=80?sg:sb).push(FQ.reduce((a,q)=>a+f[q[0]],0))}
+    window.__ssTxt=sg.length&&sb.length?` Score ≥ 80 : forme <b>${fr(sg.reduce((a,b)=>a+b,0)/sg.length,1)}/6</b> · score < 80 : <b>${fr(sb.reduce((a,b)=>a+b,0)/sb.length,1)}/6</b>.`:ss.length?` Score moyen : <b>${Math.round(ss.reduce((a,k)=>a+k.v,0)/ss.length)}/100</b>.`:""}
+   $("#slTxt").innerHTML=hi.length&&lo.length?`Après 7 h 30 ou plus : forme <b>${fr(av(hi),1)}/6</b>. Après moins : <b>${fr(av(lo),1)}/6</b>.`:ks.length?`Moyenne : <b>${fmtH(av(ks.map(k=>k.hh)))}</b> par nuit. Le lien avec la forme apparaîtra après quelques nuits de chaque type.`:"";$("#slTxt").innerHTML+=window.__ssTxt||""}
   chart($("#chR"),{v:W.map(w=>w.r==null?null:r1(w.r)),lab:W.map(w=>w.lab),c:"#c99a00",dec:1,empty:"Le ressenti moyen s'affichera après 2 semaines de séances.",aria:"Ressenti moyen"});
   const xkeys=Object.keys(DB.extra).filter(id=>!DB.extra[id].del);
   const xHtml=xkeys.map(id=>{const x=DB.extra[id];return{d:x.d,h:`<li><i style="--c:#7a5cd6"></i><div><b>${esc(XK[x.k]||"Autre")} (hors planning)</b><small>${esc(longDate(x.d))} · ${x.dur} min · ressenti ${x.rpe}/10${x.note?" · "+esc(x.note):""}</small></div><button data-x="${id}" aria-label="Modifier">✎</button></li>`}});
@@ -1783,12 +1788,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-wr],[data-
 $("#wrGo").addEventListener("click",()=>openWrapped(mon(parse(TODAY))));
 $("#wrLast").addEventListener("click",()=>openWrapped(add(mon(parse(TODAY)),-7)));
 let WR=null;
-function wkData(m0){const o={fl:0,n:0,mins:0,bl:0,mx:-1,photos:[],esc:0,tap:0,gym:0,xt:0,days:[],rpe:[],forme:[],eau:[],pdc:[],styles:{}};
+function wkData(m0){const o={ss:[],sh:[],fl:0,n:0,mins:0,bl:0,mx:-1,photos:[],esc:0,tap:0,gym:0,xt:0,days:[],rpe:[],forme:[],eau:[],pdc:[],styles:{}};
   for(let i=0;i<7;i++){const s=ymd(add(m0,i)),x=plan(s),acts=actOn(s);let dm=0;acts.forEach(a=>dm+=a.dur||0);o.days.push({l:"LMMJVSD"[i],m:dm});
     if(isDone(s)){o.n++;o.mins+=lg(s).dur;o[x.k]++;if(lg(s).rpe)o.rpe.push(lg(s).rpe);const q=bl(s);o.bl+=q.tot;o.mx=Math.max(o.mx,q.max);if(lg(s).pdc)o.pdc.push(lg(s).pdc)}
     xOn(s).forEach(z=>{o.n++;o.xt++;o.mins+=z.dur||0;if(z.rpe)o.rpe.push(z.rpe)});
     for(const e of ((DB.blocs[s]||{}).l||[])){if(e.fl)o.fl++;if(e.ph)o.photos.push(e.ph);if(e.s&&e.ok)o.styles[e.s]=(o.styles[e.s]||0)+1}
-    const f=DB.forme[s];if(f&&FQ.every(q=>f[q[0]]!=null))o.forme.push(FQ.reduce((a,q)=>a+f[q[0]],0));
+    const f=DB.forme[s];if(f&&FQ.every(q=>f[q[0]]!=null))o.forme.push(FQ.reduce((a,q)=>a+f[q[0]],0));if(f&&f.ssc!=null)o.ss.push(f.ssc);if(f&&sleepH(f)!=null)o.sh.push(sleepH(f));
     if(DB.eau[s]&&x.eau)o.eau.push(Math.min(1,DB.eau[s].n/x.eau))}
   const lw=loads(12),idx=lw.length-1-Math.round((mon(parse(TODAY))-m0)/(7*864e5));o.load=lw[idx]?lw[idx].L:0;o.prevLoad=lw[idx-1]?lw[idx-1].L:0;
   o.rec=Object.keys(EXO).map(k=>{const hh=DB.ch[k]||{},A=ymd(m0),B=ymd(add(m0,6));const wk=Object.keys(hh).filter(d=>d>=A&&d<=B&&hh[d].kg>0);if(!wk.length)return null;const best=Math.max(...wk.map(d=>hh[d].kg)),before=Object.keys(hh).filter(d=>d<A&&hh[d].kg>0).map(d=>hh[d].kg);return{n:EXO[k],kg:best,pr:!before.length||best>Math.max(...before)}}).filter(Boolean);
@@ -1807,9 +1812,9 @@ function wrCards(m0){const o=wkData(m0),e=add(m0,6),cards=[],bg=(a,b)=>`linear-g
     if(o.photos.length)cards.push({bg:bg("#2a1a3a","#e8561b"),ph:o.photos[o.photos.length-1],h:`<div class="k">Le bloc de la semaine</div><h2>${o.photos.length} photo${o.photos.length>1?"s":""} de blocs</h2><img class="ph" id="wrPh" alt="">`})}
   if(o.rec.length){const pr=o.rec.filter(r=>r.pr);cards.push({bg:bg("#1f86c4","#0b1f4b"),h:`${blobs("#4fb8f0","#ffc928")}<div class="k">Musculation</div><h2>${pr.length?pr.length+" record"+(pr.length>1?"s":"")+" battu"+(pr.length>1?"s":"")+" !":"Charges tenues"}</h2><div class="row">${o.rec.slice(0,4).map((r,i)=>`<div style="animation-delay:${.3+i*.1}s"><b>${fr(r.kg)} kg${r.pr?" ★":""}</b>${esc(r.n)}</div>`).join("")}</div>`})}
   if(o.tap||o.vp){cards.push({bg:bg("#c99a00","#7a5c00"),h:`${blobs("#ffc928","#ff6b2c")}<div class="k">Cardio</div><div class="num" data-cnt="${o.tap}">0<small> séance${o.tap>1?"s":""}</small></div><p>${o.vp?"Programme VMA : "+Object.keys((DB.vp||{}).done||{}).length+"/8 séances faites.":"VMA actuelle : "+fr(P.vma)+" km/h."}</p>`})}
-  const fa=avg(o.forme),ea=avg(o.eau),ra=avg(o.rpe);
-  if(fa!=null||ea!=null||ra!=null){const d=o.prevLoad?Math.round((o.load/o.prevLoad-1)*100):null;
-    cards.push({bg:bg("#14804e","#0b3a28"),h:`${blobs("#1fae6b","#4fb8f0")}<div class="k">Récupération</div><h2>${fa!=null&&fa>=4?"Bien récupéré":"Écoute ton corps"}</h2><div class="row"><div><b>${fa!=null?fr(fa,1)+"/6":"—"}</b>forme moyenne</div><div><b>${ea!=null?Math.round(ea*100)+" %":"—"}</b>objectif d'eau</div><div><b>${ra!=null?fr(ra,1)+"/10":"—"}</b>ressenti moyen</div><div><b>${d==null?"—":(d>0?"+":"")+d+" %"}</b>charge vs semaine d'avant</div></div>`})}
+  const fa=avg(o.forme),ea=avg(o.eau),ra=avg(o.rpe),sa=avg(o.ss),sha=avg(o.sh);
+  if(fa!=null||ea!=null||ra!=null||sa!=null||sha!=null){const d=o.prevLoad?Math.round((o.load/o.prevLoad-1)*100):null;
+    cards.push({bg:bg("#14804e","#0b3a28"),h:`${blobs("#1fae6b","#4fb8f0")}<div class="k">Récupération</div><h2>${fa!=null&&fa>=4?"Bien récupéré":"Écoute ton corps"}</h2><div class="row"><div><b>${fa!=null?fr(fa,1)+"/6":"—"}</b>forme moyenne</div>${sa!=null||sha!=null?`<div><b>${sa!=null?Math.round(sa)+"/100":fmtH(sha)}</b>${sa!=null?"score de sommeil":"de sommeil par nuit"}</div>`:""}<div><b>${ea!=null?Math.round(ea*100)+" %":"—"}</b>objectif d'eau</div><div><b>${ra!=null?fr(ra,1)+"/10":"—"}</b>ressenti moyen</div><div><b>${d==null?"—":(d>0?"+":"")+d+" %"}</b>charge vs semaine d'avant</div></div>`})}
   if(o.pdc.length>1){const d=o.pdc[o.pdc.length-1]-o.pdc[0];cards.push({bg:bg("#7a5cd6","#2a1a5a"),h:`${blobs("#ff6b2c","#4fb8f0")}<div class="k">Poids</div><div class="num">${d>0?"+":""}${fr(d,1)}<small> kg</small></div><p>${d<0?"Ça descend, et tu gardes ta force. Continue comme ça.":"Le poids varie d'un jour à l'autre : c'est la tendance sur plusieurs semaines qui compte."}</p>`})}
   const score=Math.min(100,Math.round(o.n/5*70+(fa!=null?fa/6*15:10)+(ea!=null?ea*15:7))),gr=score>=90?"A+":score>=80?"A":score>=65?"B":score>=50?"C":"D";
   cards.push({bg:bg("#1d2a6b","#ff6b2c"),last:1,h:`${blobs("#ffc928","#7a5cd6")}<div class="k">Note de la semaine</div><div class="num">${gr}</div><p>${gr.startsWith("A")?"Semaine de champion. Garde ce rythme.":gr=="B"?"Solide. Un petit effort de plus et c'est le A.":"Nouvelle semaine, nouveau départ. Commence par l'escalade de lundi."}</p><div class="acts"><button class="g" data-wrpdf="1">PDF de la semaine</button><button data-wrshare="1">Partager</button></div><div class="acts" style="margin-top:10px"><button class="g" data-wrre="1">Revoir</button></div>`});
