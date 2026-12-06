@@ -247,10 +247,11 @@ input[type=url]{font-size:16px;padding:11px 12px;border-radius:12px;border:1px s
 
 <section class="view" id="v-suivi"><div class="wrap">
   <div id="bilanS"></div>
+  <div id="carnetS"></div>
   <button class="wrbtn" id="wrGo"><span>Ma semaine en résumé</span><small>Wrapped animé de la semaine</small></button>
   <div class="actions"><button class="btn ghost" id="wrLast" style="flex:1">Semaine dernière</button><button class="btn ghost" id="pdfW" style="flex:1">PDF de la semaine</button><button class="btn ghost" id="pdfGo" style="flex:1">PDF du mois</button></div>
   <div class="kgrid" id="kpis"></div>
-  <div class="card"><h3 style="font-size:22px">Badges</h3><p class="muted" style="margin:2px 0 0;font-size:14px" id="bdgN"></p><div class="bdg" id="bdg"></div></div>
+  <div class="card"><div class="bdh"><h3 style="font-size:22px">Badges</h3><button class="btn ghost" id="bdgAllB">Tous les badges</button></div><p class="muted" style="margin:2px 0 0;font-size:14px" id="bdgN"></p><div class="bdg" id="bdg"></div></div>
   <div class="card chart"><h3>Niveau max en bloc</h3><p class="muted">Couleur et niveau les plus durs réussis, par séance</p><div class="fig" id="chG"></div></div>
   <div class="card chart"><h3>Blocs par séance</h3><p class="muted">Nombre de blocs réussis, 12 dernières séances d'escalade</p><div class="fig" id="chB"></div></div>
   <div class="card chart"><h3>Charges en muscu</h3><div class="chips" id="exChips"></div><div class="fig" id="chC"></div></div>
@@ -466,6 +467,32 @@ th{font-size:12px;color:var(--soft)}
 
 <style>
 /* ---- interface mobile épurée ---- */
+.bdh{display:flex;justify-content:space-between;align-items:center;gap:10px}.bdh .btn{flex:0 0 auto;min-height:42px;padding:0 14px;font-size:14px}
+.ball{position:fixed;inset:0;z-index:85;background:var(--bg);display:none;flex-direction:column}
+.ball.on{display:flex;animation:up .3s}
+.ballh{display:flex;justify-content:space-between;align-items:center;padding:max(16px,env(safe-area-inset-top)) 18px 10px;background:var(--ind);color:#fff}
+.ballh h2{font-size:26px}.ballh button{width:44px;height:44px;border-radius:12px;border:0;background:#ffffff26;color:#fff;font-size:20px}
+.ballc{flex:1;overflow:auto;padding:12px 16px max(24px,env(safe-area-inset-bottom))}
+.ballc h3{font-size:22px;margin:18px 0 6px;display:flex;justify-content:space-between}.ballc h3 span{font:600 14px Inter;color:var(--soft)}
+.ballsum .bar,.btab .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.ballsum .bar i,.btab .bar i{display:block;height:100%;border-radius:4px;background:var(--org)}
+.ballsum small{color:var(--soft);font-size:13px}
+.btab{width:100%;border-collapse:collapse;background:var(--panel);border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
+.btab td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.btab td:first-child{width:62px}.btab td.num{text-align:right;white-space:nowrap;font-weight:700;font-size:14px;color:var(--soft)}
+.btab td.num small{display:block;font-weight:500;font-size:12px}
+.btab td b{font-size:15px}.btab td small{display:block;color:var(--soft);font-size:13px}
+.btab .bc{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 "Barlow Condensed",sans-serif;text-align:center;background:var(--bg);color:var(--soft);border:2px dashed var(--line)}
+.btab tr.on .bc{background:var(--c);color:#fff;border:0}
+.btab tr.on td.num{color:#1fae6b}
+.btab tr.hid .bc{background:#2a1a3a;color:#fff;border:0;font-size:22px}
+.btab tr:not(.on) td:nth-child(2) b{opacity:.85}
+.carnet .cq{margin-top:12px;font-size:16px;font-weight:600}
+.carnet .cq .chips{margin-top:6px}
+.carnet .cq .chips button{background:var(--bg);min-height:40px}
+.carnet .cq .chips button[aria-pressed=true]{background:var(--ind);color:#fff}
+.carnet .ct{display:grid;gap:4px;margin-top:12px;font-size:15px;font-weight:600}
+.carnet .ct input{font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px;font-weight:400}
+.carnet p{font-size:15px;margin:10px 0 0}
 .hrpill{display:flex;align-items:center;gap:5px;height:40px;padding:0 12px;border-radius:999px;border:0;background:#ffffff1f;color:#fff;font-weight:700}
 .hrpill svg,.fohr svg,.hrt svg{width:18px;height:18px;color:#e6407a}
 .hrpill.live svg,.hrt.on svg,.fohr.on svg{animation:beat 1s infinite}
@@ -855,6 +882,7 @@ body.fo-on .rest{bottom:calc(92px + env(safe-area-inset-bottom))}
 <div class="fo" id="fo" role="dialog" aria-modal="true"><div class="fh"><span id="foT"></span><span style="display:flex;gap:8px" id="foMu"></span><button class="fohr" id="foHr" aria-label="Montre"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.6.7-1.5 2.2-2.6 4.3-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><b data-hrv>—</b></button><button id="foX" aria-label="Fermer">✕</button></div><div class="fm" id="foM"></div><div id="foP" class="pg"><i></i></div><div class="fc" id="foC"></div></div>
 <div class="lbx" id="lbx" role="dialog" aria-modal="true" aria-label="Photo"><img id="lbxI" alt=""><div id="lbxT"></div><button id="lbxX" aria-label="Fermer">✕</button></div>
 <div class="wr" id="wr" role="dialog" aria-modal="true" aria-label="Résumé de la semaine"><div class="wrbars" id="wrBars"></div><button class="wrx" id="wrX" aria-label="Fermer">✕</button><div class="wrc" id="wrC"></div><button class="wrprev" id="wrP" aria-label="Carte précédente"></button><button class="wrnext" id="wrN" aria-label="Carte suivante"></button></div>
+<div class="ball" id="ball" role="dialog" aria-modal="true" aria-labelledby="ballT"><div class="ballh"><h2 id="ballT">Tous les badges</h2><button id="ballX" aria-label="Fermer">✕</button></div><div class="ballc" id="ballC"></div></div>
 <div id="print"></div>
 <div class="toast" id="toast"></div>
 
@@ -882,7 +910,7 @@ if(!DB){DB={v:1,profil:Object.assign({},DEF,store.get("sport-profil",{}),{u:0}),
   const L=store.get("sport-log",{});for(const k in L)DB.log[k]=Object.assign({u:1},L[k]);
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("sport-chk-"))DB.chk[k.slice(10)]=Object.assign({u:1},store.get(k,{}))}}catch(e){}
   store.set("sport-db",DB)}
-for(const k of ["log","chk","eau","blocs","ch","tests","series","proj","extra"])DB[k]=DB[k]||{};DB.vp=DB.vp||{done:{},u:0};for(const k of ["forme","sac","moves","busy","defis","pesee","hr"])DB[k]=DB[k]||{};{const d=new Date(Date.now()-60*864e5),lim=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");for(const k in DB.hr)if(k<lim)delete DB.hr[k]}DB.prefs=Object.assign({u:0,theme:"auto",oled:false,autoRest:false,restLast:{}},DB.prefs||{});DB.badges=DB.badges||[];DB.music=DB.music||{u:0};
+for(const k of ["log","chk","eau","blocs","ch","tests","series","proj","extra"])DB[k]=DB[k]||{};DB.vp=DB.vp||{done:{},u:0};for(const k of ["forme","sac","moves","busy","defis","pesee","hr","carnet","bdgD"])DB[k]=DB[k]||{};{const d=new Date(Date.now()-60*864e5),lim=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");for(const k in DB.hr)if(k<lim)delete DB.hr[k]}DB.prefs=Object.assign({u:0,theme:"auto",oled:false,autoRest:false,restLast:{}},DB.prefs||{});DB.badges=DB.badges||[];DB.music=DB.music||{u:0};
 let P=DB.profil=Object.assign({},DEF,DB.profil);
 let mode=DB.mode||"soir";
 const localSave=()=>store.set("sport-db",DB);
@@ -1064,6 +1092,7 @@ function renderSeance(){
   const mu=muUrl(x.k);
   const notes=[x.holyW&&["Holy Energy",x.holyW],c==4&&x.k!="rest"&&["Semaine allégée","Faire environ 60 % du prévu"+(x.k=="esc"?" : 2 h 30 au lieu de 4 h, moins de projets.":" : une série de moins par exercice.")],x.tip&&["Avant de charger la barre",x.tip],x.k=="esc"&&["Grosse séance","500 ml d'eau par heure et un en-cas à chaque pause."],x.why&&["Pourquoi cette séance",x.why]].filter(Boolean);
   $("#sess").innerHTML=`
+  ${sel==TODAY&&(dow(parse(sel))>=5||dow(parse(sel))==0)?carnetCard():""}
   ${dow(parse(sel))==6?bilan(m0,"Bilan de la semaine"):""}
   <div class="card hero" style="--hc:${HC[x.k]}">
     <div class="when">${x.k=="rest"?"Récupération":(mode=="matin"?"Matin":"Soir")+" · "+esc(x.h[mk])}</div>
@@ -1525,19 +1554,96 @@ function stats(){
   const loss=pes.length>1?lg(pes[0]).pdc-lg(pes[pes.length-1]).pdc:0;
   const eauOk=Object.keys(DB.eau).filter(s=>plan(s).eau&&DB.eau[s].n>=plan(s).eau).length;
   const defis=Object.keys(DB.defis).filter(k=>DB.defis[k].g&&defiProg(k).done).length;
-  return{n:done.length,hours,bt,mx,full,best,fullMonth,loss,eauOk,defis};
+  const logs=Object.keys(DB.log).filter(isDone);let fl=0,flDay=0,rainbow=0,photos=0;const used=new Set();
+  for(const s in DB.blocs){let f=0;const cols=new Set();for(const e of (DB.blocs[s].l||[])){if(e.fl)f++;if(e.ph)photos++;if(e.s&&e.ok)used.add(e.s);if(e.ok){const c=gC(e.g);if(c)cols.add(c.k)}}fl+=f;flDay=Math.max(flDay,f);if(cols.size>=6)rainbow++}
+  const pj=Object.values(DB.proj).filter(p=>!p.del&&p.done);const maxTries=Math.max(0,...pj.map(p=>p.tries||0));
+  const cnt=k=>logs.filter(s=>lg(s).t==k).length;
+  let prs=0;for(const k in DB.ch){let b=0;Object.keys(DB.ch[k]).sort().forEach(d=>{const v=DB.ch[k][d].kg||0;if(v>b){if(b>0)prs++;b=v}})}
+  const tk=Object.keys(DB.tests).sort(),vt=tk.map(k=>DB.tests[k].vma).filter(Boolean),vmaGain=vt.length>1?vt[vt.length-1]-vt[0]:0;
+  const hrs=logs.map(s=>new Date(lg(s).u||0).getHours());
+  let gap=0;for(let i=1;i<done.length;i++)gap=Math.max(gap,Math.round((parse(done[i])-parse(done[i-1]))/864e5));
+  const monC={};done.forEach(s=>{const k=s.slice(0,7);monC[k]=(monC[k]||0)+1});
+  const longS=logs.filter(s=>lg(s).dur>=240).length;
+  const sleepN=Object.values(DB.forme).filter(f=>sleepH(f)!=null).length,formeN=Object.values(DB.forme).filter(f=>FQ.every(q=>f[q[0]]!=null)).length;
+  const fullChk=Object.keys(DB.chk).filter(s=>{const x=plan(s);let n=0;x.blocks.forEach(b=>n+=b.x.length);const c=DB.chk[s];let k=0;for(let i=0;i<n;i++)if(c["e"+i])k++;return n>0&&k==n}).length;
+  let hydra=0,hr=0;for(let i=60;i>=0;i--){const s=ymd(add(parse(TODAY),-i)),x=plan(s);if(!x.eau)continue;if(DB.eau[s]&&DB.eau[s].n>=x.eau){hr++;hydra=Math.max(hydra,hr)}else if(s<TODAY)hr=0}
+  return{n:done.length,hours,bt,mx,full,best,fullMonth,loss,eauOk,defis,fl,flDay,rainbow,photos,styles:used.size,pj:pj.length,maxTries,esc:cnt("esc"),tap:cnt("tap"),gym:cnt("gym"),
+    vp:Object.keys((DB.vp||{}).done||{}).length,tests:tk.length,vmaGain,prs,early:hrs.filter(x=>x<8).length,late:hrs.filter(x=>x>=22).length,
+    xmas:done.some(s=>s.endsWith("-12-25")),ny:done.some(s=>s.endsWith("-01-01")),comeback:gap>=10&&done.length>1,monthMax:Math.max(0,...Object.values(monC)),longS,
+    sleepN,formeN,extra:xs.length,fullChk,hydra,carnet:Object.keys(DB.carnet||{}).filter(k=>DB.carnet[k].done).length,hrN:Object.keys(DB.hr||{}).filter(k=>(DB.hr[k].d||[]).length>=60).length};
 }
+/* badges : id, nom, description, libellé du rond, couleur, catégorie, progression [actuel, objectif], caché */
+const B=(id,cat,n,d,l,c,p,hid)=>({id,cat,n,d,l,c,p,hid:!!hid});
 const BADGES=[
- {id:"s1",n:"Première séance",l:"1",c:"#1f86c4",ok:s=>s.n>=1},{id:"s10",n:"10 séances",l:"10",c:"#1f86c4",ok:s=>s.n>=10},{id:"s50",n:"50 séances",l:"50",c:"#1f86c4",ok:s=>s.n>=50},{id:"s100",n:"100 séances",l:"100",c:"#1d2a6b",ok:s=>s.n>=100},{id:"s200",n:"200 séances",l:"200",c:"#1d2a6b",ok:s=>s.n>=200},
- {id:"h10",n:"10 heures",l:"10 h",c:"#c99a00",ok:s=>s.hours>=10},{id:"h50",n:"50 heures",l:"50 h",c:"#c99a00",ok:s=>s.hours>=50},{id:"h100",n:"100 heures",l:"100 h",c:"#c99a00",ok:s=>s.hours>=100},{id:"h250",n:"250 heures",l:"250 h",c:"#8a6a00",ok:s=>s.hours>=250},
- {id:"b100",n:"100 blocs",l:"100",c:"#e8561b",ok:s=>s.bt>=100},{id:"b500",n:"500 blocs",l:"500",c:"#e8561b",ok:s=>s.bt>=500},{id:"b1000",n:"1000 blocs",l:"1000",c:"#b83c0c",ok:s=>s.bt>=1000},
- ...["jaune","vert","bleu","rouge","noir","violet"].map(k=>({id:"c"+k,n:"Premier "+CM[k].n.toLowerCase(),l:CM[k].n,c:CM[k].c=="#e4e4e4"?"#999":CM[k].c,ok:s=>s.mx>=GR.indexOf(k+"1")})),
- {id:"wf",n:"Semaine complète",l:"5/5",c:"#1fae6b",ok:s=>s.full},{id:"w4",n:"4 semaines à 4+",l:"4 sem",c:"#1fae6b",ok:s=>s.best>=4},{id:"w12",n:"12 semaines à 4+",l:"12 sem",c:"#14804e",ok:s=>s.best>=12},{id:"mf",n:"Mois complet",l:"Mois",c:"#14804e",ok:s=>s.fullMonth},
- {id:"k2",n:"−2 kg",l:"−2",c:"#7a5cd6",ok:s=>s.loss>=2},{id:"k5",n:"−5 kg",l:"−5",c:"#7a5cd6",ok:s=>s.loss>=5},
- {id:"d1",n:"Premier défi réussi",l:"Défi",c:"#8a2be2",ok:s=>s.defis>=1},{id:"d3",n:"3 défis réussis",l:"3 défis",c:"#5a1fa0",ok:s=>s.defis>=3},
- {id:"e10",n:"10 fois l'objectif d'eau",l:"Eau",c:"#4fb8f0",ok:s=>s.eauOk>=10}
+ B("s1","Régularité","Première séance","Valider une première séance","1","#1f86c4",s=>[s.n,1]),
+ B("s10","Régularité","10 séances","Valider 10 séances","10","#1f86c4",s=>[s.n,10]),
+ B("s25","Régularité","25 séances","Valider 25 séances","25","#1f86c4",s=>[s.n,25]),
+ B("s50","Régularité","50 séances","Valider 50 séances","50","#1f86c4",s=>[s.n,50]),
+ B("s100","Régularité","100 séances","Valider 100 séances","100","#1d2a6b",s=>[s.n,100]),
+ B("s200","Régularité","200 séances","Valider 200 séances","200","#1d2a6b",s=>[s.n,200]),
+ B("wf","Régularité","Semaine complète","5 séances dans la même semaine","5/5","#1fae6b",s=>[s.full?1:0,1]),
+ B("w4","Régularité","4 semaines à 4+","4 semaines d'affilée avec au moins 4 séances","4 sem","#1fae6b",s=>[s.best,4]),
+ B("w12","Régularité","12 semaines à 4+","12 semaines d'affilée avec au moins 4 séances","12 sem","#14804e",s=>[s.best,12]),
+ B("w26","Régularité","Une demi-saison","26 semaines d'affilée avec au moins 4 séances","26 sem","#0e5c38",s=>[s.best,26]),
+ B("mf","Régularité","Mois complet","Toutes les séances prévues d'un mois","Mois","#14804e",s=>[s.fullMonth?1:0,1]),
+ B("m20","Régularité","Mois de feu","20 séances dans un même mois","20/mois","#e8561b",s=>[s.monthMax,20]),
+ B("h10","Volume","10 heures","10 h d'entraînement au total","10 h","#c99a00",s=>[s.hours,10]),
+ B("h50","Volume","50 heures","50 h d'entraînement au total","50 h","#c99a00",s=>[s.hours,50]),
+ B("h100","Volume","100 heures","100 h d'entraînement au total","100 h","#c99a00",s=>[s.hours,100]),
+ B("h250","Volume","250 heures","250 h d'entraînement au total","250 h","#8a6a00",s=>[s.hours,250]),
+ B("h500","Volume","500 heures","500 h d'entraînement au total","500 h","#5c4600",s=>[s.hours,500]),
+ B("l4","Volume","Marathonien du bloc","10 séances de 4 h ou plus","4 h ×10","#b83c0c",s=>[s.longS,10]),
+ B("e10b","Escalade","10 séances d'escalade","Valider 10 séances d'escalade","10","#e8561b",s=>[s.esc,10]),
+ B("e50b","Escalade","50 séances d'escalade","Valider 50 séances d'escalade","50","#b83c0c",s=>[s.esc,50]),
+ B("b100","Escalade","100 blocs","100 blocs réussis","100","#e8561b",s=>[s.bt,100]),
+ B("b500","Escalade","500 blocs","500 blocs réussis","500","#e8561b",s=>[s.bt,500]),
+ B("b1000","Escalade","1000 blocs","1000 blocs réussis","1000","#b83c0c",s=>[s.bt,1000]),
+ B("b2500","Escalade","2500 blocs","2500 blocs réussis","2500","#7a2f10",s=>[s.bt,2500]),
+ ...["jaune","vert","bleu","rouge","noir","violet"].map(k=>B("c"+k,"Escalade","Premier "+CM[k].n.toLowerCase(),"Réussir un premier bloc "+CM[k].n.toLowerCase(),CM[k].n,CM[k].c,s=>[s.mx>=GR.indexOf(k+"1")?1:0,1])),
+ B("f1","Escalade","Premier flash","Réussir un bloc du premier coup","⚡","#ffc928",s=>[s.fl,1]),
+ B("f25","Escalade","Flasheur","25 blocs flashés","⚡25","#e0a800",s=>[s.fl,25]),
+ B("p1","Escalade","Premier projet","Réussir un projet","Projet","#8a2be2",s=>[s.pj,1]),
+ B("p10","Escalade","Collectionneur de projets","Réussir 10 projets","10 proj.","#5a1fa0",s=>[s.pj,10]),
+ B("st5","Escalade","Polyvalent","Réussir des blocs dans les 5 styles","5 styles","#1fae6b",s=>[s.styles,5]),
+ B("ph10","Escalade","Photographe","10 photos de blocs","📷 10","#4fb8f0",s=>[s.photos,10]),
+ B("d1","Escalade","Premier défi réussi","Réussir un défi du mois","Défi","#8a2be2",s=>[s.defis,1]),
+ B("d3","Escalade","3 défis réussis","Réussir 3 défis du mois","3 défis","#5a1fa0",s=>[s.defis,3]),
+ B("d6","Escalade","6 défis réussis","Réussir 6 défis du mois","6 défis","#3a1270",s=>[s.defis,6]),
+ B("g10","Musculation","10 séances de muscu","Valider 10 séances de musculation","10","#1f86c4",s=>[s.gym,10]),
+ B("g40","Musculation","40 séances de muscu","Valider 40 séances de musculation","40","#15204f",s=>[s.gym,40]),
+ B("pr1","Musculation","Premier record","Battre son record sur un exercice","PR","#1e88e5",s=>[s.prs,1]),
+ B("pr10","Musculation","10 records","Battre 10 records","10 PR","#15204f",s=>[s.prs,10]),
+ B("pr25","Musculation","25 records","Battre 25 records","25 PR","#0b1f4b",s=>[s.prs,25]),
+ B("t10","Cardio","10 séances de tapis","Valider 10 séances de tapis","10","#c99a00",s=>[s.tap,10]),
+ B("t40","Cardio","40 séances de tapis","Valider 40 séances de tapis","40","#8a6a00",s=>[s.tap,40]),
+ B("vp4","Cardio","Mi-programme VMA","4 séances du programme VMA","4/8","#e0a800",s=>[s.vp,4]),
+ B("vp8","Cardio","Programme VMA terminé","Les 8 séances du programme VMA","8/8","#b07d00",s=>[s.vp,8]),
+ B("tv2","Cardio","Testeur","Faire 2 tests de forme","2 tests","#1f86c4",s=>[s.tests,2]),
+ B("vg1","Cardio","+1 km/h de VMA","Gagner 1 km/h de VMA entre deux tests","+1","#d93a2b",s=>[s.vmaGain,1]),
+ B("hr10","Cardio","Cœur connecté","10 séances avec la montre","♥ 10","#e6407a",s=>[s.hrN,10]),
+ B("k2","Poids","−2 kg","Perdre 2 kg depuis la première pesée","−2","#7a5cd6",s=>[s.loss,2]),
+ B("k5","Poids","−5 kg","Perdre 5 kg depuis la première pesée","−5","#7a5cd6",s=>[s.loss,5]),
+ B("k8","Poids","−8 kg","Perdre 8 kg depuis la première pesée","−8","#5a3aa6",s=>[s.loss,8]),
+ B("e10","Récupération","10 fois l'objectif d'eau","Atteindre l'objectif d'eau 10 fois","Eau","#4fb8f0",s=>[s.eauOk,10]),
+ B("hy7","Récupération","Bien hydraté","Objectif d'eau atteint 7 séances d'affilée","💧 7","#1e88e5",s=>[s.hydra,7]),
+ B("sl14","Récupération","Dormeur assidu","Noter son sommeil 14 nuits","14 nuits","#5a6185",s=>[s.sleepN,14]),
+ B("fo30","Récupération","À l'écoute","Remplir la forme du jour 30 fois","30","#14804e",s=>[s.formeN,30]),
+ B("cn4","Récupération","Carnet tenu","Remplir le carnet de la semaine 4 fois","Carnet 4","#8a6a00",s=>[s.carnet,4]),
+ B("cn12","Récupération","Introspection","Remplir le carnet de la semaine 12 fois","Carnet 12","#5c4600",s=>[s.carnet,12]),
+ B("x5","Récupération","Touche-à-tout","5 séances hors planning","+5","#7a5cd6",s=>[s.extra,5]),
+ /* cachés */
+ B("hx1","Cachés","Lève-tôt","Valider une séance avant 8 h","🌅","#ff8c00",s=>[s.early,1],1),
+ B("hx2","Cachés","Oiseau de nuit","Valider une séance après 22 h","🌙","#15204f",s=>[s.late,1],1),
+ B("hx3","Cachés","Noël sportif","S'entraîner un 25 décembre","🎄","#14804e",s=>[s.xmas?1:0,1],1),
+ B("hx4","Cachés","Bonne résolution","S'entraîner un 1er janvier","🎆","#e6407a",s=>[s.ny?1:0,1],1),
+ B("hx5","Cachés","Retour en force","Reprendre après 10 jours sans séance","↩","#1fae6b",s=>[s.comeback?1:0,1],1),
+ B("hx6","Cachés","Arc-en-ciel","6 couleurs différentes réussies dans la même séance","🌈","#8a2be2",s=>[s.rainbow,1],1),
+ B("hx7","Cachés","Rafale de flashs","5 flashs dans la même séance","⚡5","#ffc928",s=>[s.flDay,5],1),
+ B("hx8","Cachés","Têtu","Réussir un projet après 10 essais ou plus","10+","#d93a2b",s=>[s.maxTries,10],1),
+ B("hx9","Cachés","Perfectionniste","Cocher tout le contenu de 10 séances","✓✓","#1fae6b",s=>[s.fullChk,10],1)
 ];
-function checkBadges(){const s=stats(),nw=[];BADGES.forEach(b=>{if(b.ok(s)&&!DB.badges.includes(b.id)){DB.badges.push(b.id);nw.push(b)}});if(nw.length)save();return nw}
+const bOk=(b,s)=>{const[c,g]=b.p(s);return c>=g};
+function checkBadges(){const s=stats(),nw=[];DB.bdgD=DB.bdgD||{};BADGES.forEach(b=>{if(bOk(b,s)&&!DB.badges.includes(b.id)){DB.badges.push(b.id);DB.bdgD[b.id]=TODAY;nw.push(b)}});if(nw.length)save();return nw}
 
 /* ---------- calendrier ---------- */
 let cm=parse(TODAY);cm.setDate(1);
@@ -1605,6 +1711,7 @@ function renderSuivi(){
   header();
   checkBadges();
   $("#bilanS").innerHTML=bilan(mon(parse(TODAY)),"Bilan de la semaine en cours");
+  $("#carnetS").innerHTML=carnetCard()+((()=>{const ks=Object.keys(DB.carnet).filter(k=>DB.carnet[k].done&&k!=cnKey()).sort().reverse().slice(0,4);return ks.length?`<details class="card carnet"><summary class="lbl" style="cursor:pointer">Carnets précédents</summary>${ks.map(k=>{const c=DB.carnet[k];return `<p><b>Semaine du ${esc(shortDate(k))} :</b> ${CQ.map(q=>esc(q[2][c[q[0]]]||"—")).join(" · ")}${c.obj?"<br><i>Objectif : "+esc(c.obj)+"</i>":""}</p>`}).join("")}</details>`:""})());
   const W=weeks(12),cur=W[W.length-1],S=stats();
   const pes=Object.keys(DB.log).filter(s=>lg(s)&&lg(s).pdc).sort();
   const lastP=pes.length?lg(pes[pes.length-1]).pdc:null,diff=pes.length>1?lastP-lg(pes[0]).pdc:null;
@@ -1614,7 +1721,7 @@ function renderSuivi(){
    <div class="kpi"><b>${S.mx>=0?gL(GR[S.mx]):"—"}</b><span>meilleur bloc · ${S.bt} blocs au total</span></div>
    <div class="kpi"><b>${lastP!=null?fr(lastP)+" kg":"—"}</b><span>${diff!=null?`<em style="color:${diff<=0?"#1fae6b":"var(--org)"}">${diff>0?"+":""}${fr(diff)} kg</em> depuis le début`:"dernière pesée"}</span></div>`;
   $("#bdgN").textContent=DB.badges.length+" badge"+(DB.badges.length>1?"s":"")+" sur "+BADGES.length;
-  $("#bdg").innerHTML=[...BADGES].sort((a,b)=>DB.badges.includes(b.id)-DB.badges.includes(a.id)).map((b,i)=>{const on=DB.badges.includes(b.id);return `<div class="${on?"on":""}" style="--c:${b.c}"><b style="animation-delay:${i*30}ms">${esc(b.l)}</b>${esc(b.n)}</div>`}).join("");
+  $("#bdg").innerHTML=[...BADGES].filter(b=>!b.hid||DB.badges.includes(b.id)).sort((a,b)=>DB.badges.includes(b.id)-DB.badges.includes(a.id)).slice(0,24).map((b,i)=>{const on=DB.badges.includes(b.id);return `<div class="${on?"on":""}" style="--c:${b.c}"><b style="animation-delay:${i*30}ms">${esc(b.l)}</b>${esc(b.n)}</div>`}).join("");
   const es=Object.keys(DB.blocs).filter(s=>bl(s).tot>0).sort().slice(-12);
   chart($("#chG"),{v:es.map(s=>bl(s).max),lab:es.map(shortDate),int:1,pad:1,c:"var(--org)",fmt:v=>gL(GR[Math.max(0,Math.min(GR.length-1,Math.round(v)))]),empty:"Notez vos blocs dans le carnet pendant 2 séances d'escalade.",aria:"Niveau max en bloc"});
   chart($("#chB"),{v:es.map(s=>bl(s).tot),lab:es.map(shortDate),bar:1,min0:1,c:"var(--org)",empty:"Les blocs notés apparaîtront ici.",aria:"Blocs par séance"});
@@ -1719,7 +1826,7 @@ $("#icsGo").addEventListener("click",()=>{
 /* ---------- synchronisation (gist GitHub) ---------- */
 function newer(a,b){return(b&&(b.u||0)>((a&&a.u)||0))?b:a}
 function mm(a={},b={}){const o=Object.assign({},a);for(const k in b)o[k]=newer(o[k],b[k]);return o}
-function merge(A,B){const R=Object.assign({},A);R.profil=newer(A.profil,B.profil)||A.profil;R.log=mm(A.log,B.log);R.chk=mm(A.chk,B.chk);R.eau=mm(A.eau,B.eau);R.blocs=mm(A.blocs,B.blocs);R.tests=mm(A.tests,B.tests);R.music=newer(A.music,B.music)||A.music;R.prefs=newer(A.prefs,B.prefs)||A.prefs;R.series=mm(A.series,B.series);R.proj=mm(A.proj,B.proj);R.extra=mm(A.extra,B.extra);R.vp=newer(A.vp,B.vp)||A.vp;R.forme=mm(A.forme,B.forme);R.moves=mm(A.moves,B.moves);R.hr=mm(A.hr,B.hr);R.busy=mm(A.busy,B.busy);R.defis=mm(A.defis,B.defis);R.sac=mm(A.sac,B.sac);
+function merge(A,B){const R=Object.assign({},A);R.profil=newer(A.profil,B.profil)||A.profil;R.log=mm(A.log,B.log);R.chk=mm(A.chk,B.chk);R.eau=mm(A.eau,B.eau);R.blocs=mm(A.blocs,B.blocs);R.tests=mm(A.tests,B.tests);R.music=newer(A.music,B.music)||A.music;R.prefs=newer(A.prefs,B.prefs)||A.prefs;R.series=mm(A.series,B.series);R.proj=mm(A.proj,B.proj);R.extra=mm(A.extra,B.extra);R.vp=newer(A.vp,B.vp)||A.vp;R.forme=mm(A.forme,B.forme);R.carnet=mm(A.carnet,B.carnet);R.bdgD=Object.assign({},B.bdgD||{},A.bdgD||{});R.moves=mm(A.moves,B.moves);R.hr=mm(A.hr,B.hr);R.busy=mm(A.busy,B.busy);R.defis=mm(A.defis,B.defis);R.sac=mm(A.sac,B.sac);
   R.ch={};for(const k of new Set([...Object.keys(A.ch||{}),...Object.keys(B.ch||{})]))R.ch[k]=mm((A.ch||{})[k],(B.ch||{})[k]);
   R.badges=[...new Set([...(A.badges||[]),...(B.badges||[])])];R.v=1;R.mode=A.mode;return R}
 let TOK=store.get("sport-token","");$("#tok").value=TOK;
@@ -1754,6 +1861,53 @@ function drawDefi(){const mk=monthKey(TODAY),pr=defiProg(mk),d=pr.d,ml=parse(TOD
 $("#defiC").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.id=="dfE"){defiEdit=true;drawDefi()}else if(b.id=="dfC"){defiEdit=false;drawDefi()}
   else if(b.id=="dfOk"){DB.defis[monthKey(TODAY)]={type:$("#dfT").value,g:$("#dfG").value,n:Math.max(1,parseInt($("#dfN").value)||5),u:now()};save();defiEdit=false;drawDefi();const nb=checkBadges();toast(nb.length?"Nouveau badge : "+nb[0].n:"Défi enregistré")}});
+
+/* ---------- carnet à trous de la semaine ---------- */
+const CQ=[["fat","Cette semaine, je me suis senti",["épuisé","fatigué","correct","en forme","au top"]],
+ ["som","Mon sommeil a été",["mauvais","moyen","bon","excellent"]],
+ ["dou","Mes doigts, coudes et épaules sont",["douloureux","un peu sensibles","en bon état"]],
+ ["mot","Ma motivation est",["au plus bas","moyenne","bonne","à fond"]],
+ ["str","En dehors du sport, mon stress est",["élevé","moyen","faible"]],
+ ["faim","Côté alimentation, j'ai eu",["souvent faim","parfois faim","jamais faim"]]];
+const CT=[["plu","Ce qui m'a le plus plu cette semaine :"],["dur","Ce qui a été difficile :"],["obj","Mon objectif pour la semaine prochaine :"]];
+let cnWk=null;
+const cnKey=()=>{const m=mon(parse(TODAY));return ymd(dow(parse(TODAY))>=5?m:add(m,-7))};
+function cnDue(){const k=cnKey(),c=DB.carnet[k];return !(c&&c.done)}
+function cnAdvice(c,m0){const a=[],W=wkData(m0),la=loadAlert();
+  if(c.fat<=1&&c.som<=1)a.push(["Récupération d'abord","Fatigue et mauvais sommeil : passez la semaine prochaine en version allégée (−40 % de volume), couchez-vous 30 min plus tôt et gardez le Holy pour une seule séance."]);
+  else if(c.fat<=1)a.push(["Fatigue","Gardez les 3 séances prioritaires (bouton « Semaine chargée ») et ajoutez une mobilité guidée le jeudi."]);
+  if(c.som<=1&&c.fat>1)a.push(["Sommeil","Pas de Holy après 16 h, écran coupé 30 min avant le coucher, et notez vos heures dans « Forme du jour » pour voir le lien avec vos perfs."]);
+  if(c.dou==0)a.push(["Douleurs","Cette semaine : pas de projets durs ni de réglettes. Volume facile, échauffement des doigts systématique. Si ça persiste plus de 10 jours, consultez un kiné."]);
+  else if(c.dou==1)a.push(["Articulations sensibles","Faites l'échauffement des doigts guidé avant chaque séance d'escalade et limitez les projets à 45 min."]);
+  if(c.mot<=1)a.push(["Motivation","Changez de playlist, fixez-vous un défi de couleur atteignable ce mois-ci et prévoyez une séance plaisir (falaise, grimpe avec des amis) en hors planning."]);
+  if(c.mot==3&&c.fat>=3&&c.dou==2)a.push(["Feu vert","Tout est au vert : c'est la semaine pour viser plus haut. Tentez un bloc au-dessus de votre défi et poussez la dernière série de squat."]);
+  if(c.str==0)a.push(["Stress","Privilégiez les séances qui défoulent sans épuiser : endurance en zone 2 et escalade en volume plutôt que fractionné et projets max."]);
+  if(c.faim==0)a.push(["Alimentation","Avoir souvent faim veut dire un déficit trop fort : ajoutez des protéines et un en-cas autour des séances. La perte de poids doit rester lente pour garder vos charges."]);
+  if(W.n<tgt(ymd(m0))-1)a.push(["Régularité",W.n+" séance"+(W.n>1?"s":"")+" cette semaine : planifiez les créneaux dès lundi dans l'agenda (Réglages → Rappels) et utilisez le report de séance si besoin."]);
+  if(la)a.push(["Charge",la]);
+  if(!a.length)a.push(["Continuez comme ça","Semaine équilibrée. Gardez le même rythme et pensez au test VMA en fin de cycle."]);
+  return a}
+function carnetCard(){const k=cnKey(),c=DB.carnet[k]||{},m0=parse(k);
+  if(c.done)return `<div class="card carnet"><div class="lbl">Carnet de la semaine <span>du ${esc(shortDate(k))}</span></div>${cnAdvice(c,m0).map(x=>`<p><b>${esc(x[0])}.</b> ${esc(x[1])}</p>`).join("")}<button class="sacedit" data-cnedit="1">Modifier mes réponses</button></div>`;
+  return `<div class="card carnet"><div class="lbl">Carnet de la semaine <span>${Object.keys(c).filter(x=>x!="u").length}/${CQ.length+CT.length}</span></div><p class="muted" style="font-size:14px;margin:4px 0 0">Complétez les phrases : l'appli en tire des conseils pour la semaine prochaine.</p>
+   ${CQ.map(q=>`<div class="cq"><span>${esc(q[1])}</span><div class="chips">${q[2].map((t,i)=>`<button data-cq="${q[0]}" data-cv="${i}" aria-pressed="${c[q[0]]===i}">${esc(t)}</button>`).join("")}</div></div>`).join("")}
+   ${CT.map(q=>`<label class="ct">${esc(q[1])}<input type="text" data-ct="${q[0]}" value="${esc(c[q[0]]||"")}" maxlength="120" placeholder="…"></label>`).join("")}
+   <button class="btn" data-cnok="1" style="width:100%;margin-top:12px">Voir mes conseils</button></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cq],[data-cnok],[data-cnedit]");if(!b)return;const k=cnKey(),c=DB.carnet[k]||{};
+  if(b.dataset.cq){c[b.dataset.cq]=+b.dataset.cv;c.u=now();DB.carnet[k]=c;save();b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));return}
+  if(b.dataset.cnedit){c.done=false;c.u=now();DB.carnet[k]=c;save();rerender();return}
+  if(b.dataset.cnok){const miss=CQ.filter(q=>c[q[0]]==null);if(miss.length){toast("Complétez encore : « "+miss[0][1]+" … »");return}c.done=true;c.u=now();DB.carnet[k]=c;save();const nb=checkBadges();toast(nb.length?"Nouveau badge : "+nb[0].n:"Carnet enregistré : voici vos conseils");rerender()}});
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.ct)return;const k=cnKey(),c=DB.carnet[k]||{};c[t.dataset.ct]=t.value.trim();c.u=now();DB.carnet[k]=c;save()});
+
+/* ---------- tableau de tous les badges ---------- */
+function openBall(){checkBadges();const s=stats(),cats=[...new Set(BADGES.map(b=>b.cat))];const got=DB.badges.length;
+  $("#ballT").textContent="Tous les badges · "+got+"/"+BADGES.length;
+  $("#ballC").innerHTML=`<div class="ballsum"><div class="bar"><i style="width:${got/BADGES.length*100}%"></i></div><small>${(n=>n?n+" badge"+(n>1?"s":"")+" caché"+(n>1?"s":"")+" encore à découvrir…":"Tous les badges cachés découverts !")(BADGES.filter(b=>b.hid&&!DB.badges.includes(b.id)).length)}</small></div>`+cats.map(c=>{const L=BADGES.filter(b=>b.cat==c),g=L.filter(b=>DB.badges.includes(b.id)).length;
+    return `<h3>${esc(c)} <span>${g}/${L.length}</span></h3><table class="btab"><tbody>${L.map(b=>{const on=DB.badges.includes(b.id),[cu,go]=b.p(s),pc=Math.min(1,cu/go);
+      if(b.hid&&!on)return `<tr class="hid"><td><b class="bc">?</b></td><td><b>Badge caché</b><small>Continuez à vous entraîner pour le découvrir…</small></td><td></td></tr>`;
+      return `<tr class="${on?"on":""}"><td><b class="bc" style="--c:${b.c}">${esc(b.l)}</b></td><td><b>${esc(b.n)}</b><small>${esc(b.d)}</small>${on?"":`<div class="bar"><i style="width:${pc*100}%;background:${b.c}"></i></div>`}</td><td class="num">${on?`✓<small>${DB.bdgD&&DB.bdgD[b.id]?esc(shortDate(DB.bdgD[b.id])):""}</small>`:`${go<=1?"":fr(Math.min(cu,go),go<10?1:0)+" / "+fr(go,0)}`}</td></tr>`}).join("")}</tbody></table>`}).join("");
+  $("#ball").classList.add("on");document.body.style.overflow="hidden"}
+$("#bdgAllB").addEventListener("click",openBall);$("#ballX").addEventListener("click",()=>{$("#ball").classList.remove("on");document.body.style.overflow=""});
 
 /* ---------- export PDF du mois ---------- */
 $("#pdfGo").addEventListener("click",()=>{const m=parse(TODAY),f=new Date(m.getFullYear(),m.getMonth(),1);pdfRange(f,new Date(m.getFullYear(),m.getMonth()+1,0),f.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}),"mois")});
