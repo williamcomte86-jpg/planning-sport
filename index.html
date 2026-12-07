@@ -1588,6 +1588,7 @@ function gymVar(x,s){if(x.k!="gym")return x;const v=cycNum(s)%3;if(!v)return x;i
   return VCACHE[x.id+v]=y}
 function plan(s){const d=parse(s),i=dow(d),mv=((DB.moves||{})[wkKey(s)]||{}).m||{};
   for(const src in mv)if(mv[src]==i)return Object.assign({},gymVar(D[+src],s),{movedFrom:+src});
+  const rp=((DB.moves||{})[wkKey(s)]||{}).r||{};if(rp[i]!=null&&D[rp[i]]){const o=D[i];return Object.assign({},gymVar(D[rp[i]],s),{repl:1,replOf:o.k=="rest"?null:o.t,replMv:mv[i]})}
   if(mv[i]!=null)return Object.assign({},REST_MOVED,{movedTo:mv[i]});
   if(isBusy(s)&&(i==4||i==5))return REST_BUSY;
   return gymVar(D[i],s)}
@@ -1706,7 +1707,7 @@ function renderSeance(){
   ${x.k!="rest"&&isExp(sel)?`<div class="lightb on" style="background:light-dark(#eaf3ff,#101e33);border-color:light-dark(#bcd8ff,#1e3a66)"><div><b>Version express · 30 min</b><div style="font-size:14px;color:var(--soft)">L'essentiel de la séance pour les jours pressés.</div></div><button data-exp="0">Annuler</button></div>`:""}
   ${x.k=="rest"?recupCard(sel):""}
   ${sel==TODAY?tipCard(x):""}
-  ${moveCard(x)}
+  ${moveCard(x)}${replCard(x)}
   ${pesCard(x)}
   ${sel<=TODAY?formeCard(sel,x):""}
   ${x.k=="esc"?oldProjAlert():""}
@@ -1793,6 +1794,10 @@ $("#sess").addEventListener("click",e=>{
   if(t.dataset.mvto!=null){undoable("Séance reportée");const k=wkKey(sel),o=DB.moves[k]||{m:{}};o.m=Object.assign({},o.m);o.m[dow(parse(sel))]=+t.dataset.mvto;o.u=now();DB.moves[k]=o;DB.runs=DB.runs||{};DB.runs.mv=(DB.runs.mv||0)+1;DB.runsU=now();save();toast("Séance reportée");sel=ymd(add(mon(parse(sel)),+t.dataset.mvto));renderSeance();return}
   if(t.dataset.mvundo!=null){const k=wkKey(sel),o=DB.moves[k];if(o){o.m=Object.assign({},o.m);delete o.m[t.dataset.mvundo];o.u=now();save()}toast("Report annulé");renderSeance();return}
   if(t.id=="mvShow"){mvOpen=!mvOpen;renderSeance();return}
+  if(t.id=="rpShow"){rpOpen=!rpOpen;rpPick=null;renderSeance();return}
+  if(t.dataset.rpt){rpPick=rpPick==t.dataset.rpt?null:t.dataset.rpt;buzz(10);renderSeance();return}
+  if(t.dataset.rpgo!=null&&rpPick){undoable("Séance remplacée");const k=wkKey(sel),i=dow(parse(sel)),o=DB.moves[k]||{m:{}},to=+t.dataset.rpgo;o.m=Object.assign({},o.m);o.r=Object.assign({},o.r);o.r[i]=REPT[rpPick][0];if(to>=0)o.m[i]=to;o.u=now();DB.moves[k]=o;save();toast("Séance remplacée"+(to>=0?" · l'autre est reportée à "+DN[to]:""));rpOpen=false;rpPick=null;renderSeance();window.scrollTo({top:0,behavior:"smooth"});return}
+  if(t.dataset.rpundo!=null){undoable("Remplacement annulé");const k=wkKey(sel),o=DB.moves[k],i=t.dataset.rpundo;if(o){o.m=Object.assign({},o.m);o.r=Object.assign({},o.r);delete o.r[i];delete o.m[i];o.u=now();save()}toast("Remplacement annulé");renderSeance();return}
   if(t.id=="pesOk"){const v=parseFloat(String($("#pesIn").value).replace(",","."));if(v>0){const l=lg(sel)||{t:plan(sel).k};l.pdc=v;l.u=now();if(!DB.log[sel]||DB.log[sel].del)DB.log[sel]=l;else{DB.log[sel].pdc=v;DB.log[sel].u=now()}P.pdc=v;P.u=now();save();toast("Pesée enregistrée : "+fr(v)+" kg");renderSeance()}return}
   if(t.id=="bUndo"){undoable("Dernier bloc retiré");const b=DB.blocs[sel];if(!b)return;if(b.l&&b.l.length){const e=b.l.pop();if(e.ok){b.h.pop();b.c[e.g]=Math.max(0,(b.c[e.g]||1)-1)}if(e.ph)IDB.del(e.ph)}else if(b.h&&b.h.length){const g=b.h.pop();b.c[g]=Math.max(0,(b.c[g]||1)-1)}b.u=now();save();drawGrades();drawLast();drawThumbs();return}
   if(t.dataset.tr){const b=DB.blocs[sel],e=b&&b.l&&b.l[b.l.length-1];if(e){const n=+t.dataset.tr;e.n=e.n==n?undefined:n;if(e.n==1){if(!e.fl){e.fl=1;if(!e.ok){e.ok=1;b.h.push(e.g);b.c[e.g]=(b.c[e.g]||0)+1;drawGrades()}}}else if(e.fl)e.fl=undefined;b.u=now();save();buzz(10);drawLast()}return}
@@ -1870,7 +1875,14 @@ const fmtH=x=>Math.floor(x)+" h "+pad(Math.round((x%1)*60));
 const sleepRow=s=>{const o=DB.forme[s]||{},hh=sleepH(o);return `<div class="sleep"><label>Coucher<input type="time" data-sl="bed" value="${esc(o.bed||"")}"></label><label>Lever<input type="time" data-sl="wake" value="${esc(o.wake||"")}"></label><b id="slH">${hh!=null?fmtH(hh):""}</b><label class="ssc">Score de sommeil Samsung Health (0–100)<input type="number" data-sl="ssc" inputmode="numeric" min="0" max="100" placeholder="ex. 82" value="${o.ssc??""}"></label></div>`};
 /* report de séance */
 let mvOpen=false;const DN=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"];
-function moveCard(x){const s=sel,i=dow(parse(s)),k=wkKey(s);
+/* remplacer la séance du jour */
+const REPT={esc:[0,"🧗 Escalade"],gym:[2,"🏋️ Musculation"],tap:[1,"🏃 Tapis"]};let rpOpen=false,rpPick=null;
+function replCard(x){const s=sel,i=dow(parse(s));if(s<TODAY||isDone(s)||x.movedFrom!=null||x.movedTo!=null)return "";
+  if(x.repl)return `<div class="info plain rpc"><div><b>Séance remplacée : ${esc(x.t)}.</b>${x.replOf?`<br><span class="muted">Prévu à l'origine : ${esc(x.replOf)}${x.replMv!=null?` · reporté à ${DN[x.replMv]}`:" · non reporté"}.</span>`:""}<br><button class="lnk" data-rpundo="${i}">Annuler le remplacement</button></div></div>`;
+  const m0=mon(parse(s)),free=[];if(x.k!="rest")for(let j=0;j<7;j++){const d=ymd(add(m0,j));if(j==i||d<TODAY)continue;const p=plan(d);if(p.k=="rest"&&p.id!="reporte"&&!isDone(d))free.push(j)}
+  const opts=Object.keys(REPT).filter(t=>t!=x.k);
+  return `<div class="info plain rpc"><div style="flex:1"><button class="lnk" id="rpShow">${rpOpen?"Fermer":"⇄ Remplacer la séance par…"}</button>${rpOpen?`<div class="chips" style="margin-top:8px">${opts.map(t=>`<button data-rpt="${t}" aria-pressed="${rpPick==t}">${REPT[t][1]}</button>`).join("")}</div>${rpPick?(x.k=="rest"?`<div class="actions" style="margin-top:8px"><button class="btn" data-rpgo="-1">Valider</button></div>`:`<p class="muted" style="margin:10px 0 6px;font-size:13.5px">Et « ${esc(x.t)} », on la déplace où ?</p><div class="chips">${free.map(j=>`<button data-rpgo="${j}">${DN[j][0].toUpperCase()+DN[j].slice(1)} ${add(m0,j).getDate()}</button>`).join("")}<button data-rpgo="-1">Ne pas la reporter</button></div>`):""}`:""}</div></div>`}
+function moveCard(x){const s=sel,i=dow(parse(s)),k=wkKey(s);if(x.repl)return "";
   if(x.movedTo!=null)return `<div class="info plain"><div><b>Séance reportée à ${DN[x.movedTo]}.</b> <button class="lnk" data-mvundo="${i}">Annuler le report</button></div></div>`;
   if(x.movedFrom!=null)return `<div class="info plain"><div><b>Séance du ${DN[x.movedFrom]} reportée ici.</b> <button class="lnk" data-mvundo="${x.movedFrom}">Annuler</button></div></div>`;
   if(x.k=="rest"||isDone(s))return "";
