@@ -1819,7 +1819,9 @@ $("#sess").addEventListener("click",e=>{
 $("#days").addEventListener("click",e=>{const b=e.target.closest(".d");if(b){sel=b.dataset.s;renderSeance()}});
 $("#wPrev").addEventListener("click",()=>{sel=ymd(add(parse(sel),-7));renderSeance()});
 $("#wNext").addEventListener("click",()=>{sel=ymd(add(parse(sel),7));renderSeance()});
-let tx=null,ty=0;$("#sess").addEventListener("touchstart",e=>{tx=e.target.closest(".grades,.ldr,.tm,.water,.chips,.live,input,textarea")?null:e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+/* un élément qu'on fait défiler à l'horizontale (photos, listes…) ne doit pas changer de jour */
+const hScroll=el=>{for(let n=el;n&&n!=document.body;n=n.parentElement){if(n.scrollWidth>n.clientWidth+2){const o=getComputedStyle(n).overflowX;if(o=="auto"||o=="scroll")return true}}return false};
+let tx=null,ty=0;$("#sess").addEventListener("touchstart",e=>{tx=e.target.closest(".grades,.ldr,.tm,.water,.chips,.live,input,textarea,img,.thumbs,.bdg")||hScroll(e.target)?null:e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 $("#sess").addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>80&&Math.abs(e.changedTouches[0].clientY-ty)<Math.abs(dx)*.6){sel=ymd(add(parse(sel),dx<0?1:-1));swipeAnim("#v-seance",dx<0?1:-1);renderSeance();buzz(8)}},{passive:true});
 
 /* ---------- photos (IndexedDB) ---------- */
@@ -3258,7 +3260,7 @@ $("#undoB").addEventListener("click",()=>{if(!UNDO)return;const old=JSON.parse(U
   if(old.profil)old.profil.u=t;DB=old;clearTimeout(UNDO.tm);UNDO=null;$("#undo").classList.remove("on");XPC=null;localSave();clearTimeout(syT);syT=setTimeout(()=>sync(true),4000);toast("Action annulée");buzz(20);rerender();if($("#gm").classList.contains("on"))drawGym()});
 
 /* gestes : glisser pour changer de jour / de mois */
-(()=>{let X=0,Y=0,T=0,ok=false;const skip=el=>el.closest("input,textarea,select,.grades,.chips,.subt,.days,.sheet,.gm,.srch,.live,.ftiers,.xpw,.fig,canvas,svg.chart,.hed,.gmg,.tm,.water,.rpe,.acc,.seg,[data-noswipe]");
+(()=>{let X=0,Y=0,T=0,ok=false;const skip=el=>el.closest("input,textarea,select,.grades,.chips,.subt,.days,.sheet,.gm,.srch,.live,.ftiers,.xpw,.fig,canvas,svg.chart,.hed,.gmg,.tm,.water,.rpe,.acc,.seg,[data-noswipe]")||hScroll(el);
   document.addEventListener("touchstart",e=>{if(e.touches.length!=1||view!="calendrier"||skip(e.target)){ok=false;return}ok=true;X=e.touches[0].clientX;Y=e.touches[0].clientY;T=now()},{passive:true});
   document.addEventListener("touchend",e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-X,dy=t.clientY-Y;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6||now()-T>700)return;const d=dx<0?1:-1;
     if(view=="seance"){sel=ymd(add(parse(sel),d));swipeAnim("#v-seance",d);renderSeance()}else{$(d>0?"#cNext":"#cPrev").click();swipeAnim("#v-calendrier",d)}buzz(8)},{passive:true})})();
