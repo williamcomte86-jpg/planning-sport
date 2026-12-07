@@ -2688,7 +2688,12 @@ async function syncPhotos(){const want=new Set();for(const d in DB.blocs)for(con
   for(const k of gone){batch[PHF(k)]=null;done.push([k,{u:now(),d:1}]);r.del++}
   if(G)try{await flush()}catch(e){for(const [k,v] of done)DB.phx[k]=v;ch=true;batch={};done=[]}
   // recevoir celles qui manquent sur cet appareil
-  if(G&&G.user)for(const k of want){if(!on(k)||await IDB.get(k))continue;try{const x=await fetch(`https://gist.githubusercontent.com/${G.user}/${G.id}/raw/${PHF(k)}?t=${DB.phx[k].u}`);if(!x.ok)continue;await IDB.put(k,unb64(await x.text()));r.down++}catch(e){}}
+  const miss=[];for(const k of want)if(on(k)&&!(await IDB.get(k)))miss.push(k);
+  if(G&&miss.length){let api=null;
+    for(const k of miss){let t=null;
+      if(G.user&&!api)try{const x=await fetch(`https://gist.githubusercontent.com/${G.user}/${G.id}/raw/${PHF(k)}`,{cache:"no-store"});if(x.ok)t=await x.text()}catch(e){}
+      if(!t){if(!api)api=(await gh("/gists/"+G.id)).files||{};const f=api[PHF(k)];if(f){t=f.content;if(f.truncated||!t)try{t=await(await fetch(f.raw_url)).text()}catch(e){t=null}}}
+      if(t)try{await IDB.put(k,unb64(t));r.down++}catch(e){}}}
   if(ch){localSave();const body={files:{"planning-sport.json":{content:JSON.stringify(DB)}}};const gid=store.get("sport-gist",null);if(gid)await gh("/gists/"+gid,{method:"PATCH",body:JSON.stringify(body)})}
   return r}
 $("#syncGo").addEventListener("click",()=>{TOK=$("#tok").value.trim();store.set("sport-token",TOK);if(!TOK){toast("Collez d'abord le jeton");return}sync(false)});
@@ -3457,7 +3462,7 @@ let BE=null;
 function rebuildBloc(b){b.c={};b.h=[];(b.l||[]).forEach(e=>{if(e.ok){b.c[e.g]=(b.c[e.g]||0)+1;b.h.push(e.g)}})}
 function openBE(i){const b=DB.blocs[sel],e=b&&b.l&&b.l[i];if(!e)return;BE={i,e:Object.assign({},e)};$("#beC").scrollTop=0;drawBE();$("#beC").scrollTop=0;$("#be").classList.add("on")}
 async function loadBEph(){const e=BE&&BE.e,el=$("#bePh");if(!e||!el)return;let u=null,src="";if(e.ph){u=await phUrl(e.ph);src="Photo du bloc"}if(!u&&e.pj&&DB.proj[e.pj]&&DB.proj[e.pj].photo){u=DB.proj[e.pj].photo;src="Photo du projet « "+(DB.proj[e.pj].name||"")+" »"}
-  el.innerHTML=u?`<img src="${u}" alt="${esc(src)}"><span>${esc(src)}</span>`:`<div class="bephs">Pas de photo pour ce bloc</div>`;BE.phk=(e.ph||"")+"|"+(e.pj||"")}
+  el.innerHTML=u?`<img src="${u}" alt="${esc(src)}"><span>${esc(src)}</span>`:e.ph?`<div class="bephs">📡 Photo prise sur un autre appareil, pas encore reçue ici.<br><button class="lnk" data-bsync="1" style="margin-top:6px">Synchroniser maintenant</button></div>`:`<div class="bephs">Pas de photo pour ce bloc</div>`;BE.phk=(e.ph||"")+"|"+(e.pj||"")}
 function drawBE(){const C=$("#beC"),st=C.scrollTop,wy=window.scrollY,oph=$("#bePh"),keepPh=oph&&BE.phk==(BE.e.ph||"")+"|"+(BE.e.pj||"")&&oph.querySelector("img")?oph.innerHTML:null;drawBE0(keepPh);
   const fix=()=>{C.scrollTop=st;if(Math.abs(window.scrollY-wy)>2)window.scrollTo(0,wy)};fix();requestAnimationFrame(fix);setTimeout(fix,80)}
 function drawBE0(keepPh){const e=BE.e,cur=gC(e.g)||{},lv=String(e.g).slice(-1);if(keepPh==null){BE.phk=null;setTimeout(loadBEph,0)}
@@ -3473,6 +3478,7 @@ function drawBE0(keepPh){const e=BE.e,cur=gC(e.g)||{},lv=String(e.g).slice(-1);i
    <div class="actions" style="margin-top:16px"><button class="btn ghost" id="beDel" style="color:#d93a2b">Supprimer</button><button class="btn" id="beOk">Enregistrer</button></div><button class="hors" id="beX">Annuler</button>`}
 $("#be").addEventListener("click",ev=>{if(ev.target.id=="be"||ev.target.id=="beX"){$("#be").classList.remove("on");return}const t=ev.target.closest("button");if(!t||!BE)return;const e=BE.e;
   if(t.dataset.bcam){$("#bePhF").click();return}
+  if(t.dataset.bsync){if(!TOK){toast("Synchro non configurée sur cet appareil");return}toast("Synchronisation…");sync(false).then(()=>{if(BE)loadBEph()});return}
   if(t.dataset.bphx){e.ph=null;e.phx=1;buzz(10);drawBE();return}
   if(t.dataset.bc){e.g=t.dataset.bc+String(e.g).slice(-1)}else if(t.dataset.bl){e.g=(gC(e.g)||{}).k+t.dataset.bl}else if(t.dataset.bok){e.ok=t.dataset.bok=="1"?1:0;if(!e.ok){e.fl=undefined;if(e.n==1)e.n=undefined}}
   else if(t.dataset.btr){const n=+t.dataset.btr;e.n=e.n==n?undefined:n;e.fl=e.n==1?1:undefined;if(e.n==1)e.ok=1}else if(t.dataset.bs){styToggle(e,t.dataset.bs);const ss=sty(e);$("#beC").querySelectorAll("[data-bs]").forEach(x=>x.setAttribute("aria-pressed",ss.includes(x.dataset.bs)));buzz(10);t.blur();return}else if(t.dataset.bh){e.hc=e.hc==t.dataset.bh?undefined:t.dataset.bh;$("#beC").querySelectorAll("[data-bh]").forEach(x=>x.setAttribute("aria-pressed",e.hc==x.dataset.bh));buzz(10);t.blur();return}
