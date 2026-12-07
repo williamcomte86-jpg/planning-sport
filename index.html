@@ -1497,7 +1497,7 @@ if(!DB){DB={v:1,profil:Object.assign({},DEF,store.get("sport-profil",{}),{u:0}),
   const L=store.get("sport-log",{});for(const k in L)DB.log[k]=Object.assign({u:1},L[k]);
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("sport-chk-"))DB.chk[k.slice(10)]=Object.assign({u:1},store.get(k,{}))}}catch(e){}
   store.set("sport-db",DB)}
-for(const k of ["log","chk","eau","blocs","ch","tests","series","proj","extra"])DB[k]=DB[k]||{};DB.vp=DB.vp||{done:{},u:0};for(const k of ["forme","sac","moves","busy","defis","pesee","hr","carnet","bdgD","wdef","taille","mens","daily","goals","fing","pain","elite"])DB[k]=DB[k]||{};{const d=new Date(Date.now()-60*864e5),lim=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");for(const k in DB.hr)if(k<lim)delete DB.hr[k]}DB.prefs=Object.assign({u:0,theme:"auto",oled:false,autoRest:false,restLast:{}},DB.prefs||{});DB.badges=DB.badges||[];DB.music=DB.music||{u:0};
+for(const k of ["log","chk","eau","blocs","ch","tests","series","proj","extra"])DB[k]=DB[k]||{};DB.vp=DB.vp||{done:{},u:0};for(const k of ["forme","sac","moves","busy","defis","pesee","hr","carnet","bdgD","wdef","taille","mens","daily","goals","fing","pain","elite","phx"])DB[k]=DB[k]||{};{const d=new Date(Date.now()-60*864e5),lim=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");for(const k in DB.hr)if(k<lim)delete DB.hr[k]}DB.prefs=Object.assign({u:0,theme:"auto",oled:false,autoRest:false,restLast:{}},DB.prefs||{});DB.badges=DB.badges||[];DB.music=DB.music||{u:0};
 let P=DB.profil=Object.assign({},DEF,DB.profil);
 let mode=DB.mode||"soir";
 const localSave=()=>store.set("sport-db",DB);
@@ -2647,7 +2647,7 @@ $("#icsGo").addEventListener("click",()=>{
 /* ---------- synchronisation (gist GitHub) ---------- */
 function newer(a,b){return(b&&(b.u||0)>((a&&a.u)||0))?b:a}
 function mm(a={},b={}){const o=Object.assign({},a);for(const k in b)o[k]=newer(o[k],b[k]);return o}
-function merge(A,B){const R=Object.assign({},A);R.profil=newer(A.profil,B.profil)||A.profil;R.log=mm(A.log,B.log);R.chk=mm(A.chk,B.chk);R.eau=mm(A.eau,B.eau);R.blocs=mm(A.blocs,B.blocs);R.tests=mm(A.tests,B.tests);R.music=newer(A.music,B.music)||A.music;R.prefs=newer(A.prefs,B.prefs)||A.prefs;R.series=mm(A.series,B.series);R.proj=mm(A.proj,B.proj);R.extra=mm(A.extra,B.extra);R.vp=newer(A.vp,B.vp)||A.vp;R.forme=mm(A.forme,B.forme);R.carnet=mm(A.carnet,B.carnet);R.wdef=mm(A.wdef,B.wdef);R.taille=mm(A.taille,B.taille);R.mens=mm(A.mens,B.mens);R.daily=mm(A.daily,B.daily);R.goals=mm(A.goals,B.goals);R.fing=mm(A.fing,B.fing);R.pain=mm(A.pain,B.pain);R.elite=mm(A.elite,B.elite);R.runs=(A.runsU||0)>=(B.runsU||0)?A.runs:B.runs;R.runsU=Math.max(A.runsU||0,B.runsU||0);R.bdgD=Object.assign({},B.bdgD||{},A.bdgD||{});R.moves=mm(A.moves,B.moves);R.hr=mm(A.hr,B.hr);R.busy=mm(A.busy,B.busy);R.defis=mm(A.defis,B.defis);R.sac=mm(A.sac,B.sac);
+function merge(A,B){const R=Object.assign({},A);R.profil=newer(A.profil,B.profil)||A.profil;R.log=mm(A.log,B.log);R.chk=mm(A.chk,B.chk);R.eau=mm(A.eau,B.eau);R.blocs=mm(A.blocs,B.blocs);R.tests=mm(A.tests,B.tests);R.music=newer(A.music,B.music)||A.music;R.prefs=newer(A.prefs,B.prefs)||A.prefs;R.series=mm(A.series,B.series);R.proj=mm(A.proj,B.proj);R.extra=mm(A.extra,B.extra);R.vp=newer(A.vp,B.vp)||A.vp;R.forme=mm(A.forme,B.forme);R.carnet=mm(A.carnet,B.carnet);R.wdef=mm(A.wdef,B.wdef);R.taille=mm(A.taille,B.taille);R.mens=mm(A.mens,B.mens);R.daily=mm(A.daily,B.daily);R.goals=mm(A.goals,B.goals);R.fing=mm(A.fing,B.fing);R.pain=mm(A.pain,B.pain);R.elite=mm(A.elite,B.elite);R.phx=mm(A.phx,B.phx);R.phg=newer(A.phg,B.phg)||A.phg||B.phg;R.runs=(A.runsU||0)>=(B.runsU||0)?A.runs:B.runs;R.runsU=Math.max(A.runsU||0,B.runsU||0);R.bdgD=Object.assign({},B.bdgD||{},A.bdgD||{});R.moves=mm(A.moves,B.moves);R.hr=mm(A.hr,B.hr);R.busy=mm(A.busy,B.busy);R.defis=mm(A.defis,B.defis);R.sac=mm(A.sac,B.sac);
   R.ch={};for(const k of new Set([...Object.keys(A.ch||{}),...Object.keys(B.ch||{})]))R.ch[k]=mm((A.ch||{})[k],(B.ch||{})[k]);
   R.badges=[...new Set([...(A.badges||[]),...(B.badges||[])])];R.v=1;R.mode=A.mode;return R}
 let TOK=store.get("sport-token","");$("#tok").value=TOK;
@@ -2663,10 +2663,34 @@ async function sync(quiet){
     const body={description:"planning-sport-data",files:{"planning-sport.json":{content:JSON.stringify(DB)}}};
     if(id)await gh("/gists/"+id,{method:"PATCH",body:JSON.stringify(body)});else{const g=await gh("/gists",{method:"POST",body:JSON.stringify(Object.assign({public:false},body))});id=g.id}
     store.set("sport-gist",id);localSave();store.set("sport-lastsync",now());sst("Synchronisé le "+new Date().toLocaleString("fr-FR"));fillProf();fillMu();applyTheme();
+    try{const r=await syncPhotos();if(r.up||r.down||r.del){sst("Synchronisé le "+new Date().toLocaleString("fr-FR")+" · photos : "+[r.up?r.up+" envoyée"+(r.up>1?"s":""):"",r.down?r.down+" reçue"+(r.down>1?"s":""):"",r.del?r.del+" supprimée"+(r.del>1?"s":""):""].filter(Boolean).join(", "));if(r.down)try{drawLast();drawThumbs();if(BE&&$("#be").classList.contains("on"))loadBEph()}catch(e){}}}catch(e){sst("Synchronisé · photos en attente ("+e.message+")")}
     if(!quiet){toast("Synchronisé");rerender()}
   }catch(e){sst("Échec de la synchro ("+e.message+")");if(!quiet)toast("Échec de la synchro")}
   syncing=false;
 }
+/* photos des blocs : un gist secret à part (« planning-sport-photos »), un fichier texte par photo.
+   DB.phx garde la liste de ce qui est en ligne, pour ne jamais retélécharger tout le gist. */
+const PHF=id=>"photo-"+id+".txt";
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(blob)});
+const unb64=t=>{const s=atob(t.trim()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:"image/jpeg"})};
+async function syncPhotos(){const want=new Set();for(const d in DB.blocs)for(const e of (DB.blocs[d].l||[]))if(e&&e.ph)want.add(e.ph);
+  DB.phx=DB.phx||{};const on=k=>DB.phx[k]&&!DB.phx[k].d,r={up:0,down:0,del:0};let ch=false;
+  const up=[...want].filter(k=>!on(k)),gone=Object.keys(DB.phx).filter(k=>on(k)&&!want.has(k));
+  // le gist des photos (créé au premier envoi)
+  let G=DB.phg&&DB.phg.id?DB.phg:null;
+  if(!G&&(up.length||gone.length)){const l=await gh("/gists?per_page=100");const g=l.find(g=>g.description=="planning-sport-photos");
+    if(g)G={id:g.id,user:g.owner&&g.owner.login,u:now()};else{const n=await gh("/gists",{method:"POST",body:JSON.stringify({public:false,description:"planning-sport-photos",files:{"LISEZMOI.txt":{content:"Photos des blocs de l'appli Planning sport (une photo par fichier, en base64)."}}})});G={id:n.id,user:n.owner&&n.owner.login,u:now()}}
+    DB.phg=G;ch=true}
+  // envoyer les nouvelles, supprimer celles qui ne servent plus (par paquets)
+  let batch={},size=0,done=[];const flush=async()=>{if(!Object.keys(batch).length)return;await gh("/gists/"+G.id,{method:"PATCH",body:JSON.stringify({files:batch})});for(const [k,v] of done)DB.phx[k]=v;ch=true;batch={};size=0;done=[]};
+  for(const k of up){const b=await IDB.get(k);if(!b)continue;const t=await b64(b);batch[PHF(k)]={content:t};done.push([k,{u:now()}]);size+=t.length;r.up++;if(size>600000)await flush()}
+  if(G)await flush();
+  for(const k of gone){batch[PHF(k)]=null;done.push([k,{u:now(),d:1}]);r.del++}
+  if(G)try{await flush()}catch(e){for(const [k,v] of done)DB.phx[k]=v;ch=true;batch={};done=[]}
+  // recevoir celles qui manquent sur cet appareil
+  if(G&&G.user)for(const k of want){if(!on(k)||await IDB.get(k))continue;try{const x=await fetch(`https://gist.githubusercontent.com/${G.user}/${G.id}/raw/${PHF(k)}?t=${DB.phx[k].u}`);if(!x.ok)continue;await IDB.put(k,unb64(await x.text()));r.down++}catch(e){}}
+  if(ch){localSave();const body={files:{"planning-sport.json":{content:JSON.stringify(DB)}}};const gid=store.get("sport-gist",null);if(gid)await gh("/gists/"+gid,{method:"PATCH",body:JSON.stringify(body)})}
+  return r}
 $("#syncGo").addEventListener("click",()=>{TOK=$("#tok").value.trim();store.set("sport-token",TOK);if(!TOK){toast("Collez d'abord le jeton");return}sync(false)});
 $("#tokDel").addEventListener("click",()=>{TOK="";store.set("sport-token","");store.set("sport-gist",null);$("#tok").value="";sst("Jeton oublié sur cet appareil")});
 window.addEventListener("online",()=>sync(true));
