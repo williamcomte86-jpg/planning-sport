@@ -1454,6 +1454,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--org);outline:none}
 .styg button{border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:36px;padding:0 10px;font-size:13px;font-weight:600;color:var(--ink)}
 .styg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .pks span{font-weight:600;text-transform:none;letter-spacing:0}
+html{overflow-anchor:none}
 .ybtn{width:100%;border:0;border-radius:24px;min-height:104px;color:#fff;text-align:left;padding:18px 20px;background:linear-gradient(120deg,#0f1322,#27338a 45%,#ff5d1f);position:relative;overflow:hidden}
 .ybtn span{display:block;font:800 26px/1.05 var(--fh);letter-spacing:-.03em}.ybtn small{font-size:14px;opacity:.85}
 .ybtn::after{content:"2026";position:absolute;right:14px;bottom:-14px;font:800 76px/1 var(--fh);opacity:.14;letter-spacing:-.05em}
@@ -1603,7 +1604,7 @@ let WL=null;const wake=async on=>{try{if(on&&navigator.wakeLock&&!WL)WL=await na
 const VIEWS={accueil:"v-home",seance:"v-seance",calendrier:"v-cal",chrono:"v-chrono",defis:"v-defis",suivi:"v-suivi",plus:"v-plus"};
 const TITLES={accueil:"Accueil",seance:"Séance",calendrier:"Agenda",chrono:"Chrono",defis:"Défis",suivi:"Suivi",plus:"Réglages"};
 let view="accueil",sel=TODAY;
-let lastMain="accueil";
+let lastMain="accueil",NAVT=0;
 $("#gearB").addEventListener("click",e=>{if(view=="plus"){e.preventDefault();location.hash="#"+lastMain}});
 const VORD=["accueil","seance","calendrier","chrono","defis","suivi","plus"];
 function go(){
@@ -1612,7 +1613,7 @@ function go(){
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==VIEWS[view]));
   $("#gearB").toggleAttribute("aria-current",view=="plus");if(view=="plus")$("#gearB").setAttribute("aria-current","page");
   document.querySelectorAll(".nav a").forEach(a=>{if(a.getAttribute("href")=="#"+view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  rerender();window.scrollTo({top:0});
+  NAVT=Date.now();rerender();window.scrollTo({top:0});
 }
 const rerender=()=>{if(view=="defis"){header();drawWD();drawDefi()}else if(view=="plus"){header();drawVP();drawBk();drawRewSel();applyAcc();drawAmb()}else if(view=="chrono"){header();drawSw(true);drawTset()}else if(view=="seance")renderSeance();else if(view=="calendrier")renderCal();else if(view=="suivi")renderSuivi();else if(view=="accueil")renderHome();else header()};
 window.addEventListener("hashchange",go);
@@ -1820,8 +1821,8 @@ function squeeze(f,max,q){return new Promise((res,rej)=>{const img=new Image();i
 const HOLD={rose:["Rose","#ff7fb8"],violet:["Violet","#8a3cc8"],vert:["Vert","#2fa35a"],bleu:["Bleu","#2f7ad8"],noir:["Noir","#1d1f26"],bois:["Bois","#b07a45"],rocher:["Rocher","#8d8a80"],rouge:["Rouge","#d93a2b"],orange:["Orange","#ff8a1f"],blanc:["Blanc","#f4f4f0"],jaune:["Jaune","#ffd23a"]};
 const holdDot=k=>HOLD[k]?`<i class="hdot" style="--h:${HOLD[k][1]}" title="Prises ${HOLD[k][0]}"></i>`:"";
 const holdRow=(attr,cur)=>`<div class="hrow">${Object.keys(HOLD).map(k=>`<button type="button" ${attr}="${k}" aria-pressed="${cur==k}" style="--h:${HOLD[k][1]}"><i></i>${HOLD[k][0]}</button>`).join("")}</div>`;
-const STY={dalle:"Dalle",vertical:"Vertical",devers:"Dévers",diedre:"Dièdre",volumes:"Volumes",regl:"Réglettes",plats:"Plats",pinces:"Pinces",bacs:"Bacs",trous:"Trous / bi-doigts",inv:"Inversées",dyna:"Dynamique",coordo:"Coordination",compr:"Compression",crochet:"Crochets talon/pointe",start:"Start dur",equi:"Équilibre",force:"Force / statique",resist:"Résistance",trav:"Traversée",murplat:"Mur plat",gratt:"Grattons / micros",boules:"Boules",arq:"Arquées",pincl:"Pinces larges",ecail:"Écailles / lames",rails:"Rails",pvol:"Prises sur volume",jete:"Jeté / lancé",bloq:"Blocage",piedh:"Pied haut",chpied:"Changement de pied",lolo:"Lolotte",gaston:"Gaston",ecart:"Écart",oppo:"Opposition"};
-const STYG=[["Mur",["dalle","murplat","vertical","devers","diedre","volumes"]],["Prises",["regl","arq","gratt","plats","boules","pinces","pincl","bacs","trous","inv","ecail","rails","pvol"]],["Mouvement",["dyna","jete","coordo","bloq","compr","crochet","piedh","chpied","lolo","gaston","ecart","oppo","start"]],["Autre",["equi","force","resist","trav"]]];
+const STY={dalle:"Dalle",vertical:"Vertical",devers:"Dévers",diedre:"Dièdre",volumes:"Volumes",regl:"Réglettes",plats:"Plats",pinces:"Pinces",bacs:"Bacs",trous:"Trous / bi-doigts",inv:"Inversées",dyna:"Dynamique",coordo:"Coordination",compr:"Compression",crochet:"Crochets talon/pointe",start:"Start dur",equi:"Équilibre",force:"Force / statique",resist:"Résistance",trav:"Traversée",simple:"Simple",murplat:"Mur plat",gratt:"Grattons / micros",boules:"Boules",arq:"Arquées",pincl:"Pinces larges",ecail:"Écailles / lames",rails:"Rails",pvol:"Prises sur volume",jete:"Jeté / lancé",bloq:"Blocage",piedh:"Pied haut",chpied:"Changement de pied",lolo:"Lolotte",gaston:"Gaston",ecart:"Écart",oppo:"Opposition"};
+const STYG=[["Mur",["dalle","murplat","vertical","devers","diedre","volumes"]],["Prises",["regl","arq","gratt","plats","boules","pinces","pincl","bacs","trous","inv","ecail","rails","pvol"]],["Mouvement",["dyna","jete","coordo","bloq","compr","crochet","piedh","chpied","lolo","gaston","ecart","oppo","start"]],["Autre",["simple","equi","force","resist","trav"]]];
 const sty=e=>e?(e.ss||(e.s?[e.s]:[])):[];
 const styTxt=e=>sty(e).map(k=>STY[k]).filter(Boolean).join(", ");
 function styToggle(e,k){const a=sty(e).slice(),i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);delete e.s;if(a.length)e.ss=a;else delete e.ss}
@@ -3425,6 +3426,9 @@ $("#be").addEventListener("click",ev=>{if(ev.target.id=="be"||ev.target.id=="beX
   if(!GR.includes(e.g))return;buzz(10);drawBE()});
 $("#be").addEventListener("change",ev=>{if(ev.target.id!="bePhF"||!BE)return;const f=ev.target.files[0];ev.target.value="";if(!f)return;squeeze(f,800,.6).then(async blob=>{const id="ph"+now().toString(36);await IDB.put(id,blob);BE.e.ph=id;toast("Photo ajoutée");drawBE()})});
 document.addEventListener("click",ev=>{const t=ev.target.closest("[data-bed]");if(t){ev.stopPropagation();openBE(+t.dataset.bed)}},true);
+/* garder la position de défilement quand une partie de l'écran est redessinée */
+(()=>{const keep=f=>function(...a){const sy=window.scrollY,t0=Date.now();const r=f.apply(this,a);if(t0-NAVT>500&&sy>0){const fix=()=>{if(Date.now()-NAVT>500&&Math.abs(window.scrollY-sy)>24)window.scrollTo(0,sy)};fix();requestAnimationFrame(fix);setTimeout(fix,60)}return r};
+  renderSeance=keep(renderSeance);renderHome=keep(renderHome);renderSuivi=keep(renderSuivi);renderCal=keep(renderCal);drawDefi=keep(drawDefi);drawProj=keep(drawProj);drawLast=keep(drawLast);drawGrades=keep(drawGrades)})();
 /* ---------- accueil ---------- */
 const HI={wk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
  eau:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>',
