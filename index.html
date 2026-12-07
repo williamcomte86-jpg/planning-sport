@@ -1880,8 +1880,8 @@ const REPT={esc:[0,"🧗 Escalade"],gym:[2,"🏋️ Musculation"],tap:[1,"🏃 T
 function replCard(x){const s=sel,i=dow(parse(s));if(s<TODAY||isDone(s)||x.movedFrom!=null||x.movedTo!=null)return "";
   if(x.repl)return `<div class="info plain rpc"><div><b>Séance remplacée : ${esc(x.t)}.</b>${x.replOf?`<br><span class="muted">Prévu à l'origine : ${esc(x.replOf)}${x.replMv!=null?` · reporté à ${DN[x.replMv]}`:" · non reporté"}.</span>`:""}<br><button class="lnk" data-rpundo="${i}">Annuler le remplacement</button></div></div>`;
   const m0=mon(parse(s)),free=[];if(x.k!="rest")for(let j=0;j<7;j++){const d=ymd(add(m0,j));if(j==i||d<TODAY)continue;const p=plan(d);if(p.k=="rest"&&p.id!="reporte"&&!isDone(d))free.push(j)}
-  const opts=Object.keys(REPT).filter(t=>t!=x.k);
-  return `<div class="info plain rpc"><div style="flex:1"><button class="lnk" id="rpShow">${rpOpen?"Fermer":"⇄ Remplacer la séance par…"}</button>${rpOpen?`<div class="chips" style="margin-top:8px">${opts.map(t=>`<button data-rpt="${t}" aria-pressed="${rpPick==t}">${REPT[t][1]}</button>`).join("")}</div>${rpPick?(x.k=="rest"?`<div class="actions" style="margin-top:8px"><button class="btn" data-rpgo="-1">Valider</button></div>`:`<p class="muted" style="margin:10px 0 6px;font-size:13.5px">Et « ${esc(x.t)} », on la déplace où ?</p><div class="chips">${free.map(j=>`<button data-rpgo="${j}">${DN[j][0].toUpperCase()+DN[j].slice(1)} ${add(m0,j).getDate()}</button>`).join("")}<button data-rpgo="-1">Ne pas la reporter</button></div>`):""}`:""}</div></div>`}
+  const opts=Object.keys(REPT).filter(t=>t!=x.k),pk=plan(ymd(add(parse(s),-1))).k;
+  return `<div class="info plain rpc"><div style="flex:1"><button class="lnk" id="rpShow">${rpOpen?"Fermer":"⇄ Remplacer la séance par…"}</button>${rpOpen?`<div class="chips" style="margin-top:8px">${opts.map(t=>`<button data-rpt="${t}" aria-pressed="${rpPick==t}">${REPT[t][1]}${pk==t?" · allégée":""}</button>`).join("")}</div>${rpPick?(x.k=="rest"?`<div class="actions" style="margin-top:8px"><button class="btn" data-rpgo="-1">Valider</button></div>`:`<p class="muted" style="margin:10px 0 6px;font-size:13.5px">Et « ${esc(x.t)} », on la déplace où ?</p><div class="chips">${free.map(j=>`<button data-rpgo="${j}">${DN[j][0].toUpperCase()+DN[j].slice(1)} ${add(m0,j).getDate()}</button>`).join("")}<button data-rpgo="-1">Ne pas la reporter</button></div>`):""}`:""}</div></div>`}
 function moveCard(x){const s=sel,i=dow(parse(s)),k=wkKey(s);if(x.repl)return "";
   if(x.movedTo!=null)return `<div class="info plain"><div><b>Séance reportée à ${DN[x.movedTo]}.</b> <button class="lnk" data-mvundo="${i}">Annuler le report</button></div></div>`;
   if(x.movedFrom!=null)return `<div class="info plain"><div><b>Séance du ${DN[x.movedFrom]} reportée ici.</b> <button class="lnk" data-mvundo="${x.movedFrom}">Annuler</button></div></div>`;
@@ -1976,7 +1976,8 @@ $("#rX").addEventListener("click",stopRest);$("#rfX").addEventListener("click",s
 
 /* ---------- séries muscu ---------- */
 const SER_REST={sq:150,rdl:120,bul:90,mil:90,dc:90};
-const nSer0=e=>{const m=String(val(e[2])).match(/^(\d+)\s*×/);return m?+m[1]:3};const isLight=d=>!!(DB.chk[d]||{}).light;const nSer=e=>{let n=nSer0(e);if(isExp(sel)&&plan(sel).k=="gym")n=Math.min(2,n);return isLight(sel)&&plan(sel).k=="gym"&&n>1?n-1:n};
+const nSer0=e=>{const m=String(val(e[2])).match(/^(\d+)\s*×/);return m?+m[1]:3};const autoLight=d=>{const x=plan(d);if(!x.repl||x.k=="rest")return false;return plan(ymd(add(parse(d),-1))).k==x.k};
+const isLight=d=>{const c=DB.chk[d]||{};return c.light!=null?!!c.light:autoLight(d)};const nSer=e=>{let n=nSer0(e);if(isExp(sel)&&plan(sel).k=="gym")n=Math.min(2,n);return isLight(sel)&&plan(sel).k=="gym"&&n>1?n-1:n};
 function serBtn(e,id){const n=nSer(e),k=((DB.series[sel]||{})[e[3]])||0;return `<button type="button" class="ser${k>=n?" done":""}" data-ser="${e[3]}" data-n="${n}" data-id="${id}">${k>=n?`${n}/${n} séries faites ✓`:`Série ${k+1}/${n} faite`}</button>`}
 function doSerie(t){const ex=t.dataset.ser,n=+t.dataset.n,o=DB.series[sel]||{};let k=o[ex]||0;
   if(k>=n){o[ex]=0}else{k++;o[ex]=k}o.u=now();DB.series[sel]=o;save();buzz(25);
@@ -2831,7 +2832,7 @@ function lightWhy(d){const o=DB.forme[d]||{},h=sleepH(o),why=[];if(h!=null&&h<6)
   return why.join(" · ")}
 
 const LIGHTR={esc:"2 h maximum, pas de projets durs : volume facile, technique et grimpe fluide.",gym:"Une série de moins par exercice et charges à −10 % (déjà calculées ci-dessous).",tap:"Fractionné remplacé par 30 min de footing léger en zone 2."};
-function lightBanner(x){if(isLight(sel))return `<div class="lightb on"><div><b>Version allégée activée</b><div style="font-size:14px;color:var(--soft)">${esc(LIGHTR[x.k]||"")}</div></div><button data-light="0">Annuler</button></div>`;
+function lightBanner(x){if(isLight(sel))return `<div class="lightb on"><div><b>Version allégée activée</b>${(DB.chk[sel]||{}).light==null?`<div style="font-size:14px;font-weight:600;margin-top:2px">Automatique : même type de séance que la veille.</div>`:""}<div style="font-size:14px;color:var(--soft)">${esc(LIGHTR[x.k]||"")}</div></div><button data-light="0">Annuler</button></div>`;
   const w=sel==TODAY?lightWhy(sel):"";return w&&!(lg(sel)&&!lg(sel).del)?`<div class="lightb"><div><b>Petite forme</b> · ${esc(w)}<div style="font-size:14px;color:var(--soft)">${esc(LIGHTR[x.k]||"")}</div></div><button data-light="1">Alléger</button></div>`:""}
 
 /* escalade en direct */
