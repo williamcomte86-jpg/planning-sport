@@ -967,6 +967,7 @@ body.fo-on .rest{bottom:calc(92px + env(safe-area-inset-bottom))}
 <div class="undo" id="undo" role="status"><span id="undoT"></span><button id="undoB">Annuler</button></div>
 <div class="pk" id="pk" role="dialog" aria-modal="true" aria-label="Choisir mon animal"><div class="pkw"><div class="pkh"><div><b>Mon animal</b><span>Il s'affiche en haut de l'accueil et à côté de ton niveau</span></div><button id="pkX">Fermer</button></div><div id="pkC"></div></div></div>
 <div class="sx" id="sx" role="dialog" aria-modal="true" aria-label="Séance surprise"><div class="sxw" id="sxC"></div></div>
+<div class="sx" id="be" role="dialog" aria-modal="true" aria-label="Modifier le bloc"><div class="sxw" id="beC"></div></div>
 <div class="sheet-bg" id="fbg"></div>
 <div class="sheet" id="fSheet" role="dialog" aria-modal="true" aria-label="Fiche du bloc"><div class="wrap fiche" id="fC"></div></div>
 <div class="sheet-bg" id="pbg"></div>
@@ -1425,6 +1426,18 @@ input:focus,textarea:focus,select:focus{border-color:var(--org);outline:none}
 .rcl li:first-child button{border-top:0}
 .rck{flex:none;width:34px;height:34px;border-radius:11px;background:var(--panel2);display:grid;place-items:center;font-size:17px;font-weight:800}
 .rcl button[aria-pressed=true] .rck{background:#17a364;color:#fff}.rcl button[aria-pressed=true] span+span{text-decoration:line-through;opacity:.55}
+.lbr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%}
+.lbr em{font-style:normal;font-size:12px;font-weight:700;color:var(--soft);width:42px;text-transform:uppercase;letter-spacing:.04em}
+.lastb button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.blc{display:flex;flex-wrap:wrap;gap:6px}
+.blc button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:12px;min-height:38px;padding:0 10px;font-size:13px;font-weight:600}
+.blc button i{width:14px;height:14px;border-radius:5px;background:var(--c);box-shadow:inset 0 0 0 1px #0002}
+.blc button.ko{opacity:.6;border-style:dashed}
+.bec{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bec button{border:0;border-radius:12px;min-height:44px;font-weight:700;font-size:14px;background:var(--c);color:var(--t);box-shadow:inset 0 0 0 1px #0002}
+.bec button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.fpic{width:min(150px,36vw);margin:6px auto 4px;background:#ffffff1f;border-radius:28px;padding:10px}.fpic svg{display:block;width:100%;height:auto}
+.feel{margin:10px auto 0;max-width:440px;background:#ffffff26;border-radius:14px;padding:8px 12px;font-size:15px}
 .ybtn{width:100%;border:0;border-radius:24px;min-height:104px;color:#fff;text-align:left;padding:18px 20px;background:linear-gradient(120deg,#0f1322,#27338a 45%,#ff5d1f);position:relative;overflow:hidden}
 .ybtn span{display:block;font:800 26px/1.05 var(--fh);letter-spacing:-.03em}.ybtn small{font-size:14px;opacity:.85}
 .ybtn::after{content:"2026";position:absolute;right:14px;bottom:-14px;font:800 76px/1 var(--fh);opacity:.14;letter-spacing:-.05em}
@@ -1737,7 +1750,7 @@ $("#sess").addEventListener("click",e=>{
   if(t.dataset.ser){e.preventDefault();doSerie(t);return}
   if(t.dataset.pwin){openWin(t.dataset.pwin);return}
   if(t.dataset.ptry){const o=DB.proj[t.dataset.ptry];if(o){o.tries=(o.tries||0)+1;o.hist=Object.assign({},o.hist);o.hist[sel]=(o.hist[sel]||0)+1;o.u=now();save();buzz(15);drawProj();if(DB.prefs.autoRest){unlock();startRest(lastRest(plan(sel)),"Repos · essai "+o.tries+" sur "+(o.name||gL(o.g)),plan(sel).id)}}return}
-  if(t.dataset.fl){const b=DB.blocs[sel],e=b&&b.l&&b.l[b.l.length-1];if(e){e.fl=!e.fl;if(e.fl&&!e.ok){e.ok=1;b.h.push(e.g);b.c[e.g]=(b.c[e.g]||0)+1;drawGrades()}b.u=now();save();drawLast()}return}
+  if(t.dataset.fl){const b=DB.blocs[sel],e=b&&b.l&&b.l[b.l.length-1];if(e){e.fl=!e.fl;e.n=e.fl?1:(e.n==1?undefined:e.n);if(e.fl&&!e.ok){e.ok=1;b.h.push(e.g);b.c[e.g]=(b.c[e.g]||0)+1;drawGrades()}b.u=now();save();drawLast()}return}
   if(t.dataset.pedit){openProj(t.dataset.pedit);return}
   if(t.dataset.pview){pView=t.dataset.pview;pSecF=0;drawProj();return}
   if(t.dataset.sec){pSecF=pSecF==+t.dataset.sec?0:+t.dataset.sec;drawProj();return}
@@ -1754,6 +1767,7 @@ $("#sess").addEventListener("click",e=>{
   if(t.id=="mvShow"){mvOpen=!mvOpen;renderSeance();return}
   if(t.id=="pesOk"){const v=parseFloat(String($("#pesIn").value).replace(",","."));if(v>0){const l=lg(sel)||{t:plan(sel).k};l.pdc=v;l.u=now();if(!DB.log[sel]||DB.log[sel].del)DB.log[sel]=l;else{DB.log[sel].pdc=v;DB.log[sel].u=now()}P.pdc=v;P.u=now();save();toast("Pesée enregistrée : "+fr(v)+" kg");renderSeance()}return}
   if(t.id=="bUndo"){undoable("Dernier bloc retiré");const b=DB.blocs[sel];if(!b)return;if(b.l&&b.l.length){const e=b.l.pop();if(e.ok){b.h.pop();b.c[e.g]=Math.max(0,(b.c[e.g]||1)-1)}if(e.ph)IDB.del(e.ph)}else if(b.h&&b.h.length){const g=b.h.pop();b.c[g]=Math.max(0,(b.c[g]||1)-1)}b.u=now();save();drawGrades();drawLast();drawThumbs();return}
+  if(t.dataset.tr){const b=DB.blocs[sel],e=b&&b.l&&b.l[b.l.length-1];if(e){const n=+t.dataset.tr;e.n=e.n==n?undefined:n;if(e.n==1){if(!e.fl){e.fl=1;if(!e.ok){e.ok=1;b.h.push(e.g);b.c[e.g]=(b.c[e.g]||0)+1;drawGrades()}}}else if(e.fl)e.fl=undefined;b.u=now();save();buzz(10);drawLast()}return}
   if(t.dataset.st){const b=DB.blocs[sel],e=b&&b.l&&b.l[b.l.length-1];if(e){e.s=e.s==t.dataset.st?undefined:t.dataset.st;b.u=now();save();drawLast()}return}
   if(t.id=="bKo"){undoable("Dernier bloc modifié");const b=DB.blocs[sel],e=b&&b.l&&b.l[b.l.length-1];if(e){if(e.ok){e.ok=0;b.h.pop();b.c[e.g]=Math.max(0,(b.c[e.g]||1)-1);toast("Noté comme essai raté")}else{e.ok=1;b.h.push(e.g);b.c[e.g]=(b.c[e.g]||0)+1}b.u=now();save();drawGrades();drawLast()}return}
   if(t.id=="bCam"){$("#bPh").click();return}
@@ -1786,10 +1800,14 @@ const IDB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=
   async del(k){try{const d=await this.open();d.transaction("ph","readwrite").objectStore("ph").delete(k)}catch(e){}}};
 const URLS={};async function phUrl(id){if(URLS[id])return URLS[id];const b=await IDB.get(id);if(!b)return null;return URLS[id]=URL.createObjectURL(b)}
 function squeeze(f,max,q){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);c.toBlob(b=>b?res(b):rej(),"image/jpeg",q)};img.onerror=rej;img.src=URL.createObjectURL(f)})}
-const STY={dalle:"Dalle",devers:"Dévers",regl:"Réglettes",plats:"Plats",dyna:"Dynamique"};
+const STY={dalle:"Dalle",devers:"Dévers",diedre:"Dièdre",regl:"Réglettes",plats:"Plats",dyna:"Dynamique",start:"Start dur"};
 function drawLast(){drawLive();const el=$("#lastb");if(!el)return;const b=DB.blocs[sel],e=b&&b.l&&b.l[b.l.length-1];
   if(!e){el.innerHTML="";return}
-  el.innerHTML=`<div class="lastb"><span>Dernier bloc : ${gChip(e.g)}${e.ok?"":" (raté)"} · style ?</span><button data-fl="1" aria-pressed="${!!e.fl}">⚡ Flash</button>${Object.keys(STY).map(k=>`<button data-st="${k}" aria-pressed="${e.s==k}">${STY[k]}</button>`).join("")}<button class="ko" id="bKo">${e.ok?"✗ Raté":"✓ Réussi"}</button><button class="cam" id="bCam">${e.ph?"📷 Changer":"📷 Photo"}</button></div>`}
+  el.innerHTML=`<div class="lastb"><span>Dernier bloc : ${gChip(e.g)}${e.ok?"":" (raté)"}</span>
+   <div class="lbr"><em>Essais</em>${[1,2,3,4,5].map(n=>`<button data-tr="${n}" aria-pressed="${(e.n||(e.fl?1:0))==n}">${n==1?"⚡ 1":n==5?"5+":n}</button>`).join("")}</div>
+   <div class="lbr"><em>Style</em>${Object.keys(STY).map(k=>`<button data-st="${k}" aria-pressed="${e.s==k}">${STY[k]}</button>`).join("")}</div>
+   <div class="lbr"><button class="ko" id="bKo">${e.ok?"✗ Raté":"✓ Réussi"}</button><button class="cam" id="bCam">${e.ph?"📷 Changer":"📷 Photo"}</button><button data-bed="${b.l.length-1}">✏️ Modifier</button></div></div>
+   ${b.l.length>1?`<div class="bll"><div class="muted" style="font-size:13px;margin:10px 2px 6px">Blocs de la séance · touche pour modifier</div><div class="blc">${b.l.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<button data-bed="${i}" class="${x.ok?"":"ko"}" style="--c:${(gC(x.g)||{}).c||"#888"}"><i></i>${esc(gL(x.g))}${x.fl?" ⚡":x.n>1?" · "+(x.n>=5?"5+":x.n)+" ess.":""}${x.ok?"":" ✗"}${x.s?" · "+esc(STY[x.s]||""):""}</button>`).join("")}</div></div>`:""}`}
 async function drawThumbs(){const el=$("#thumbs");if(!el)return;const b=DB.blocs[sel],ls=(b&&b.l||[]).filter(e=>e.ph);el.innerHTML="";
   for(const e of ls){const u=await phUrl(e.ph);if(u){const i=document.createElement("img");i.src=u;i.alt="Bloc "+gL(e.g);i.onclick=()=>lbx(u,gL(e.g)+(e.fl?" · flash":"")+(e.s?" · "+STY[e.s]:"")+" · "+shortDate(sel));el.appendChild(i)}}}
 function lbx(u,t){$("#lbxI").src=u;$("#lbxT").textContent=t;$("#lbx").classList.add("on")}
@@ -2015,7 +2033,23 @@ function phases(kind){
   if(kind=="alpe"){ph.push({n:"Bourg-d'Oisans",v:"5 km/h",i:"2 %",d:300,c:"#1f86c4"});for(let k=21;k>=1;k--){const inc=Math.round(7+(21-k)/20*5);ph.push({n:"Virage "+k,v:k%7==0?"5,5 km/h":"5–5,5 km/h",i:inc+" %",d:100,c:k<=3?"#d93a2b":k%2?"#e8561b":"#b83c0c"})}ph.push({n:"Arrivée à l'Alpe",v:"4,5 km/h",i:"1 %",d:300,c:"#1fae6b"})}
   if(kind=="ventoux"){ph.push({n:"Bédoin",v:"5 km/h",i:"2 %",d:300,c:"#1f86c4"},{n:"La forêt",v:"5 km/h",i:"9 %",d:900,c:"#14804e"},{n:"Chalet Reynard",v:"5,5 km/h",i:"6 %",d:300,c:"#c99a00"},{n:"Le désert de pierres",v:"5 km/h",i:"10 %",d:600,c:"#8a6a00"},{n:"Le mistral",v:"4,5 km/h",i:"12 %",d:300,c:"#5a6185"},{n:"Sommet du Ventoux",v:"5 km/h",i:"13 %",d:120,c:"#d93a2b"},{n:"Descente",v:"4,5 km/h",i:"1 %",d:300,c:"#1fae6b"})}
   if(kind=="negatif"){[.62,.66,.70,.74,.78,.84].forEach((q,k)=>ph.push({n:"Palier "+(k+1)+"/6",v:sp(q),i:"1 %",d:300,c:["#1f86c4","#1f86c4","#c99a00","#c99a00","#e8561b","#d93a2b"][k]}));ph.push({n:"Retour au calme",v:sp(.55),i:"1 %",d:300,c:"#1fae6b"})}
-  if(kind=="etir"){[["Avant-bras : fléchisseurs","Bras tendu, paume vers l'avant, tirer doucement les doigts",35],["Avant-bras : extenseurs","Poing fermé vers le bas, tirer doucement",35],["Épaule gauche","Bras croisé devant la poitrine",30],["Épaule droite","Changer de côté",30],["Quadriceps gauche","Debout, talon vers la fesse",30],["Quadriceps droit","Changer de côté",30],["Ischio-jambiers","Jambes tendues, buste vers l'avant dos plat",40],["Mollets","Contre un mur, talon au sol",35],["Respiration","Inspirer 4 s, expirer 6 s",30]].forEach((m,k)=>ph.push({n:m[0],v:m[1],d:m[2],c:k%2?"#14804e":"#1fae6b",mob:1}))}
+  if(kind=="etir"){const W=b=>`<svg viewBox="0 0 120 120" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`,HD=(x,y)=>`<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="none"/>`,AR=(d)=>`<path d="${d}" stroke="#ffd34a" stroke-width="4"/>`;
+    const PIC={fl:W(`${HD(34,20)}<path d="M34 30V70M34 70L24 104M34 70L44 104M34 40L88 40L88 26"/><path d="M34 46L62 52L84 30" opacity=".75"/>${AR("M98 22q6 8 0 16l-4-4")}`),
+     ex:W(`${HD(34,20)}<path d="M34 30V70M34 70L24 104M34 70L44 104M34 40L84 40L88 56"/><circle cx="88" cy="58" r="5" fill="#fff"/><path d="M34 46L64 48L84 50" opacity=".75"/>${AR("M100 46q4 10-4 16l-2-6")}`),
+     ep:W(`${HD(60,18)}<path d="M60 28V70M60 70L50 104M60 70L70 104M74 36L30 46M46 36L42 56L54 50"/>${AR("M22 40l-8 6 8 6")}`),
+     qu:W(`${HD(54,16)}<path d="M54 26V64M54 64L54 104M54 64L66 84L56 96M54 36L60 62L60 92M54 36L40 54M96 10V110" /><path d="M40 54L96 44" opacity=".6"/>`),
+     is:W(`<path d="M74 104V60M84 104V60M74 60L40 70"/>${HD(30,74)}<path d="M48 70L50 96"/>${AR("M90 50q8-10 0-20")}`),
+     mo:W(`<path d="M104 8V112"/>${HD(70,26)}<path d="M72 36L56 72M60 44L98 40M56 72L76 104M56 72L24 104M24 104L16 104"/>${AR("M14 92l6 8")}`),
+     re:W(`${HD(60,20)}<path d="M60 30V70M38 80Q60 64 82 80M60 40L40 64M60 40L80 64"/><path d="M98 76V40M90 48l8-8 8 8" stroke="#ffd34a" stroke-width="4"/><path d="M22 40V76M14 68l8 8 8-8" stroke="#7ad7ff" stroke-width="4"/>`)};
+    const ST=[["fl","Avant-bras · paume en avant","Bras tendu devant toi, paume vers l'avant, doigts vers le haut. Avec l'autre main, tire doucement les doigts vers toi.","le dessous de l'avant-bras. Jamais de douleur dans le poignet.",30],
+     ["ex","Avant-bras · poing vers le bas","Bras tendu devant, poing fermé, poignet plié vers le bas. L'autre main appuie doucement sur le dos du poing.","le dessus de l'avant-bras, du poignet au coude.",30],
+     ["ep","Épaule","Passe un bras tendu devant ta poitrine. Avec l'autre avant-bras, plaque-le contre toi au niveau du coude. Épaules basses.","l'arrière de l'épaule.",30],
+     ["qu","Avant de la cuisse","Debout, une main au mur. Attrape ta cheville et ramène le talon vers la fesse. Genoux collés, bassin poussé vers l'avant.","l'avant de la cuisse.",30],
+     ["mo","Mollet","Face au mur, mains dessus. Une jambe loin derrière, talon au sol, genou tendu. Pousse le bassin vers le mur.","le mollet de la jambe arrière.",30]];
+    ph.push({n:"Prêt ?",v:"7 étirements, 6 min. Tiens chaque position sans à-coups, en respirant calmement. Le chrono change tout seul.",d:8,c:"#5a6185",mob:1});
+    ST.forEach(([k,n,how,feel,d],i)=>{const two=k!="is";["gauche","droit"].forEach((side,j)=>{if(!two&&j)return;ph.push({n:n+(two?" · "+(k=="qu"||k=="mo"?(j?"jambe droite":"jambe gauche"):(j?"bras droit":"bras gauche")):""),v:j?"Même position de l'autre côté.":how,feel,pic:PIC[k],d,c:i%2?"#14804e":"#1fae6b",mob:1})})});
+    ph.splice(ph.length-2,0,{n:"Arrière des cuisses",v:"Debout, jambes tendues sans bloquer les genoux. Descends le buste vers l'avant, dos plat, mains vers les tibias. Ne force pas pour toucher le sol.",feel:"l'arrière des cuisses.",pic:PIC.is,d:40,c:"#1fae6b",mob:1});
+    ph.push({n:"Respiration",v:"Assis ou allongé. Inspire 4 s par le nez en gonflant le ventre, puis expire lentement 6 s par la bouche.",feel:"le corps qui se relâche, le cœur qui ralentit.",pic:PIC.re,d:40,c:"#1f86c4",mob:1})}
   if(kind=="mob"){[["Cercles d'épaules","Grands cercles lents, avant puis arrière",60],["Chat-vache","À quatre pattes, enrouler puis creuser le dos",45],["Ouverture thoracique · gauche","À quatre pattes, main derrière la tête, ouvrir le coude vers le plafond",40],["Ouverture thoracique · droite","Même mouvement de l'autre côté",40],["Fente basse · gauche","Genou droit au sol, pousser la hanche vers l'avant",45],["Fente basse · droite","Changer de côté",45],["Pigeon · gauche","Jambe gauche pliée devant, buste vers l'avant",45],["Pigeon · droite","Changer de côté",45],["Squat profond tenu","Talons au sol, coudes qui écartent les genoux",60],["Avant-bras : fléchisseurs","Bras tendu, paume vers l'avant, tirer doucement les doigts",45],["Avant-bras : extenseurs","Bras tendu, poing fermé vers le bas, tirer doucement",45],["Poignets et doigts","Rotations des poignets, ouvrir et fermer les mains",30],["Dislocations d'épaules","Bâton ou élastique, bras tendus, passer devant puis derrière",45],["Ischio-jambiers","Assis, jambes tendues, buste vers l'avant dos droit",45],["Respiration","Allongé, inspirer 4 s, expirer 6 s",30]].forEach((m,k)=>ph.push({n:m[0],v:m[1],d:m[2],c:k%2?"#14804e":"#1fae6b",mob:1}))}
   if(kind=="doigts"){ph.push({n:"Poignets et doigts",v:"Rotations, ouvrir et fermer les mains",d:60,c:"#1f86c4",mob:1},{n:"Serrages légers",v:"Serrer une prise ou une balle à 30 % de force, relâcher",d:45,c:"#1f86c4",mob:1});
     [["Suspension bac · pieds au sol",10,20,"Gros bac, bras tendus, épaules engagées, 50 % du poids"],["Suspension bac · sans pieds",10,30,"Gros bac, suspension complète, pas de douleur"],["Grosse réglette · pieds au sol",7,23,"Réglette d'une phalange et demie, prise semi-arquée"]].forEach(s=>{for(let k=1;k<=3;k++){ph.push({n:s[0]+" "+k+"/3",v:s[3],d:s[1],c:"#e8561b",mob:1},{n:"Repos",v:"Secouer les mains",d:s[2],c:"#1d2a6b",mob:1})}});
@@ -2023,7 +2057,7 @@ function phases(kind){
   if(kind=="vma"){ph.push({n:"Échauffement",v:sp(.6),i:"1 %",d:600,c:"#1f86c4"},{n:"Préparation",v:"Notez les km du tapis",i:"1 %",d:60,c:"#1d2a6b"},{n:"TEST · à fond",v:"Vitesse max tenable",i:"1 %",d:360,c:"#e8561b",end:"Notez les km du tapis !"},{n:"Retour au calme",v:"Marche puis trot",i:"0 %",d:300,c:"#1f86c4"})}
   return ph;
 }
-const TITLE={express:"Fractionné express · 30 min",fingtest:"Test de force des doigts",leger:"Footing léger · version allégée",poutre1:"Poutre · débutant",poutre2:"Poutre · intermédiaire",poutre3:"Poutre · avancé",alpe:"Montée de l'Alpe d'Huez",ventoux:"Le Mont Ventoux",negatif:"Le Négatif (progressif)",etir:"Étirements · 5 min",mob:"Mobilité guidée",doigts:"Échauffement des doigts",frac:"Fractionné guidé",cote:"Variante côte",foot:"Footing guidé",marche:"Marche inclinée",vma:"Test VMA"};
+const TITLE={express:"Fractionné express · 30 min",fingtest:"Test de force des doigts",leger:"Footing léger · version allégée",poutre1:"Poutre · débutant",poutre2:"Poutre · intermédiaire",poutre3:"Poutre · avancé",alpe:"Montée de l'Alpe d'Huez",ventoux:"Le Mont Ventoux",negatif:"Le Négatif (progressif)",etir:"Étirements · 6 min",mob:"Mobilité guidée",doigts:"Échauffement des doigts",frac:"Fractionné guidé",cote:"Variante côte",foot:"Footing guidé",marche:"Marche inclinée",vma:"Test VMA"};
 /* programme VMA : [nom, description, séries, reps, effort s, % VMA, récup s, % récup, récup entre séries s] */
 const VP=[
  ["30/30 découverte","2 × 8 × (30 s vite / 30 s trot)",2,8,30,1.00,30,.5,180],
@@ -2062,7 +2096,7 @@ const ZR=[[.5,.6],[.6,.7],[.7,.8],[.8,.9],[.9,1]],ZC=["#5a6185","#1f86c4","#1fae
 function zoneFor(p){const n=p.n.toLowerCase();if(/vite|côte|test/.test(n))return RUN&&RUN.kind=="vp"&&VP[RUN.vpn][5]<.95?4:5;if(/accél/.test(n))return 4;if(/récup|marche \d|entre séries/.test(n))return 1;return 2}
 const zTxt=z=>{const f=+P.fcmax;return f>0?"Zone "+z+" · "+Math.round(f*ZR[z-1][0])+"–"+Math.round(f*ZR[z-1][1])+" bpm":"Zone "+z}
 function drawRun(){const p=RUN.ph[RUN.i],nx=RUN.ph[RUN.i+1];
-  if(p.mob){$("#foM").innerHTML=`<span class="ph">${RUN.i+1}/${RUN.ph.length}</span><div class="big" style="font-size:clamp(36px,11vw,64px)">${esc(p.n)}</div><div class="sub">${esc(p.v)}</div><div class="huge" id="rCd">${mmss(p.d)}</div><div class="nx">${nx?"Ensuite : "+esc(nx.n):"Dernière position"}</div>`;return}
+  if(p.mob){$("#foM").innerHTML=`<span class="ph">${RUN.i+1}/${RUN.ph.length}</span>${p.pic?`<div class="fpic">${p.pic}</div>`:""}<div class="big" style="font-size:clamp(${p.pic?"28px,8vw,44px":"36px,11vw,64px"})">${esc(p.n)}</div><div class="sub"${p.pic?' style="font-size:17px;line-height:1.4;max-width:440px;margin:6px auto 0"':""}>${esc(p.v)}</div>${p.feel?`<div class="feel">Tu dois sentir : ${esc(p.feel)}</div>`:""}<div class="huge" id="rCd">${mmss(p.d)}</div><div class="nx">${nx?"Ensuite : "+esc(nx.n):"Dernière position"}</div>`;return}
   const z=zoneFor(p);
   $("#foM").innerHTML=`<span class="ph">${esc(p.n)}</span><div class="big">${esc(p.v)}</div><div class="sub">Inclinaison <em>${esc(p.i)}</em> · <em style="background:${ZC[z-1]};padding:1px 8px;border-radius:6px">${esc(zTxt(z))}</em></div><div class="huge" id="rCd">${mmss(p.d)}</div><div class="hrr" id="hrRun"></div><div class="nx">${nx?"Ensuite : "+esc(nx.n)+" · "+esc(nx.v):"Dernière phase"}</div>`;hrRunUI()}
 let rTm;function tickRun(){clearTimeout(rTm);if(!RUN||RUN.paused)return;const rem=(RUN.end-now())/1000,r=Math.ceil(rem);
@@ -2229,7 +2263,14 @@ const BADGES=[
  B("b2500","Escalade","2500 blocs","2500 blocs réussis","2500","#7a2f10",s=>[s.bt,2500]),
  ...["jaune","vert","bleu","rouge","noir","violet"].map((k,i)=>B("c"+k,"Escalade","Premier "+CM[k].n.toLowerCase(),"Réussir un premier bloc "+CM[k].n.toLowerCase(),CM[k].n,CM[k].c,s=>[s.mx>=GR.indexOf(k+"1")?1:0,1],0,[0,0,1,2,3,3][i])),
  B("f1","Escalade","Premier flash","Réussir un bloc du premier coup","⚡","#ffc928",s=>[s.fl,1]),
+ B("fl10","Escalade","Premiers éclairs","10 blocs flashés","⚡10","#ffd34a",s=>[s.fl,10]),
  B("f25","Escalade","Flasheur","25 blocs flashés","⚡25","#e0a800",s=>[s.fl,25]),
+ B("fl50","Escalade","Œil de lynx","50 blocs flashés","⚡50","#d9a000",s=>[s.fl,50]),
+ B("fl100","Escalade","Lecteur de voies","100 blocs flashés","⚡100","#c08a00",s=>[s.fl,100]),
+ B("fl150","Escalade","Foudre","150 blocs flashés","⚡150","#ff8a00",s=>[s.fl,150]),
+ B("fl200","Escalade","Orage","200 blocs flashés","⚡200","#ff5d1f",s=>[s.fl,200]),
+ B("fl250","Escalade","Tempête","250 blocs flashés","⚡250","#e0301a",s=>[s.fl,250]),
+ B("fl300","Escalade","Dieu du flash","300 blocs flashés","⚡300","#7a1fd0",s=>[s.fl,300]),
  B("p1","Escalade","Premier projet","Réussir un projet","Projet","#8a2be2",s=>[s.pj,1]),
  B("p10","Escalade","Collectionneur de projets","Réussir 10 projets","10 proj.","#5a1fa0",s=>[s.pj,10]),
  B("st5","Escalade","Polyvalent","Réussir des blocs dans les 5 styles","5 styles","#1fae6b",s=>[s.styles,5]),
@@ -2301,21 +2342,21 @@ const BADGES=[
  B("hx10","Cachés","Saint-Valentin sportive","S'entraîner un 14 février","♥","#e6407a",s=>[s.valentin?1:0,1],1),
  B("hx11","Cachés","Vendredi 13","S'entraîner un vendredi 13","13","#111111",s=>[s.fri13?1:0,1],1),
  B("hx9","Cachés","Perfectionniste","Cocher tout le contenu de 10 séances","✓✓","#1fae6b",s=>[s.fullChk,10],1),
- B("f1","Insolites","Le Vieux Sage","Réussir un bloc blanc après avoir réussi un noir. On n'oublie pas d'où on vient.","Sage","#e4e4e4",s=>[s.sage,1],0,1),
- B("f2","Insolites","Ascenseur émotionnel","3 échecs puis 3 réussites d'affilée dans la même séance","3↓3↑","#e6407a",s=>[s.lift,1],0,1),
- B("f3","Insolites","Collectionneur de chutes","50 blocs ratés au total. La gravité, ta meilleure amie.","50 ↓","#d93a2b",s=>[s.ko,50],0,1),
- B("f4","Insolites","Le Sniper","10 blocs réussis d'affilée sans un seul échec","10/10","#111111",s=>[s.sniper,10],0,2),
- B("f5","Insolites","Daltonien","3 blocs réussis de la même couleur à la suite","3×","#0b8a2c",s=>[s.dalt,1],0,0),
- B("f6","Insolites","Pas aujourd'hui","Cocher tout un jour de repos, 7 fois. Le repos, c'est aussi de l'entraînement.","Repos","#1e88e5",s=>[s.restOk,7],0,0),
- B("f7","Insolites","Hamster","42 km au tapis au total : un marathon sans quitter le salon","42 km","#ff8c00",s=>[s.kmTap,42],0,1),
- B("f8","Insolites","Tour Eiffel","7 300 kg soulevés au total en muscu, le poids de la tour (en fer seulement)","7,3 t","#9a6f00",s=>[s.tonTot,7300],0,2),
- B("f9","Insolites","Le Contorsionniste","30 routines d'étirements ou de mobilité terminées","30","#8a2be2",s=>[s.stretchN,30],0,2),
- B("f10","Insolites","Accro au chrono","Lancer le chronomètre 100 fois","100","#1f86c4",s=>[s.swN,100],0,1),
- B("f11","Insolites","Chameau","Objectif d'eau atteint 14 jours d'affilée","14 j","#c99a00",s=>[s.camel,14],0,1),
- B("f12","Insolites","Marmotte","Enregistrer une nuit de 10 h ou plus","10 h","#6f7884",s=>[s.marmotte,1],0,0),
- B("f13","Insolites","Zombie","Faire une séance après une nuit de moins de 5 h","< 5 h","#14804e",s=>[s.zombie,1],0,0),
- B("f14","Insolites","Caféinomane","Marquer le Holy comme pris 20 fois","20","#ffc928",s=>[s.holyN,20],0,1),
- B("f15","Insolites","Le Philosophe","Écrire plus de 200 caractères dans un carnet de la semaine","200","#1d2a6b",s=>[s.philo,1],0,0),
+ B("fu1","Insolites","Le Vieux Sage","Réussir un bloc blanc après avoir réussi un noir. On n'oublie pas d'où on vient.","Sage","#e4e4e4",s=>[s.sage,1],0,1),
+ B("fu2","Insolites","Ascenseur émotionnel","3 échecs puis 3 réussites d'affilée dans la même séance","3↓3↑","#e6407a",s=>[s.lift,1],0,1),
+ B("fu3","Insolites","Collectionneur de chutes","50 blocs ratés au total. La gravité, ta meilleure amie.","50 ↓","#d93a2b",s=>[s.ko,50],0,1),
+ B("fu4","Insolites","Le Sniper","10 blocs réussis d'affilée sans un seul échec","10/10","#111111",s=>[s.sniper,10],0,2),
+ B("fu5","Insolites","Daltonien","3 blocs réussis de la même couleur à la suite","3×","#0b8a2c",s=>[s.dalt,1],0,0),
+ B("fu6","Insolites","Pas aujourd'hui","Cocher tout un jour de repos, 7 fois. Le repos, c'est aussi de l'entraînement.","Repos","#1e88e5",s=>[s.restOk,7],0,0),
+ B("fu7","Insolites","Hamster","42 km au tapis au total : un marathon sans quitter le salon","42 km","#ff8c00",s=>[s.kmTap,42],0,1),
+ B("fu8","Insolites","Tour Eiffel","7 300 kg soulevés au total en muscu, le poids de la tour (en fer seulement)","7,3 t","#9a6f00",s=>[s.tonTot,7300],0,2),
+ B("fu9","Insolites","Le Contorsionniste","30 routines d'étirements ou de mobilité terminées","30","#8a2be2",s=>[s.stretchN,30],0,2),
+ B("fu10","Insolites","Accro au chrono","Lancer le chronomètre 100 fois","100","#1f86c4",s=>[s.swN,100],0,1),
+ B("fu11","Insolites","Chameau","Objectif d'eau atteint 14 jours d'affilée","14 j","#c99a00",s=>[s.camel,14],0,1),
+ B("fu12","Insolites","Marmotte","Enregistrer une nuit de 10 h ou plus","10 h","#6f7884",s=>[s.marmotte,1],0,0),
+ B("fu13","Insolites","Zombie","Faire une séance après une nuit de moins de 5 h","< 5 h","#14804e",s=>[s.zombie,1],0,0),
+ B("fu14","Insolites","Caféinomane","Marquer le Holy comme pris 20 fois","20","#ffc928",s=>[s.holyN,20],0,1),
+ B("fu15","Insolites","Le Philosophe","Écrire plus de 200 caractères dans un carnet de la semaine","200","#1d2a6b",s=>[s.philo,1],0,0),
  B("hx12","Cachés","Il est 13 h 37","Valider une séance pile à 13 h 37","13:37","#0e5c38",s=>[s.leet,1],1),
  B("hx13","Cachés","Le Fantôme","Ouvrir l'app entre 3 h et 4 h du matin","3:00","#15204f",s=>[s.ghost,1],1),
  B("hx14","Cachés","Pile poil","Avoir exactement 100 blocs réussis au total","100","#1fae6b",s=>[s.bt==100?1:0,1],1),
@@ -3144,7 +3185,7 @@ function gmTick(){const m=Math.floor((now()-GM.t0)/60000);$("#gmClk").textConten
 function drawGym(){document.querySelectorAll("[data-gt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.gt==GM.t));const el=$("#gmC"),x=planV(TODAY),st=DB.chk[TODAY]||{};
   if(GM.t=="s"){if(x.k=="rest"){el.innerHTML=`<p class="gme">Journée de récupération : pas de séance prévue.</p>`;return}let n=0;
     el.innerHTML=`<div class="gmex">${x.blocks.map(b=>`<div class="gmbh">${esc(b.h)}<small>${esc(b.t)}</small></div>${b.x.map(e=>{const id="e"+(n++),kg=e[3]?((DB.ch[e[3]]||{})[TODAY]||{}).kg:null;return `<button class="gmi${st[id]?" ok":""}" data-gx="${id}"><span class="gck">${st[id]?"✓":""}</span><div><b>${esc(e[0])}</b><small>${esc(String(val(e[2])))}${kg?" · "+fr(kg,1)+" kg":""}</small></div></button>`}).join("")}`).join("")}</div>
-     <button class="btn gmbig" data-gstep="1">${I.play}Exercice par exercice</button>`;return}
+     <button class="btn gmbig" data-gstep="1">${GI.play}Exercice par exercice</button>`;return}
   if(GM.t=="b"){const L=((DB.blocs[TODAY]||{}).l||[]),ok=L.filter(e=>e.ok).length;
     el.innerHTML=`<div class="gmbs"><div><b>${ok}</b>réussis</div><div><b>${L.length-ok}</b>ratés</div><div><b>${L.length?Math.round(ok/L.length*100):0} %</b>réussite</div></div>
      <div class="gmg">${COLS.map(c=>`<div class="gmr"><span style="background:${c.c};color:${c.t}">${esc(c.n)}</span>${[1,2,3].map(k=>`<button data-gb="${c.k+k}" style="--c:${c.c};--t:${c.t}">${k}<em>${((DB.blocs[TODAY]||{}).c||{})[c.k+k]||""}</em></button>`).join("")}</div>`).join("")}</div>
@@ -3179,7 +3220,9 @@ $("#undoB").addEventListener("click",()=>{if(!UNDO)return;const old=JSON.parse(U
     if(view=="seance"){sel=ymd(add(parse(sel),d));swipeAnim("#v-seance",d);renderSeance()}else{$(d>0?"#cNext":"#cPrev").click();swipeAnim("#v-calendrier",d)}buzz(8)},{passive:true})})();
 function swipeAnim(id,d){const el=document.querySelector(id+">.wrap");if(!el)return;el.classList.remove("swl","swr");void el.offsetWidth;el.classList.add(d>0?"swl":"swr")}
 /* retour haptique léger */
-document.addEventListener("pointerdown",e=>{if(DB.prefs.haptic===false)return;const b=e.target.closest("button,.nav a,.ht,[role=tab]");if(b&&!b.disabled)try{navigator.vibrate&&navigator.vibrate(6)}catch(err){}},{passive:true});
+document.addEventListener("pointerdown",()=>{unlock()},{passive:true,capture:true});
+document.addEventListener("click",e=>{if(DB.prefs.haptic===false)return;const b=e.target.closest("button,.nav a,.ht,[role=tab],label.sw,.d");if(b&&!b.disabled)try{navigator.vibrate&&navigator.vibrate(15)}catch(err){}},{capture:true});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&AC&&AC.state=="suspended")try{AC.resume()}catch(e){}});
 
 $("#hapSw").checked=DB.prefs.haptic!==false;$("#hapSw").addEventListener("change",e=>{DB.prefs.haptic=e.target.checked;DB.prefs.u=now();save()});
 
@@ -3321,6 +3364,29 @@ function recupCard(d){const L=recupPlan(d),c=DB.chk[d]||{},n=L.filter((_,i)=>c["
    <ul class="rcl">${L.map(([ic,t],i)=>`<li><button data-rc="${i}" data-rcd="${d}" aria-pressed="${!!c["r"+i]}"><span class="rck">${c["r"+i]?"✓":ic}</span><span>${esc(t)}</span></button></li>`).join("")}</ul></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-rc]");if(!b)return;const d=b.dataset.rcd,o=DB.chk[d]||{},k="r"+b.dataset.rc;o[k]=!o[k];const L=recupPlan(d);const all=L.every((_,i)=>o["r"+i]);if(all&&!o.rcp)toast("Récupération terminée : +15 XP");o.rcp=all?1:0;o.u=now();DB.chk[d]=o;save();buzz(15);
   const card=b.closest(".rcp");if(card)card.outerHTML=recupCard(d)});
+const GI={salle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    mus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+    play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+    bolt:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>'};
+
+/* modifier un bloc de la séance */
+let BE=null;
+function rebuildBloc(b){b.c={};b.h=[];(b.l||[]).forEach(e=>{if(e.ok){b.c[e.g]=(b.c[e.g]||0)+1;b.h.push(e.g)}})}
+function openBE(i){const b=DB.blocs[sel],e=b&&b.l&&b.l[i];if(!e)return;BE={i,e:Object.assign({},e)};drawBE();$("#be").classList.add("on")}
+function drawBE(){const e=BE.e,cur=gC(e.g)||{},lv=String(e.g).slice(-1);
+  $("#beC").innerHTML=`<div class="grab"></div><h2 style="font-size:24px">Modifier le bloc</h2><p class="muted" style="margin:2px 0 10px;font-size:14px">Bloc n° ${BE.i+1} de la séance</p>
+   <div class="pks">Couleur</div><div class="bec">${COLS.map(c=>`<button data-bc="${c.k}" aria-pressed="${cur.k==c.k}" style="--c:${c.c};--t:${c.t}">${esc(c.n)}</button>`).join("")}</div>
+   <div class="pks">Niveau</div><div class="chips">${[1,2,3].map(n=>`<button data-bl="${n}" aria-pressed="${lv==n}">${n}</button>`).join("")}</div>
+   <div class="pks">Résultat</div><div class="chips"><button data-bok="1" aria-pressed="${!!e.ok}">✓ Réussi</button><button data-bok="0" aria-pressed="${!e.ok}">✗ Raté</button></div>
+   <div class="pks">Essais</div><div class="chips">${[1,2,3,4,5].map(n=>`<button data-btr="${n}" aria-pressed="${(e.n||(e.fl?1:0))==n}">${n==1?"⚡ 1 (flash)":n==5?"5+":n}</button>`).join("")}</div>
+   <div class="pks">Style</div><div class="chips">${Object.keys(STY).map(k=>`<button data-bs="${k}" aria-pressed="${e.s==k}">${STY[k]}</button>`).join("")}</div>
+   <div class="actions" style="margin-top:16px"><button class="btn ghost" id="beDel" style="color:#d93a2b">Supprimer</button><button class="btn" id="beOk">Enregistrer</button></div><button class="hors" id="beX">Annuler</button>`}
+$("#be").addEventListener("click",ev=>{if(ev.target.id=="be"||ev.target.id=="beX"){$("#be").classList.remove("on");return}const t=ev.target.closest("button");if(!t||!BE)return;const e=BE.e;
+  if(t.dataset.bc){e.g=t.dataset.bc+String(e.g).slice(-1)}else if(t.dataset.bl){e.g=(gC(e.g)||{}).k+t.dataset.bl}else if(t.dataset.bok){e.ok=t.dataset.bok=="1"?1:0;if(!e.ok){e.fl=undefined;if(e.n==1)e.n=undefined}}
+  else if(t.dataset.btr){const n=+t.dataset.btr;e.n=e.n==n?undefined:n;e.fl=e.n==1?1:undefined;if(e.n==1)e.ok=1}else if(t.dataset.bs){e.s=e.s==t.dataset.bs?undefined:t.dataset.bs}
+  else if(t.id=="beOk"||t.id=="beDel"){const b=DB.blocs[sel];undoable(t.id=="beOk"?"Bloc modifié":"Bloc supprimé");if(t.id=="beOk")b.l[BE.i]=Object.assign({},b.l[BE.i],e);else b.l.splice(BE.i,1);rebuildBloc(b);b.u=now();save();$("#be").classList.remove("on");toast(t.id=="beOk"?"Bloc modifié":"Bloc supprimé");drawGrades();drawLast();return}
+  if(!GR.includes(e.g))return;buzz(10);drawBE()});
+document.addEventListener("click",ev=>{const t=ev.target.closest("[data-bed]");if(t){ev.stopPropagation();openBE(+t.dataset.bed)}},true);
 /* ---------- accueil ---------- */
 const HI={wk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
  eau:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>',
@@ -3363,7 +3429,7 @@ function renderHome(){header();try{dailyChk()}catch(e){}
     <div class="when">${x.k=="rest"?"Aujourd'hui · récupération":"Aujourd'hui · "+(mode=="matin"?"matin":"soir")+" · "+esc(x.h[mk])}</div>
     <h2>${esc(x.t.split(" – ")[0])}</h2>${x.t.includes(" – ")?`<div class="sub2">${esc(x.t.split(" – ")[1])}</div>`:""}
     ${x.k!="rest"?`<div class="tags"><span>${esc(x.lieu)}</span><span>${esc(x.dur)}</span>${st.light?"<span>Version allégée</span>":""}${st.exp?"<span>Express</span>":""}</div>`:""}
-    <div class="hgo"><button class="btn" data-hgo="1">${l&&!l.del?"Validée ✓ · voir":x.k=="rest"?"Voir la journée":"Voir la séance"}</button>${x.k!="rest"?`<button class="btn ghost" data-gym="1">${I.salle}Salle</button>`:""}</div>
+    <div class="hgo"><button class="btn" data-hgo="1">${l&&!l.del?"Validée ✓ · voir":x.k=="rest"?"Voir la journée":"Voir la séance"}</button>${x.k!="rest"?`<button class="btn ghost" data-gym="1">${GI.salle}Salle</button>`:""}</div>
   </div>
   ${ot?ot.html:""}
   ${lt&&x.k!="rest"&&!st.light&&!(l&&!l.del)?`<div class="hlight"><div style="flex:1"><b>Petite forme aujourd'hui</b><p>${esc(lt)}. Une version allégée de la séance est conseillée.</p></div><button data-hlight="1">Alléger</button></div>`:""}
