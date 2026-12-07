@@ -1447,6 +1447,13 @@ input:focus,textarea:focus,select:focus{border-color:var(--org);outline:none}
 .hdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--h);box-shadow:inset 0 0 0 1.5px #0003;margin:0 3px 0 5px;vertical-align:-1px}
 .hlab{font-size:12px;font-weight:600;color:var(--soft);white-space:nowrap}
 .beph{border-radius:18px;overflow:hidden;background:var(--panel2);position:relative}.beph img{display:block;width:100%;max-height:300px;object-fit:cover}.beph span{position:absolute;left:8px;bottom:8px;background:#000a;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:600}.bephs{padding:22px;text-align:center;color:var(--soft);font-size:14px}
+.stys{display:block!important}.stys summary{display:flex;gap:8px;align-items:center;cursor:pointer;list-style:none;min-height:36px}.stys summary::-webkit-details-marker{display:none}
+.stys summary b{font-size:13px;font-weight:600;color:var(--ink);flex:1}.stys summary::after{content:"▾";color:var(--soft)}.stys[open] summary::after{content:"▴"}
+.styg{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px}
+.styg>span{width:100%;font:700 11px Inter;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+.styg button{border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:36px;padding:0 10px;font-size:13px;font-weight:600;color:var(--ink)}
+.styg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.pks span{font-weight:600;text-transform:none;letter-spacing:0}
 .ybtn{width:100%;border:0;border-radius:24px;min-height:104px;color:#fff;text-align:left;padding:18px 20px;background:linear-gradient(120deg,#0f1322,#27338a 45%,#ff5d1f);position:relative;overflow:hidden}
 .ybtn span{display:block;font:800 26px/1.05 var(--fh);letter-spacing:-.03em}.ybtn small{font-size:14px;opacity:.85}
 .ybtn::after{content:"2026";position:absolute;right:14px;bottom:-14px;font:800 76px/1 var(--fh);opacity:.14;letter-spacing:-.05em}
@@ -1755,7 +1762,7 @@ $("#sess").addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.ok){e.preventDefault();const ex=t.dataset.ok;DB.ch[ex]=DB.ch[ex]||{};const o=DB.ch[ex][sel]||{kg:0};o.ok=!o.ok;o.u=now();DB.ch[ex][sel]=o;save();t.setAttribute("aria-pressed",o.ok);
     if(o.ok&&o.kg)toast("Réussi : la prochaine fois, un cran au-dessus");return}
-  if(t.dataset.g){undoable("Bloc "+gL(t.dataset.g)+" noté");const b=DB.blocs[sel]||{c:{},h:[]};b.c[t.dataset.g]=(b.c[t.dataset.g]||0)+1;b.h=(b.h||[]).concat(t.dataset.g);b.l=(b.l||[]).concat({g:t.dataset.g,ok:1,t:now()});b.u=now();DB.blocs[sel]=b;save();buzz(15);drawGrades(t.dataset.g);drawLast();if(DB.prefs.autoRest){unlock();startRest(lastRest(plan(sel)),"Repos · bloc "+t.dataset.g+" réussi",plan(sel).id)}return}
+  if(t.dataset.g){STYOPEN=false;undoable("Bloc "+gL(t.dataset.g)+" noté");const b=DB.blocs[sel]||{c:{},h:[]};b.c[t.dataset.g]=(b.c[t.dataset.g]||0)+1;b.h=(b.h||[]).concat(t.dataset.g);b.l=(b.l||[]).concat({g:t.dataset.g,ok:1,t:now()});b.u=now();DB.blocs[sel]=b;save();buzz(15);drawGrades(t.dataset.g);drawLast();if(DB.prefs.autoRest){unlock();startRest(lastRest(plan(sel)),"Repos · bloc "+t.dataset.g+" réussi",plan(sel).id)}return}
   if(t.dataset.ser){e.preventDefault();doSerie(t);return}
   if(t.dataset.pwin){openWin(t.dataset.pwin);return}
   if(t.dataset.ptry){const o=DB.proj[t.dataset.ptry];if(o){o.tries=(o.tries||0)+1;o.hist=Object.assign({},o.hist);o.hist[sel]=(o.hist[sel]||0)+1;o.u=now();save();buzz(15);drawProj();if(DB.prefs.autoRest){unlock();startRest(lastRest(plan(sel)),"Repos · essai "+o.tries+" sur "+(o.name||gL(o.g)),plan(sel).id)}}return}
@@ -1778,7 +1785,7 @@ $("#sess").addEventListener("click",e=>{
   if(t.id=="bUndo"){undoable("Dernier bloc retiré");const b=DB.blocs[sel];if(!b)return;if(b.l&&b.l.length){const e=b.l.pop();if(e.ok){b.h.pop();b.c[e.g]=Math.max(0,(b.c[e.g]||1)-1)}if(e.ph)IDB.del(e.ph)}else if(b.h&&b.h.length){const g=b.h.pop();b.c[g]=Math.max(0,(b.c[g]||1)-1)}b.u=now();save();drawGrades();drawLast();drawThumbs();return}
   if(t.dataset.tr){const b=DB.blocs[sel],e=b&&b.l&&b.l[b.l.length-1];if(e){const n=+t.dataset.tr;e.n=e.n==n?undefined:n;if(e.n==1){if(!e.fl){e.fl=1;if(!e.ok){e.ok=1;b.h.push(e.g);b.c[e.g]=(b.c[e.g]||0)+1;drawGrades()}}}else if(e.fl)e.fl=undefined;b.u=now();save();buzz(10);drawLast()}return}
   if(t.dataset.hc){const b=DB.blocs[sel],e=b&&b.l&&b.l[b.l.length-1];if(e){e.hc=e.hc==t.dataset.hc?undefined:t.dataset.hc;b.u=now();save();buzz(10);drawLast()}return}
-  if(t.dataset.st){const b=DB.blocs[sel],e=b&&b.l&&b.l[b.l.length-1];if(e){e.s=e.s==t.dataset.st?undefined:t.dataset.st;b.u=now();save();drawLast()}return}
+  if(t.dataset.st){const b=DB.blocs[sel],e=b&&b.l&&b.l[b.l.length-1];if(e){styToggle(e,t.dataset.st);b.u=now();save();buzz(10);STYOPEN=true;drawLast()}return}
   if(t.id=="bKo"){undoable("Dernier bloc modifié");const b=DB.blocs[sel],e=b&&b.l&&b.l[b.l.length-1];if(e){if(e.ok){e.ok=0;b.h.pop();b.c[e.g]=Math.max(0,(b.c[e.g]||1)-1);toast("Noté comme essai raté")}else{e.ok=1;b.h.push(e.g);b.c[e.g]=(b.c[e.g]||0)+1}b.u=now();save();drawGrades();drawLast()}return}
   if(t.id=="bCam"){$("#bPh").click();return}
   if(t.id=="rndGo"){rollBloc();return}
@@ -1813,20 +1820,26 @@ function squeeze(f,max,q){return new Promise((res,rej)=>{const img=new Image();i
 const HOLD={rose:["Rose","#ff7fb8"],violet:["Violet","#8a3cc8"],vert:["Vert","#2fa35a"],bleu:["Bleu","#2f7ad8"],noir:["Noir","#1d1f26"],bois:["Bois","#b07a45"],rocher:["Rocher","#8d8a80"],rouge:["Rouge","#d93a2b"],orange:["Orange","#ff8a1f"],blanc:["Blanc","#f4f4f0"],jaune:["Jaune","#ffd23a"]};
 const holdDot=k=>HOLD[k]?`<i class="hdot" style="--h:${HOLD[k][1]}" title="Prises ${HOLD[k][0]}"></i>`:"";
 const holdRow=(attr,cur)=>`<div class="hrow">${Object.keys(HOLD).map(k=>`<button type="button" ${attr}="${k}" aria-pressed="${cur==k}" style="--h:${HOLD[k][1]}"><i></i>${HOLD[k][0]}</button>`).join("")}</div>`;
-const STY={dalle:"Dalle",devers:"Dévers",diedre:"Dièdre",regl:"Réglettes",plats:"Plats",dyna:"Dynamique",start:"Start dur"};
+const STY={dalle:"Dalle",vertical:"Vertical",devers:"Dévers",diedre:"Dièdre",volumes:"Volumes",regl:"Réglettes",plats:"Plats",pinces:"Pinces",bacs:"Bacs",trous:"Trous / bi-doigts",inv:"Inversées",dyna:"Dynamique",coordo:"Coordination",compr:"Compression",crochet:"Crochets talon/pointe",start:"Start dur",equi:"Équilibre",force:"Force / statique",resist:"Résistance",trav:"Traversée"};
+const STYG=[["Mur",["dalle","vertical","devers","diedre","volumes"]],["Prises",["regl","plats","pinces","bacs","trous","inv"]],["Mouvement",["dyna","coordo","compr","crochet","start"]],["Autre",["equi","force","resist","trav"]]];
+const sty=e=>e?(e.ss||(e.s?[e.s]:[])):[];
+const styTxt=e=>sty(e).map(k=>STY[k]).filter(Boolean).join(", ");
+function styToggle(e,k){const a=sty(e).slice(),i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);delete e.s;if(a.length)e.ss=a;else delete e.ss}
+const styPick=(attr,e)=>STYG.map(([g,ks])=>`<div class="styg"><span>${g}</span>${ks.map(k=>`<button type="button" ${attr}="${k}" aria-pressed="${sty(e).includes(k)}">${STY[k]}</button>`).join("")}</div>`).join("");
+let STYOPEN=false;
 function drawLast(){drawLive();const el=$("#lastb");if(!el)return;const b=DB.blocs[sel],e=b&&b.l&&b.l[b.l.length-1];
   if(!e){el.innerHTML="";return}
   el.innerHTML=`<div class="lastb"><span>Dernier bloc : ${gChip(e.g)}${e.ok?"":" (raté)"}</span>
    <div class="lbr"><em>Essais</em>${[1,2,3,4,5].map(n=>`<button data-tr="${n}" aria-pressed="${(e.n||(e.fl?1:0))==n}">${n==1?"⚡ 1":n==5?"5+":n}</button>`).join("")}</div>
    <div class="lbr"><em>Prises</em>${holdRow("data-hc",e.hc)}</div>
-   <div class="lbr"><em>Style</em>${Object.keys(STY).map(k=>`<button data-st="${k}" aria-pressed="${e.s==k}">${STY[k]}</button>`).join("")}</div>
+   <details class="lbr stys"${STYOPEN?" open":""}><summary><em>Styles</em><b>${sty(e).length?esc(styTxt(e)):"aucun · touche pour choisir (plusieurs possibles)"}</b></summary>${styPick("data-st",e)}</details>
    <div class="lbr"><button class="ko" id="bKo">${e.ok?"✗ Raté":"✓ Réussi"}</button><button class="cam" id="bCam">${e.ph?"📷 Changer":"📷 Photo"}</button><button data-bed="${b.l.length-1}">✏️ Modifier</button></div></div>
-   ${b.l.length>1?`<div class="bll"><div class="muted" style="font-size:13px;margin:10px 2px 6px">Blocs de la séance · touche pour modifier</div><div class="blc">${b.l.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<button data-bed="${i}" class="${x.ok?"":"ko"}" style="--c:${(gC(x.g)||{}).c||"#888"}"><i></i>${esc(gL(x.g))}${holdDot(x.hc)}${x.fl?" ⚡":x.n>1?" · "+(x.n>=5?"5+":x.n)+" ess.":""}${x.ok?"":" ✗"}${x.s?" · "+esc(STY[x.s]||""):""}</button>`).join("")}</div></div>`:""}`}
+   ${b.l.length>1?`<div class="bll"><div class="muted" style="font-size:13px;margin:10px 2px 6px">Blocs de la séance · touche pour modifier</div><div class="blc">${b.l.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<button data-bed="${i}" class="${x.ok?"":"ko"}" style="--c:${(gC(x.g)||{}).c||"#888"}"><i></i>${esc(gL(x.g))}${holdDot(x.hc)}${x.fl?" ⚡":x.n>1?" · "+(x.n>=5?"5+":x.n)+" ess.":""}${x.ok?"":" ✗"}${sty(x).length?" · "+esc(styTxt(x)):""}</button>`).join("")}</div></div>`:""}`}
 async function drawThumbs(){const el=$("#thumbs");if(!el)return;const b=DB.blocs[sel],ls=(b&&b.l||[]).filter(e=>e.ph);el.innerHTML="";
-  for(const e of ls){const u=await phUrl(e.ph);if(u){const i=document.createElement("img");i.src=u;i.alt="Bloc "+gL(e.g);i.onclick=()=>lbx(u,gL(e.g)+(e.fl?" · flash":"")+(e.s?" · "+STY[e.s]:"")+" · "+shortDate(sel));el.appendChild(i)}}}
+  for(const e of ls){const u=await phUrl(e.ph);if(u){const i=document.createElement("img");i.src=u;i.alt="Bloc "+gL(e.g);i.onclick=()=>lbx(u,gL(e.g)+(e.fl?" · flash":"")+(sty(e).length?" · "+styTxt(e):"")+" · "+shortDate(sel));el.appendChild(i)}}}
 function lbx(u,t){$("#lbxI").src=u;$("#lbxT").textContent=t;$("#lbx").classList.add("on")}
 $("#lbxX").addEventListener("click",()=>$("#lbx").classList.remove("on"));$("#lbx").addEventListener("click",e=>{if(e.target.id=="lbx")$("#lbx").classList.remove("on")});
-function styleStats(){const o={};for(const s in DB.blocs)for(const e of (DB.blocs[s].l||[]))if(e.s){o[e.s]=o[e.s]||{ok:0,n:0};o[e.s].n++;if(e.ok)o[e.s].ok++}return o}
+function styleStats(){const o={};for(const s in DB.blocs)for(const e of (DB.blocs[s].l||[]))for(const k of sty(e)){if(!STY[k])continue;o[k]=o[k]||{ok:0,n:0};o[k].n++;if(e.ok)o[k].ok++}return o}
 function weakStyle(){const o=styleStats(),ks=Object.keys(o).filter(k=>o[k].n>=3);if(ks.length<2)return null;ks.sort((a,b)=>o[a].ok/o[a].n-o[b].ok/o[b].n);const k=ks[0];return STY[k]+" (réussite "+Math.round(o[k].ok/o[k].n*100)+" %)"}
 /* forme du matin */
 const FQ=[["so","Sommeil",["Mauvais","Moyen","Bon"]],["co","Courbatures",["Fortes","Légères","Aucune"]],["en","Énergie",["Basse","Moyenne","Haute"]]];
@@ -2208,7 +2221,7 @@ function stats(){
   const eauOk=Object.keys(DB.eau).filter(s=>plan(s).eau&&DB.eau[s].n>=plan(s).eau).length;
   const defis=Object.keys(DB.defis).filter(k=>DB.defis[k].g&&defiProg(k).done).length;
   const logs=Object.keys(DB.log).filter(isDone);let fl=0,flDay=0,rainbow=0,photos=0;const used=new Set();
-  for(const s in DB.blocs){let f=0;const cols=new Set();for(const e of (DB.blocs[s].l||[])){if(e.fl)f++;if(e.ph)photos++;if(e.s&&e.ok)used.add(e.s);if(e.ok){const c=gC(e.g);if(c)cols.add(c.k)}}fl+=f;flDay=Math.max(flDay,f);if(cols.size>=6)rainbow++}
+  for(const s in DB.blocs){let f=0;const cols=new Set();for(const e of (DB.blocs[s].l||[])){if(e.fl)f++;if(e.ph)photos++;if(e.ok)sty(e).forEach(k=>used.add(k));if(e.ok){const c=gC(e.g);if(c)cols.add(c.k)}}fl+=f;flDay=Math.max(flDay,f);if(cols.size>=6)rainbow++}
   const pj=Object.values(DB.proj).filter(p=>!p.del&&p.done);const maxTries=Math.max(0,...pj.map(p=>p.tries||0));
   const cnt=k=>logs.filter(s=>lg(s).t==k).length;
   let prs=0;for(const k in DB.ch){let b=0;Object.keys(DB.ch[k]).sort().forEach(d=>{const v=DB.ch[k][d].kg||0;if(v>b){if(b>0)prs++;b=v}})}
@@ -2548,7 +2561,7 @@ function renderSuivi(){
 }
 async function drawGal(){const el=$("#gal");const all=[];for(const s in DB.blocs)for(const e of (DB.blocs[s].l||[]))if(e.ph)all.push({s,e});all.sort((a,b)=>a.s<b.s?1:-1);
   if(!all.length){el.innerHTML=`<div class="empty">Prenez une photo d'un bloc avec le bouton 📷 sous la grille du carnet.</div>`;return}el.innerHTML="";
-  for(const o of all.slice(0,60)){const u=await phUrl(o.e.ph);if(!u)continue;const f=document.createElement("figure");f.innerHTML=`<img alt="" src="${u}"><figcaption>${esc(gL(o.e.g))} · ${esc(shortDate(o.s))}</figcaption>`;f.onclick=()=>lbx(u,gL(o.e.g)+(o.e.fl?" · flash":"")+(o.e.s?" · "+STY[o.e.s]:"")+(o.e.ok?"":" · raté")+" · "+longDate(o.s));el.appendChild(f)}}
+  for(const o of all.slice(0,60)){const u=await phUrl(o.e.ph);if(!u)continue;const f=document.createElement("figure");f.innerHTML=`<img alt="" src="${u}"><figcaption>${esc(gL(o.e.g))} · ${esc(shortDate(o.s))}</figcaption>`;f.onclick=()=>lbx(u,gL(o.e.g)+(o.e.fl?" · flash":"")+(sty(o.e).length?" · "+styTxt(o.e):"")+(o.e.ok?"":" · raté")+" · "+longDate(o.s));el.appendChild(f)}}
 $("#exChips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){exSel=b.dataset.ex;renderSuivi()}});
 $("#log").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.x)openX(b.dataset.x);else openSheet(b.dataset.s)});
 
@@ -3401,14 +3414,14 @@ function drawBE(){const e=BE.e,cur=gC(e.g)||{},lv=String(e.g).slice(-1);setTimeo
    <div class="pks">Résultat</div><div class="chips"><button data-bok="1" aria-pressed="${!!e.ok}">✓ Réussi</button><button data-bok="0" aria-pressed="${!e.ok}">✗ Raté</button></div>
    <div class="pks">Essais</div><div class="chips">${[1,2,3,4,5].map(n=>`<button data-btr="${n}" aria-pressed="${(e.n||(e.fl?1:0))==n}">${n==1?"⚡ 1 (flash)":n==5?"5+":n}</button>`).join("")}</div>
    <div class="pks">Couleur des prises</div>${holdRow("data-bh",e.hc)}
-   <div class="pks">Style</div><div class="chips">${Object.keys(STY).map(k=>`<button data-bs="${k}" aria-pressed="${e.s==k}">${STY[k]}</button>`).join("")}</div>
+   <div class="pks">Styles <span>plusieurs possibles</span></div>${styPick("data-bs",e)}
    <div class="actions" style="margin-top:16px"><button class="btn ghost" id="beDel" style="color:#d93a2b">Supprimer</button><button class="btn" id="beOk">Enregistrer</button></div><button class="hors" id="beX">Annuler</button>`}
 $("#be").addEventListener("click",ev=>{if(ev.target.id=="be"||ev.target.id=="beX"){$("#be").classList.remove("on");return}const t=ev.target.closest("button");if(!t||!BE)return;const e=BE.e;
   if(t.dataset.bcam){$("#bePhF").click();return}
   if(t.dataset.bphx){e.ph=null;e.phx=1;buzz(10);drawBE();return}
   if(t.dataset.bc){e.g=t.dataset.bc+String(e.g).slice(-1)}else if(t.dataset.bl){e.g=(gC(e.g)||{}).k+t.dataset.bl}else if(t.dataset.bok){e.ok=t.dataset.bok=="1"?1:0;if(!e.ok){e.fl=undefined;if(e.n==1)e.n=undefined}}
-  else if(t.dataset.btr){const n=+t.dataset.btr;e.n=e.n==n?undefined:n;e.fl=e.n==1?1:undefined;if(e.n==1)e.ok=1}else if(t.dataset.bs){e.s=e.s==t.dataset.bs?undefined:t.dataset.bs}else if(t.dataset.bh){e.hc=e.hc==t.dataset.bh?undefined:t.dataset.bh}
-  else if(t.id=="beOk"||t.id=="beDel"){const b=DB.blocs[sel];undoable(t.id=="beOk"?"Bloc modifié":"Bloc supprimé");if(t.id=="beOk"){const old=b.l[BE.i];if(old.ph&&old.ph!=e.ph)IDB.del(old.ph);delete e.phx;b.l[BE.i]=Object.assign({},old,e);if(!e.ph)delete b.l[BE.i].ph}else{const old=b.l[BE.i];if(old&&old.ph)IDB.del(old.ph);b.l.splice(BE.i,1)}rebuildBloc(b);b.u=now();save();$("#be").classList.remove("on");toast(t.id=="beOk"?"Bloc modifié":"Bloc supprimé");drawGrades();drawLast();return}
+  else if(t.dataset.btr){const n=+t.dataset.btr;e.n=e.n==n?undefined:n;e.fl=e.n==1?1:undefined;if(e.n==1)e.ok=1}else if(t.dataset.bs){styToggle(e,t.dataset.bs)}else if(t.dataset.bh){e.hc=e.hc==t.dataset.bh?undefined:t.dataset.bh}
+  else if(t.id=="beOk"||t.id=="beDel"){const b=DB.blocs[sel];undoable(t.id=="beOk"?"Bloc modifié":"Bloc supprimé");if(t.id=="beOk"){const old=b.l[BE.i];if(old.ph&&old.ph!=e.ph)IDB.del(old.ph);delete e.phx;b.l[BE.i]=Object.assign({},old,e);if(!e.ph)delete b.l[BE.i].ph;if(!e.ss)delete b.l[BE.i].ss;delete b.l[BE.i].s;if(e.ss)b.l[BE.i].ss=e.ss}else{const old=b.l[BE.i];if(old&&old.ph)IDB.del(old.ph);b.l.splice(BE.i,1)}rebuildBloc(b);b.u=now();save();$("#be").classList.remove("on");toast(t.id=="beOk"?"Bloc modifié":"Bloc supprimé");drawGrades();drawLast();return}
   if(!GR.includes(e.g))return;buzz(10);drawBE()});
 $("#be").addEventListener("change",ev=>{if(ev.target.id!="bePhF"||!BE)return;const f=ev.target.files[0];ev.target.value="";if(!f)return;squeeze(f,800,.6).then(async blob=>{const id="ph"+now().toString(36);await IDB.put(id,blob);BE.e.ph=id;toast("Photo ajoutée");drawBE()})});
 document.addEventListener("click",ev=>{const t=ev.target.closest("[data-bed]");if(t){ev.stopPropagation();openBE(+t.dataset.bed)}},true);
@@ -3672,7 +3685,7 @@ function wkData(m0){const o={ss:[],sh:[],fl:0,n:0,mins:0,bl:0,mx:-1,photos:[],es
   for(let i=0;i<7;i++){const s=ymd(add(m0,i)),x=plan(s),acts=actOn(s);let dm=0;acts.forEach(a=>dm+=a.dur||0);o.days.push({l:"LMMJVSD"[i],m:dm});
     if(isDone(s)){o.n++;o.mins+=lg(s).dur;o[x.k]++;if(lg(s).rpe)o.rpe.push(lg(s).rpe);const q=bl(s);o.bl+=q.tot;o.mx=Math.max(o.mx,q.max);if(lg(s).pdc)o.pdc.push(lg(s).pdc)}
     xOn(s).forEach(z=>{o.n++;o.xt++;o.mins+=z.dur||0;if(z.rpe)o.rpe.push(z.rpe)});
-    for(const e of ((DB.blocs[s]||{}).l||[])){if(e.fl)o.fl++;if(e.ph)o.photos.push(e.ph);if(e.s&&e.ok)o.styles[e.s]=(o.styles[e.s]||0)+1}
+    for(const e of ((DB.blocs[s]||{}).l||[])){if(e.fl)o.fl++;if(e.ph)o.photos.push(e.ph);if(e.ok)sty(e).forEach(k=>{o.styles[k]=(o.styles[k]||0)+1})}
     const f=DB.forme[s];if(f&&FQ.every(q=>f[q[0]]!=null))o.forme.push(FQ.reduce((a,q)=>a+f[q[0]],0));if(f&&f.ssc!=null)o.ss.push(f.ssc);if(f&&sleepH(f)!=null)o.sh.push(sleepH(f));
     if(DB.eau[s]&&x.eau)o.eau.push(Math.min(1,DB.eau[s].n/x.eau))}
   const lw=loads(12),idx=lw.length-1-Math.round((mon(parse(TODAY))-m0)/(7*864e5));o.load=lw[idx]?lw[idx].L:0;o.prevLoad=lw[idx-1]?lw[idx-1].L:0;
